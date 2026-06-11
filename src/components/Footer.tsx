@@ -28,8 +28,19 @@ export default function Footer({ setCurrentTab }: FooterProps) {
     setErrorMessage("");
 
     try {
-      // Mock secure API subscription call
-      await new Promise((resolve) => setTimeout(resolve, 1400));
+      const response = await fetch("/api/submit-form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formType: "newsletter",
+          data: { email }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to subscribe email");
+      }
+
       setStatus("success");
       setEmail("");
     } catch (err) {
