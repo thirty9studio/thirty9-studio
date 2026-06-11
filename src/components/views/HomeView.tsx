@@ -1770,7 +1770,6 @@ export default function HomeView({
 
         {/* Cinematic Intelligent Architectural Environment (glowing monumental circle, symmetric staircases, reflective surfaces, atmospheric fog) */}
         <HeroVideoBackground />
-        <CreativeTempleBanner />
 
         {/* Massive Background Typographic Backdrop Statement Covering the Entire Page */}
         <Parallax speed={-3} className="absolute inset-0 flex flex-col justify-between py-6 pointer-events-none select-none overflow-hidden z-[1] opacity-60">
