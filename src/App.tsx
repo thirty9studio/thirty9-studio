@@ -1,0 +1,731 @@
+import React, { useState, useEffect, useRef } from "react";
+import Lenis from "lenis";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import AICompanion from "./components/AICompanion";
+import ActivePanelModal from "./components/ActivePanelModal";
+import Thirty9Logo from "./components/Thirty9Logo";
+import CustomCursor from "./components/CustomCursor";
+import ScrollProgress from "./components/ScrollProgress";
+import Thirty9Sculpture from "./components/Thirty9Sculpture";
+import ClientTicker from "./components/ClientTicker";
+import ScrollToTop from "./components/ScrollToTop";
+import AmbientLightBleed from "./components/AmbientLightBleed";
+
+// Views
+import HomeView from "./components/views/HomeView";
+import AboutView from "./components/views/AboutView";
+import ProjectsView from "./components/views/ProjectsView";
+import CareersView from "./components/views/CareersView";
+import BlogView from "./components/views/BlogView";
+import ContactView from "./components/views/ContactView";
+
+// Data
+import {
+  PROJECTS_DATA,
+  SERVICE_CATEGORIES_DATA,
+  STUDIO_STATS,
+  PROCESS_STEPS,
+  TESTIMONIALS_DATA,
+  TEAM_MEMBERS_DATA,
+  CAREER_POSITIONS_DATA,
+  BLOG_POSTS_DATA,
+} from "./data";
+
+import { Project } from "./types";
+import { motion, AnimatePresence } from "motion/react";
+import { ShieldCheck, Cpu, Aperture, Sparkles, Sliders, ArrowUpRight } from "lucide-react";
+
+// Reference our exact generated premium visual assets
+import brandingMockup from "./assets/images/thirty9_branding_mockup_1779700253461.png";
+import uxMockup from "./assets/images/thirty9_ux_mockup_1779700274556.png";
+import motionMockup from "./assets/images/thirty9_motion_mockup_1779700295426.png";
+
+export default function App() {
+  const [currentTab, setCurrentTab] = useState<string>("home");
+  const [language, setLanguage] = useState<"EN" | "HI">("EN");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  
+  // Custom Loading Animation Screen State
+  const [loading, setLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [loadingText, setLoadingText] = useState("Calibrating holographic grid...");
+  const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">("loading");
+  const [loadScale, setLoadScale] = useState(0.05);
+
+  const globalCanvasRef = useRef<HTMLCanvasElement>(null);
+  const globalMouseRef = useRef({ x: 0, y: 0, active: false });
+
+  // Monitor mouse coords globally across the active viewports
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      globalMouseRef.current.x = e.clientX;
+      globalMouseRef.current.y = e.clientY;
+      globalMouseRef.current.active = true;
+    };
+    const handleMouseLeave = () => {
+      globalMouseRef.current.active = false;
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseleave", handleMouseLeave);
+    
+    // Dynamically expose the global mouse ref for sub-components like the spotlight reveal
+    (window as any).globalMouseRef = globalMouseRef;
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseleave", handleMouseLeave);
+      delete (window as any).globalMouseRef;
+    };
+  }, []);
+
+  // Initialize unified Lenis momentum physics smooth-scrolling engine for buttery fluid zoom parallax
+  useEffect(() => {
+    const lenisInstance = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Snappy fast-start physics
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.4,
+    });
+
+    // Handle frame loops via direct requestAnimationFrame
+    let rafId: number;
+    const updateLenis = (time: number) => {
+      lenisInstance.raf(time);
+      rafId = requestAnimationFrame(updateLenis);
+    };
+    rafId = requestAnimationFrame(updateLenis);
+
+    (window as any).lenis = lenisInstance;
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenisInstance.destroy();
+      delete (window as any).lenis;
+    };
+  }, []);
+
+
+  // WebGL Interactive Premium Liquid Gradient Surface (Unified Brand Experience)
+  useEffect(() => {
+    const canvas = globalCanvasRef.current;
+    if (!canvas) return;
+
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = canvas.getContext("webgl", { alpha: false, depth: false, antialias: true, stencil: false }) as WebGLRenderingContext | null;
+    } catch (e) {
+      console.warn("WebGL not supported for global backdrop, resorting to 2D canvas simulation.", e);
+    }
+    
+    let isWebGL = !!gl;
+    let animationFrameId: number;
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.2);
+
+    // Resizing logic
+    const resizeCanvas = () => {
+      if (!canvas) return;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      if (gl) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+    };
+    resizeCanvas();
+
+    // Fallback Canvas 2D
+    let ctx2d: CanvasRenderingContext2D | null = null;
+    if (!gl) {
+      isWebGL = false;
+      ctx2d = canvas.getContext("2d");
+    }
+
+    // Smoothed mouse state
+    let currentMouseX = width / 2;
+    let currentMouseY = height / 2;
+    let targetMouseX = width / 2;
+    let targetMouseY = height / 2;
+
+    const vShaderSource = `
+      attribute vec2 position;
+      void main() {
+        gl_Position = vec4(position, 0.0, 1.0);
+      }
+    `;
+
+    const fShaderSource = `
+      precision highp float;
+      uniform vec2 u_resolution;
+      uniform float u_time;
+      uniform vec2 u_mouse;
+
+      float random(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(random(i + vec2(0.0, 0.0)), random(i + vec2(1.0, 0.0)), u.x),
+                   mix(random(i + vec2(0.0, 1.0)), random(i + vec2(1.0, 1.0)), u.x), u.y);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        vec2 shift = vec2(100.0);
+        mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+        for (int i = 0; i < 2; ++i) {
+          v += a * noise(p);
+          p = rot * p * 2.0 + shift;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+        vec2 aspectUV = uv;
+        aspectUV.x *= u_resolution.x / u_resolution.y;
+
+        // Smoothly process interactive coordinates
+        vec2 m = u_mouse / u_resolution.xy;
+        m.x *= u_resolution.x / u_resolution.y;
+
+        // Domain warping coordinates
+        vec2 p = aspectUV * 1.5;
+        float t = u_time * 0.12;
+
+        // Warping layer 1
+        vec2 q = vec2(
+          fbm(p + vec2(t * 0.4, t * 0.2)),
+          fbm(p + vec2(t * -0.15, t * 0.3))
+        );
+
+        // Vector tracking mouse distance to shift light
+        vec2 mouseDist = aspectUV - m;
+        float dist = length(mouseDist);
+        float mouseInfluence = smoothstep(1.5, 0.0, dist) * 0.35;
+
+        // Warping layer 2 with parallax mouse influence
+        vec2 r = vec2(
+          fbm(p + q + vec2(t * 0.5 + mouseDist.x * mouseInfluence, t * 0.7)),
+          fbm(p + q + vec2(t * -0.3, t * 0.45 + mouseDist.y * mouseInfluence))
+        );
+
+        // Evolving continuous density warping
+        float f = fbm(p + r + q);
+
+        // Luxury Dark Brand Palette
+        vec3 pureBlack   = vec3(0.0, 0.0, 0.0);
+        vec3 darkSurface = vec3(0.05, 0.05, 0.05);
+        vec3 primaryRed  = vec3(0.91, 0.15, 0.16); /* #e9262a */
+        vec3 secondaryRed = vec3(0.75, 0.08, 0.10); /* Deep crimson red */
+        vec3 accentGlow  = vec3(1.0, 0.25, 0.25); /* Vibrant glowing red */
+
+        vec3 color = pureBlack;
+        color = mix(color, darkSurface, smoothstep(0.12, 0.60, f));
+
+        float redMask = smoothstep(0.35, 0.75, length(q));
+        color = mix(color, primaryRed * 0.12, redMask);
+
+        float secondaryRedMask = smoothstep(0.40, 0.85, length(r));
+        color = mix(color, secondaryRed * 0.08, secondaryRedMask);
+
+        // Soft, elegant interaction glow near cursor
+        float interactionGlow = smoothstep(0.9, 0.0, dist);
+        color = mix(color, accentGlow * 0.22, interactionGlow);
+
+        // Subtle paper grain (Disabled)
+        vec2 grainUV = uv * u_resolution.xy;
+        float grain = fract(sin(dot(grainUV, vec2(12.9898, 78.233))) * 43758.5453);
+        color += (grain - 0.5) * 0.0;
+
+        // Rich subtle luxury book vignette
+        float vignette = uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
+        vignette = clamp(pow(16.0 * vignette, 0.22), 0.0, 1.0);
+        color *= mix(0.72, 1.0, vignette);
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    // WebGL Initialization Helpers
+    let program: WebGLProgram | null = null;
+    let positionAttributeLocation = -1;
+    let positionBuffer: WebGLBuffer | null = null;
+    let uResolutionLocation: WebGLUniformLocation | null = null;
+    let uTimeLocation: WebGLUniformLocation | null = null;
+    let uMouseLocation: WebGLUniformLocation | null = null;
+
+    if (isWebGL && gl) {
+      const vs = gl.createShader(gl.VERTEX_SHADER);
+      if (vs) {
+        gl.shaderSource(vs, vShaderSource);
+        gl.compileShader(vs);
+      }
+
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      if (fs) {
+        gl.shaderSource(fs, fShaderSource);
+        gl.compileShader(fs);
+        if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+          console.error("Shader compilation error in global backdrop:", gl.getShaderInfoLog(fs));
+          isWebGL = false;
+        }
+      }
+
+      if (isWebGL && vs && fs) {
+        program = gl.createProgram();
+        if (program) {
+          gl.attachShader(program, vs);
+          gl.attachShader(program, fs);
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error("Program linking error in global backdrop:", gl.getProgramInfoLog(program));
+            isWebGL = false;
+          }
+        }
+      }
+
+      if (isWebGL && program) {
+        positionAttributeLocation = gl.getAttribLocation(program, "position");
+        uResolutionLocation = gl.getUniformLocation(program, "u_resolution");
+        uTimeLocation = gl.getUniformLocation(program, "u_time");
+        uMouseLocation = gl.getUniformLocation(program, "u_mouse");
+
+        positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          -1, -1,
+           1, -1,
+          -1,  1,
+          -1,  1,
+           1, -1,
+           1,  1,
+        ]), gl.STATIC_DRAW);
+      }
+    }
+
+    let startTime = performance.now();
+
+    const handleResize = () => {
+      resizeCanvas();
+    };
+    window.addEventListener("resize", handleResize);
+
+    const tick = () => {
+      // Pause updates and drawing if tab is in the background
+      if (document.hidden) {
+        animationFrameId = requestAnimationFrame(tick);
+        return;
+      }
+
+      const currentTime = performance.now();
+      const elapsedSeconds = (currentTime - startTime) * 0.001;
+
+      // Mouse interactive position tracking
+      const mouseActive = globalMouseRef.current.active;
+      if (mouseActive) {
+        targetMouseX = globalMouseRef.current.x * dpr;
+        targetMouseY = (height - globalMouseRef.current.y) * dpr;
+      } else {
+        const idleTime = currentTime * 0.0006;
+        targetMouseX = (width * 0.5 + Math.cos(idleTime) * width * 0.15) * dpr;
+        targetMouseY = (height * 0.5 + Math.sin(idleTime * 0.8) * height * 0.1) * dpr;
+      }
+
+      // Smooth interpolation for heavy flow feel
+      currentMouseX += (targetMouseX - currentMouseX) * 0.035;
+      currentMouseY += (targetMouseY - currentMouseY) * 0.035;
+
+      if (isWebGL && gl && program) {
+        gl.useProgram(program);
+        gl.enableVertexAttribArray(positionAttributeLocation);
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.vertexAttribPointer(positionAttributeLocation, 2, gl.FLOAT, false, 0, 0);
+
+        gl.uniform2f(uResolutionLocation, canvas.width, canvas.height);
+        gl.uniform1f(uTimeLocation, elapsedSeconds);
+        gl.uniform2f(uMouseLocation, currentMouseX, currentMouseY);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      } else if (ctx2d) {
+        ctx2d.clearRect(0, 0, width, height);
+
+        const gradient = ctx2d.createRadialGradient(
+          currentMouseX / dpr,
+          height - (currentMouseY / dpr),
+          15,
+          currentMouseX / dpr,
+          height - (currentMouseY / dpr),
+          width * 0.7
+        );
+
+        gradient.addColorStop(0, "#1F0805");
+        gradient.addColorStop(0.32, "#0D0302");
+        gradient.addColorStop(0.68, "#050100");
+        gradient.addColorStop(1, "#000000");
+
+        ctx2d.fillStyle = gradient;
+        ctx2d.fillRect(0, 0, width, height);
+      }
+
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    tick();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  // Simulate premium loading phase
+  useEffect(() => {
+    const loadingTexts = [
+      "CRAFTING VISUAL IDEAS...",
+      "PERFECTING TYPOGRAPHY...",
+      "BLENDING AMBIENT LIGHTS...",
+      "PREPARING CREATIVE VISUALS...",
+      "OPENING THE PORTAL..."
+    ];
+
+    const startTime = Date.now();
+    const duration = 7000; // 7 seconds (7000ms) duration
+    
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min((elapsed / duration) * 100, 100);
+      
+      setLoadProgress(Math.floor(pct));
+      
+      // Gently scale loading text
+      const textIdx = Math.floor((pct / 100) * loadingTexts.length);
+      const safeIdx = Math.min(textIdx, loadingTexts.length - 1);
+      if (loadingTexts[safeIdx]) {
+        setLoadingText(loadingTexts[safeIdx]);
+      }
+
+      if (pct >= 100) {
+        clearInterval(interval);
+        // Trigger the iris reveal after a very short snappy beat
+        setTimeout(() => {
+          setTransitionState("portal");
+        }, 150);
+      }
+    }, 40);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Listen for the portal transition being active and handle loading state cleanup with safety duration
+  useEffect(() => {
+    if (transitionState === "portal") {
+      const timeout = setTimeout(() => {
+        setLoading(false);
+        setTransitionState("done");
+      }, 700);
+      return () => clearTimeout(timeout);
+    }
+  }, [transitionState]);
+
+  // Scroll to top of page on tab switch and maintain high-fidelity synchrony with Lenis momentum
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const lenis = (window as any).lenis;
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    }
+  }, [currentTab]);
+
+  // Pause scrolling momentum when a immersive modal panel is opened
+  useEffect(() => {
+    const lenis = (window as any).lenis;
+    if (lenis) {
+      if (selectedProject) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    }
+  }, [selectedProject]);
+
+
+  return (
+    <div className="bg-black text-white min-h-screen relative overflow-x-hidden font-sans select-none selection:bg-[#e9262a] selection:text-white">
+      {/* Premium custom mouse rendering pointer */}
+      <CustomCursor />
+      
+      {/* 1. CINEMATIC BACKGROUND COMPONENT — ARTISTIC WEBGL SURFACE */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
+        <canvas 
+          ref={globalCanvasRef}
+          className="absolute inset-0 w-full h-full opacity-100"
+        />
+      </div>
+
+      {/* Global edge light-bleed ambient aura changing with tab selection */}
+      <AmbientLightBleed currentTab={currentTab} />
+
+      {/* 2. CORE STUDIO EXPERIENCE VIEW FRAMEWORK (Always mounted, beautifully fades and scales in behind the doors) */}
+      <motion.div
+        key="experience"
+        initial={{ opacity: 0, scale: 0.98, filter: "blur(6px)" }}
+        animate={
+          transitionState === "loading"
+            ? { opacity: 0, scale: 0.98, filter: "blur(6px)" }
+            : { opacity: 1, scale: 1, filter: "blur(0px)" }
+        }
+        transition={{
+          duration: 1.4,
+          ease: [0.16, 1, 0.3, 1],
+          delay: 0.25 // synchronizes precisely as the doors slide apart
+        }}
+        className="flex flex-col min-h-screen relative z-10 w-full max-w-full overflow-x-hidden"
+      >
+        {/* Smooth animated scroll indicator */}
+        <ScrollProgress />
+
+        {/* Exclusive Global Head Navigation */}
+        <Navbar currentTab={currentTab} setCurrentTab={setCurrentTab} language={language} setLanguage={setLanguage} />
+
+        {/* Interactive Section Router Panel */}
+        <main className="flex-1 relative w-full max-w-full overflow-x-hidden min-h-[75vh]">
+          <AnimatePresence mode="popLayout">
+            <motion.div
+              key={currentTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full"
+            >
+              {currentTab === "home" && (
+                <HomeView
+                  projects={PROJECTS_DATA}
+                  services={SERVICE_CATEGORIES_DATA}
+                  stats={STUDIO_STATS}
+                  process={PROCESS_STEPS}
+                  testimonials={TESTIMONIALS_DATA}
+                  setSelectedProject={setSelectedProject}
+                  setCurrentTab={setCurrentTab}
+                  brandingImg={brandingMockup}
+                  uiuxImg={uxMockup}
+                  motionImg={motionMockup}
+                  language={language}
+                />
+              )}
+              {currentTab === "about" && (
+                <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
+              )}
+              {currentTab === "projects" && (
+                <ProjectsView
+                  projects={PROJECTS_DATA}
+                  setSelectedProject={setSelectedProject}
+                  brandingImg={brandingMockup}
+                  uiuxImg={uxMockup}
+                  motionImg={motionMockup}
+                />
+              )}
+              {currentTab === "careers" && (
+                <CareersView positions={CAREER_POSITIONS_DATA} />
+              )}
+              {currentTab === "blog" && (
+                <BlogView
+                  posts={BLOG_POSTS_DATA}
+                  brandingImg={brandingMockup}
+                  uiuxImg={uxMockup}
+                  motionImg={motionMockup}
+                />
+              )}
+              {currentTab === "contact" && (
+                <ContactView />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        {/* Trusted Client logos infinite running strip ticker - home page only */}
+        {currentTab === "home" && <ClientTicker />}
+
+        {/* Exclusive Global Footer */}
+        <Footer setCurrentTab={setCurrentTab} />
+
+        {/* Synthetic AI Advisory Floating Agent */}
+        <AICompanion />
+
+        {/* Smooth easing Scroll to Top component */}
+        <ScrollToTop />
+
+        {/* Storytelling case study popup */}
+        <AnimatePresence>
+          {selectedProject && (
+            <ActivePanelModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+              brandingImg={brandingMockup}
+              uiuxImg={uxMockup}
+              motionImg={motionMockup}
+            />
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      {/* 3. CINEMATIC MULTI-PANEL DOOR PRELOADER OVERLAY */}
+      <AnimatePresence>
+        {loading && (
+          <motion.div
+            key="door-loader-container"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
+          >
+            {/* Left Door Panel */}
+            <motion.div
+              initial={{ x: "0%" }}
+              animate={
+                transitionState === "portal" 
+                  ? { x: "-100%" } 
+                  : { x: "0%" }
+              }
+              transition={{
+                duration: 0.6,
+                ease: [0.16, 1, 0.3, 1], // fast & smooth ease out curve
+                delay: 0.05
+              }}
+              className="absolute left-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-r border-[#e9262a]/10 overflow-hidden flex items-center justify-end"
+            >
+              {/* Symmetrical grid backdrop for left door */}
+              <div 
+                className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                style={{
+                  backgroundImage: "linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px)",
+                  backgroundSize: "44px 44px",
+                  backgroundPosition: "right center"
+                }}
+              />
+              <div className="absolute top-12 left-12 text-left hidden sm:block">
+                <span className="font-mono text-[9px] tracking-[0.4em] text-white/40 block mb-1 uppercase font-semibold">
+                  Thirty9 Studio
+                </span>
+                <span className="font-sans font-light text-[8px] text-zinc-400 tracking-[0.2em] block uppercase">
+                  CREATIVE PATHWAYS // LVL39
+                </span>
+              </div>
+              
+              {/* Vertical blueprint divider light bleed detail */}
+              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/20 to-transparent absolute right-0 top-1/6" />
+            </motion.div>
+
+            {/* Right Door Panel */}
+            <motion.div
+              initial={{ x: "0%" }}
+              animate={
+                transitionState === "portal" 
+                  ? { x: "100%" } 
+                  : { x: "0%" }
+              }
+              transition={{
+                duration: 0.6,
+                ease: [0.16, 1, 0.3, 1],
+                delay: 0.05
+              }}
+              onAnimationComplete={() => {
+                if (transitionState === "portal") {
+                  setLoading(false);
+                  setTransitionState("done");
+                }
+              }}
+              className="absolute right-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-l border-[#e9262a]/10 overflow-hidden flex items-center justify-start"
+            >
+              {/* Symmetrical grid backdrop for right door */}
+              <div 
+                className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                style={{
+                  backgroundImage: "linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px)",
+                  backgroundSize: "44px 44px",
+                  backgroundPosition: "left center"
+                }}
+              />
+              <div className="absolute top-12 right-12 text-right hidden sm:block font-mono text-[8px] tracking-[0.2em] text-zinc-500 uppercase">
+                WELCOME // EXPLORE
+              </div>
+              
+              {/* Vertical blueprint divider light bleed detail */}
+              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/20 to-transparent absolute left-0 top-1/6" />
+            </motion.div>
+
+            {/* Centerpiece Floating Loader Card */}
+            <AnimatePresence>
+              {transitionState === "loading" && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85, filter: "blur(12px)" }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-full max-w-md sm:max-w-lg px-6 pointer-events-auto"
+                >
+                  <div className="relative relative-3d-glow flex flex-col items-center justify-center bg-[#070707] border border-white/[0.035] rounded-3xl p-8 sm:p-12 md:p-14 shadow-[0_45px_95px_rgba(0,0,0,0.9)] text-center">
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/[0.01] to-transparent rounded-3xl pointer-events-none" />
+                    
+                    {/* Diffuse red warm glow behind typography */}
+                    <div className="absolute -inset-4 bg-[#e9262a]/15 rounded-full blur-[40px] pointer-events-none" />
+
+                    <div className="relative z-10 text-white font-sans text-base sm:text-lg md:text-xl lg:text-2xl tracking-[0.05em] font-black uppercase leading-tight select-none whitespace-nowrap">
+                      Oh!, So you are <span className="text-[#e9262a]">finally here.</span>
+                    </div>
+
+                    {/* Slender progression track */}
+                    <div className="mt-10 w-full flex flex-col items-center gap-3 relative z-10">
+                      <div className="w-full h-[1.5px] bg-[#1a1a1a] overflow-hidden relative rounded-full">
+                        <div 
+                          className="bg-[#e9262a] h-full transition-all duration-150 ease-out"
+                          style={{ width: `${loadProgress}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 font-mono text-[8.5px] tracking-[0.25em] text-zinc-500 uppercase mt-1">
+                        <span className="w-1.5 h-1.5 bg-[#e9262a] rounded-full animate-pulse" />
+                        <span>CREATIVE PORTFOLIO // {loadProgress}%</span>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Seamless glowing red centerline seam right before and during opening */}
+            {(transitionState === "portal" || transitionState === "done" || (transitionState === "loading" && loadProgress >= 90)) && (
+              <motion.div 
+                initial={{ opacity: 0, scaleY: 0 }}
+                animate={{ 
+                  opacity: [0.7, 1, 0.7], 
+                  scaleY: 1
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ 
+                  opacity: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
+                  scaleY: { duration: 0.4, ease: "easeOut" }
+                }}
+                style={{
+                  boxShadow: "0 0 15px #e9262a, 0 0 30px rgba(233,38,42,0.8)"
+                }}
+                className="absolute left-1/2 top-0 -translate-x-1/2 w-[2px] h-full bg-[#e9262a] z-10 origin-center pointer-events-none"
+              />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </div>
+  );
+}

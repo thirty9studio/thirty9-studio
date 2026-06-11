@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Thirty9 Studio",
+  "description": "A premium futuristic creative and design studio based in Mumbai, India. Designing Tomorrow’s Identity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

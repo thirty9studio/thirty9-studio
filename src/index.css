@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-red: #e9262a; /* Primary Red */
+  --color-brand-red-hover: #e9262a; /* Orange Red */
+  --color-brand-orange: #e9262a;
+  --color-brand-glow: #FF4D4D; /* Accent Glow */
+  --color-brand-dark: #000000; /* Pure Black background */
+  --color-brand-surface: #0F0F0F; /* Dark Surface */
+  --color-brand-light: #FFFFFF;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Fira Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fira Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Custom luxury visual scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+  border: 1px solid #000000;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e9262a;
+}
+
+/* Global resets for high-end editorial look & rendering performance */
+html {
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+  scrollbar-width: thin; /* Clean scrollbar for Firefox */
+  scrollbar-color: #27272a #000000;
+  scroll-behavior: auto; /* Prevent laggy, forced smooth-scrolling on direct tab page transitions */
+  background-color: #000000;
+  color: #FFFFFF; /* High contrast white */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #000000;
+  color: #F5F5F5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography elements defaults */
+* {
+  font-family: "Fira Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* Premium transition speeds */
+.premium-transition {
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Ultra high-contrast editorial headline styles with text-wrap optimization */
+.text-editorial-headline {
+  font-family: "Fira Sans", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em; /* Slightly tighter premium spacing */
+  line-height: 0.95;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-wrap: balance; /* Prevents awkward single-word line wraps and prevents layout shifts */
+}
+
+.text-serif-headline {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-wrap: pretty;
+}
+
+/* Backwards compatibility helper classes for high performance layers */
+.gpu-accelerated {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  will-change: transform, opacity;
+}
+
+/* Standard accessibility preference respects to disable heavy parallax animations on low spec setups */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 0 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom Cursor global style to hide browser default cursor on fine pointer devices */
+@media (pointer: fine) {
+  .cursor-none-global,
+  .cursor-none-global * {
+    cursor: none !important;
+  }
+}
+
+/* HIGH-END SHIMMER LOADING EFFECT FOR LAZY IMAGES */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+/* HELPER CLASS LAYOUT OVERRIDES AND LENIS SMOOTHING DEFINITIONS */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overflow: clip;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+

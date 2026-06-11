@@ -1,0 +1,66 @@
+import React, { useRef, useState, useEffect } from "react";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
+
+interface ParallaxZoomProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Premium scroll-interconnected Parallax Reveal/Entrance system.
+ * Rather than a standard static reveal, this binds the entrance translation, scaling, 
+ * and opacity of major sections continuously to scroll updates. Backed by highly optimized 
+ * spring kinematics for fluid cinematic 60fps tracking.
+ */
+export default function ParallaxZoom({ children, className = "" }: ParallaxZoomProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    const cb = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mediaQuery.addEventListener("change", cb);
+    return () => mediaQuery.removeEventListener("change", cb);
+  }, []);
+
+  // Track the precise alignment of the container within the viewport
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "start 62%"],
+  });
+
+  // Smooth out the scroll input value with custom cinematic spring weights
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 65,
+    damping: 22,
+    mass: 0.35,
+    restDelta: 0.001,
+  });
+
+  // Calculate high-fidelity parallax transformations
+  const y = useTransform(smoothProgress, [0, 1], [50, 0]);
+  const opacity = useTransform(smoothProgress, [0, 0.85], [0, 1]);
+  const scale = useTransform(smoothProgress, [0, 1], [0.975, 1]);
+
+  return (
+    <motion.div
+      ref={containerRef}
+      style={
+        reducedMotion
+          ? {}
+          : {
+              y,
+              opacity,
+              scale,
+            }
+      }
+      initial={reducedMotion ? { opacity: 0 } : false}
+      animate={reducedMotion ? { opacity: 1 } : false}
+      transition={reducedMotion ? { duration: 0.45 } : undefined}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}

@@ -1,0 +1,389 @@
+import React, { useState, useRef } from "react";
+import { Project } from "../../types";
+import { ArrowUpRight, FolderKanban, Star } from "lucide-react";
+import { motion, AnimatePresence, useMotionValue, useTransform, useSpring, useScroll } from "motion/react";
+import Parallax from "../Parallax";
+import ParallaxZoom from "../ParallaxZoom";
+import LazyImage from "../LazyImage";
+import { useTextReveal } from "../../hooks/useTextReveal";
+import ActivePanelModal from "../ActivePanelModal";
+import GlitchHeading from "../GlitchHeading";
+
+interface ProjectsViewProps {
+  projects: Project[];
+  setSelectedProject: (project: Project) => void;
+  brandingImg: string;
+  uiuxImg: string;
+  motionImg: string;
+}
+
+type FilterCategory = "All" | "Brands & Visuals" | "Strategic content" | "Website development" | "Motion Graphics" | "Events";
+
+interface ScrollZoomImageProps {
+  src: string;
+  alt: string;
+  className?: string;
+}
+
+function ScrollZoomImage({ src, alt, className = "" }: ScrollZoomImageProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Track scroll position of this card segment relative to the viewport boundaries
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Smooth fast-acting kinetic spring simulation (stiffness and damping matched for high responsiveness)
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 24,
+    mass: 0.15,
+    restDelta: 0.001,
+  });
+
+  // Continuous zoom mapping of the image based on scroll depth
+  const scale = useTransform(smoothProgress, [0, 1], [1.16, 0.96]);
+  // Continuous vertical translation mapping of the image to introduce secondary parallax layering
+  const y = useTransform(smoothProgress, [0, 1], ["-6%", "6%"]);
+
+  return (
+    <div ref={containerRef} className="w-full h-full overflow-hidden relative">
+      <motion.div
+        style={{
+          scale,
+          y,
+          width: "100%",
+          height: "114%",
+          top: "-7%",
+          position: "absolute",
+        }}
+        className="will-change-transform"
+      >
+        <LazyImage
+          src={src}
+          alt={alt}
+          className={`${className} !scale-100`} // bypass standard static scale transforms to let scroll-driven motion rule
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+interface ProjectTiltCardProps {
+  children: React.ReactNode;
+  onClick: () => void;
+  className?: string;
+  idx: number;
+  key?: React.Key;
+}
+
+function ProjectTiltCard({ children, onClick, className, idx }: ProjectTiltCardProps) {
+  const cardRef = React.useRef<HTMLDivElement>(null);
+  
+  // Motion values to track cursor's relative position
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  // Smooth springs for tilt physics (max 10 degrees tilt rotation range)
+  const rotateXSpring = useSpring(useTransform(y, [-0.5, 0.5], [10, -10]), { damping: 22, stiffness: 180 });
+  const rotateYSpring = useSpring(useTransform(x, [-0.5, 0.5], [-10, 10]), { damping: 22, stiffness: 180 });
+  
+  // Custom interactive glare alignment points
+  const shineX = useSpring(useTransform(x, [-0.5, 0.5], [10, 90]), { damping: 22, stiffness: 180 });
+  const shineY = useSpring(useTransform(y, [-0.5, 0.5], [10, 90]), { damping: 22, stiffness: 180 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    
+    // Normalize to -0.5 to 0.5 coordinates relative to center of the thumbnail card
+    const normalizedX = (e.clientX - rect.left) / rect.width - 0.5;
+    const normalizedY = (e.clientY - rect.top) / rect.height - 0.5;
+
+    x.set(normalizedX);
+    y.set(normalizedY);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  // Convert multiple motion values into a dynamic hover specular highlight
+  const radialBg = useTransform([shineX, shineY], ([sx, sy]) => {
+    return `radial-gradient(circle 240px at ${sx}% ${sy}%, rgba(233, 38, 42, 0.4) 0%, rgba(255, 255, 255, 0.15) 30%, transparent 75%)`;
+  });
+
+  return (
+    <motion.div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      layout
+      initial={{ opacity: 0, scale: 0.95, y: 15 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95, y: 15 }}
+      whileHover="hover"
+      transition={{ duration: 0.45, type: "spring", damping: 20 }}
+      style={{
+        rotateX: rotateXSpring,
+        rotateY: rotateYSpring,
+        transformStyle: "preserve-3d",
+        perspective: 1200,
+      }}
+      className={`relative group cursor-pointer rounded-xl overflow-hidden border border-zinc-900 hover:border-[#e9262a]/30 transition-colors duration-400 select-none ${className}`}
+    >
+      {/* 3D Ambient shadow accent layer */}
+      <div 
+        style={{
+          transform: "translateZ(-25px)",
+        }}
+        className="absolute inset-4 bg-gradient-to-tr from-[#e9262a]/15 to-transparent rounded-xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+      />
+
+      {/* Internal Content containment space */}
+      <div 
+        style={{
+          transform: "translateZ(10px)",
+          transformStyle: "preserve-3d",
+        }}
+        className="w-full h-full flex flex-col justify-between relative z-10"
+      >
+        {children}
+      </div>
+
+      {/* Dynamic specular lighting glaze layer - translateZ(20px) to guarantee it sits on top of all images/content */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 mix-blend-screen z-20"
+        style={{
+          background: radialBg,
+          transform: "translateZ(20px)",
+        }}
+      />
+    </motion.div>
+  );
+}
+
+export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg }: ProjectsViewProps) {
+  const customHeadlineReveal = useTextReveal("Things we're really good at.");
+  const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
+  const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(null);
+
+  if (localSelectedProject) {
+    return (
+      <ActivePanelModal
+        project={localSelectedProject}
+        onClose={() => {
+          setLocalSelectedProject(null);
+          window.scrollTo(0, 0);
+        }}
+        brandingImg={brandingImg}
+        uiuxImg={uiuxImg}
+        motionImg={motionImg}
+        isPage={true}
+      />
+    );
+  }
+
+  const categories: FilterCategory[] = [
+    "All",
+    "Brands & Visuals",
+    "Strategic content",
+    "Website development",
+    "Motion Graphics",
+    "Events"
+  ];
+
+  const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
+    const c = cat.toLowerCase();
+    if (c === "branding" || c === "brand") return "Brands & Visuals";
+    if (c === "ui/ux" || c === "campaigns") return "Strategic content";
+    if (c === "web design" || c === "web development") return "Website development";
+    if (c === "motion" || c === "motion graphics") return "Motion Graphics";
+    if (c === "events") return "Events";
+    return "Brands & Visuals"; // default fallback
+  };
+
+  const filteredProjects = activeFilter === "All"
+    ? projects
+    : projects.filter((p) => mapProjectCategoryToFilter(p.category) === activeFilter);
+
+  const getImgUrl = (p: Project) => {
+    if (p.visualUrl === "branding") return brandingImg;
+    if (p.visualUrl === "uiux") return uiuxImg;
+    if (p.visualUrl === "motion") return motionImg;
+    return p.visualUrl;
+  };
+
+  return (
+    <div className="space-y-16 pb-28 pt-20 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
+      {/* Background Parallax Watermark for aesthetic grid continuity */}
+      <div className="absolute inset-x-0 top-[600px] pointer-events-none select-none z-0 opacity-[0.03] flex justify-center overflow-hidden">
+        <Parallax speed={-3}>
+          <h1 className="text-[26vw] font-black tracking-widest text-zinc-900 uppercase whitespace-nowrap leading-none" style={{ color: "rgb(24, 24, 27)" }}>
+            ARCHIVES
+          </h1>
+        </Parallax>
+      </div>
+
+      {/* 2. CHRONICLE DIRECTORY & FILTER HUB */}
+      <ParallaxZoom>
+        <motion.section 
+          className="max-w-7xl mx-auto px-6 text-center space-y-4 relative z-10 pt-12"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold block">
+            PORTFOLIO ARCHIVE INDEX // BRAND PARADIGMS
+          </span>
+          <GlitchHeading 
+            text="Things we're really good at." 
+            as="h2" 
+            className="text-3xl sm:text-5xl font-black tracking-tight leading-none text-white text-editorial-headline font-sans max-w-4xl mx-auto" 
+          />
+          <p className="max-w-xl mx-auto text-sm sm:text-base text-zinc-350 leading-relaxed font-light font-sans">
+            And yes, we've spent an unhealthy amount of time getting good at them.
+          </p>
+
+          {/* Dynamic Filters UI */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-8 max-w-4xl mx-auto select-none">
+            {categories.map((cat) => {
+              const isActive = cat === activeFilter;
+              return (
+                <motion.button
+                  key={cat}
+                  id={`project-filter-${cat.toLowerCase().replace(/ /g, "-")}`}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setActiveFilter(cat)}
+                  className={`px-4.5 py-2.5 rounded-full font-mono text-[9px] tracking-widest uppercase cursor-pointer border transition-all duration-300 font-bold ${
+                    isActive
+                      ? "bg-white border-white text-black shadow-md shadow-zinc-950"
+                      : "bg-zinc-950 border-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-900"
+                  }`}
+                >
+                  {cat}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Space separator */}
+          <div className="pt-4" />
+        </motion.section>
+      </ParallaxZoom>
+
+      {/* 2. PROJECTS ARCHIVE DISPLAY AREA */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeFilter}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <ParallaxZoom>
+            <section className="max-w-7xl mx-auto px-6 relative z-10 text-left space-y-16">
+              <div className="border-t border-zinc-900/60" />
+              
+              {/* SLIGHTLY SPACIOUS PORTFOLIO CARDS GRID TO FACILITATE Premium 3D TILT PARALLAX */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {filteredProjects.map((p, idx) => {
+                  return (
+                    <ProjectTiltCard
+                      key={p.id}
+                      idx={idx}
+                      onClick={() => {
+                        setLocalSelectedProject(p);
+                        window.scrollTo(0, 0);
+                      }}
+                      className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
+                    >
+                      {/* Grid crosshair corner hashtag/cross markers representing the '#' tile division */}
+                      <span className="absolute top-3.5 left-3.5 font-mono text-[9px] text-[#e9262a]/40 group-hover:text-[#e9262a] transition-colors font-black">
+                        #
+                      </span>
+                      <span className="absolute top-3.5 right-3.5 font-mono text-[9px] text-zinc-700 group-hover:text-zinc-500 transition-colors font-medium">
+                        0{idx + 1}
+                      </span>
+                      <span className="absolute bottom-3.5 left-3.5 font-mono text-[8px] text-zinc-650 tracking-wider">
+                        THIRTY9 // GRID
+                      </span>
+                      <span className="absolute bottom-3.5 right-3.5 font-mono text-[8px] text-[#e9262a]/40 group-hover:text-[#e9262a] transition-colors">
+                        +
+                      </span>
+
+                      {/* Header Specs info */}
+                      <div className="space-y-4 z-10 pt-2" style={{ transform: "translateZ(15px)" }}>
+                        <div className="flex items-center justify-between">
+                          <span className="px-2.5 py-1 bg-zinc-900/90 rounded text-zinc-400 font-mono text-[8px] tracking-widest uppercase font-bold border border-zinc-800">
+                            {p.category}
+                          </span>
+                          <span className="text-[10px] font-mono text-zinc-500 font-bold group-hover:text-[#e9262a] transition-colors uppercase">
+                            VIEW CASE //
+                          </span>
+                        </div>
+
+                        {/* Title and tagline description */}
+                        <div className="space-y-1">
+                          <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-[#e9262a] transition-colors duration-300 uppercase tracking-tight leading-snug">
+                            {p.title}
+                          </h3>
+                          <p className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold">
+                            &bull; {p.tagline}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Panoramic media visual inside the tile with automatic vertical parallax and scroll zoom */}
+                      <div className="my-6 relative aspect-[16/10] overflow-hidden rounded-xl border border-zinc-900 group-hover:border-zinc-800/80 bg-zinc-950/40 z-10" style={{ transform: "translateZ(30px)" }}>
+                        <ScrollZoomImage
+                          src={getImgUrl(p)}
+                          alt={p.title}
+                          className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                        />
+                        {/* Shimmer and dark-ambient gradient */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-[#e9262a]/5 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-500 pointer-events-none" />
+                      </div>
+
+                      {/* Bottom descriptive footer specs of the tile division */}
+                      <div className="pt-2 border-t border-zinc-900/60 flex items-end justify-between z-10 pb-2" style={{ transform: "translateZ(10px)" }}>
+                        <div className="space-y-0.5">
+                          <span className="text-[7.5px] text-zinc-500 font-mono uppercase tracking-widest font-bold block leading-none">PRIMARY KEY IMPACT</span>
+                          <span className="text-white text-xs font-black font-mono tracking-tight leading-none">
+                            {p.metrics?.[0] || "TACTICAL RELEASE"}
+                          </span>
+                        </div>
+                        
+                        <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300">
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+
+                      {/* Hover subtle radial reflection glow inside card */}
+                      <div className="absolute inset-0 bg-gradient-to-tr from-[#e9262a]/[0.015] via-transparent to-[#e9262a]/[0.015] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    </ProjectTiltCard>
+                  );
+                })}
+              </div>
+
+              {filteredProjects.length === 0 && (
+                <div className="py-24 text-center font-mono text-xs text-zinc-400 space-y-2">
+                  <FolderKanban className="w-8 h-8 mx-auto text-zinc-500" />
+                  <p className="uppercase font-bold tracking-wider">No case records located under filter category.</p>
+                </div>
+              )}
+            </section>
+          </ParallaxZoom>
+        </motion.div>
+      </AnimatePresence>
+
+
+    </div>
+  );
+}

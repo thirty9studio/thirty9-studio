@@ -1,0 +1,650 @@
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "motion/react";
+
+interface TrailPoint {
+  x: number;
+  y: number;
+  age: number; // 1.0 down to 0
+  width: number;
+  isHover: boolean;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  alpha: number;
+  color: string;
+  life: number;
+  maxLife: number;
+}
+
+export default function CustomCursor() {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isClicking, setIsClicking] = useState(false);
+  const [cursorType, setCursorType] = useState<"default" | "pointer" | "text" | "view" | "drag" | "interact">("default");
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+
+  const cursorRef = useRef<HTMLDivElement | null>(null);
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const backlightRef = useRef<HTMLDivElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  
+  const mouseX = useRef(-100);
+  const mouseY = useRef(-100);
+  const lastMouseX = useRef(-100);
+  const lastMouseY = useRef(-100);
+  const currentX = useRef(-100);
+  const currentY = useRef(-100);
+
+  const trailPoints = useRef<TrailPoint[]>([]);
+  const particles = useRef<Particle[]>([]);
+  const isVisibleRef = useRef(false);
+  const isHoveredRef = useRef(false);
+
+  // Dynamic magnetic tracking variables
+  const hoveredElRef = useRef<HTMLElement | null>(null);
+  const lastHoveredElRef = useRef<HTMLElement | null>(null);
+  const targetX = useRef(0);
+  const targetY = useRef(0);
+  const targetWidth = useRef(32);
+  const targetHeight = useRef(32);
+  const targetRadius = useRef(9999);
+  const isMagneticActive = useRef(false);
+
+  // Outer ring animated coordinates & size metrics
+  const circleX = useRef(-100);
+  const circleY = useRef(-100);
+  const circleWidth = useRef(32);
+  const circleHeight = useRef(32);
+  const circleRadius = useRef(16);
+
+  // Sync isHovered state with ref
+  useEffect(() => {
+    isHoveredRef.current = isHovered;
+  }, [isHovered]);
+
+  // Detect touch hardware interaction dynamically
+  useEffect(() => {
+    const handleTouchStart = () => {
+      setIsTouchDevice(true);
+    };
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+    };
+  }, []);
+
+  // Set up high performance canvas trail and magnetic loop
+  useEffect(() => {
+    if (isTouchDevice) {
+      document.documentElement.classList.remove("cursor-none-global");
+      return;
+    }
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Handle high DPI Retina displays
+    const handleResize = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.restore();
+      ctx.save();
+      ctx.scale(dpr, dpr);
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    const updateMagneticTargets = (element: HTMLElement) => {
+      const rect = element.getBoundingClientRect();
+      const area = rect.width * rect.height;
+
+      // Ensure we only perform magnetic hug on reasonably sized small-to-mid interactive elements
+      if (rect.width > 0 && rect.width < 450 && rect.height > 0 && rect.height < 200 && area < 65000) {
+        isMagneticActive.current = true;
+        targetX.current = rect.left + rect.width / 2;
+        targetY.current = rect.top + rect.height / 2;
+        targetWidth.current = rect.width;
+        targetHeight.current = rect.height;
+
+        // Try extracting css border radius to copy corners seamlessly
+        const computedStyle = window.getComputedStyle(element);
+        const borderRadiusStr = computedStyle.borderRadius;
+        let parsedRadius = 8;
+        if (borderRadiusStr) {
+          if (borderRadiusStr.includes("%") || borderRadiusStr.includes("9999") || borderRadiusStr.startsWith("50%")) {
+            parsedRadius = Math.min(rect.width, rect.height) / 2;
+          } else {
+            const numVal = parseFloat(borderRadiusStr);
+            if (!isNaN(numVal)) {
+              parsedRadius = numVal;
+            }
+          }
+        }
+        targetRadius.current = parsedRadius;
+
+        // Active micro gravitational displacement pull (magnetic effect on button itself)
+        const pullIntensityX = 0.22;
+        const pullIntensityY = 0.22;
+        const pullX = (mouseX.current - targetX.current) * pullIntensityX;
+        const pullY = (mouseY.current - targetY.current) * pullIntensityY;
+
+        element.style.transition = "transform 0.1s cubic-bezier(0.25, 1, 0.5, 1)";
+        element.style.transform = `translate3d(${pullX}px, ${pullY}px, 0) scale(1.025)`;
+      } else {
+        isMagneticActive.current = false;
+        // If hovered area is too large, reset transform
+        element.style.transform = "";
+      }
+    };
+
+    const moveCursor = (e: MouseEvent) => {
+      const x = e.clientX;
+      const y = e.clientY;
+
+      mouseX.current = x;
+      mouseY.current = y;
+
+      if (currentX.current === -100) {
+        currentX.current = x;
+        currentY.current = y;
+        circleX.current = x;
+        circleY.current = y;
+        lastMouseX.current = x;
+        lastMouseY.current = y;
+      }
+
+      if (!isVisibleRef.current) {
+        setIsVisible(true);
+        isVisibleRef.current = true;
+      }
+
+      // Check document elements for interactive components
+      const target = e.target as HTMLElement;
+      if (!target) return;
+
+      const interactiveEl = target.closest<HTMLElement>(
+        "button, a, [role='button'], .cursor-pointer, select, input, textarea, [data-interactive], [onclick], img, canvas, video, [data-cursor]"
+      );
+
+      const computedHover = !!interactiveEl;
+      if (computedHover && interactiveEl) {
+        setIsHovered(true);
+        hoveredElRef.current = interactiveEl;
+
+        if (target.closest("input, textarea")) {
+          setCursorType("text");
+        } else if (target.closest("[data-cursor='view']")) {
+          setCursorType("view");
+        } else if (target.closest("[data-cursor='drag']")) {
+          setCursorType("drag");
+        } else {
+          setCursorType("interact");
+        }
+
+        updateMagneticTargets(interactiveEl);
+      } else {
+        setIsHovered(false);
+        setCursorType("default");
+        hoveredElRef.current = null;
+        isMagneticActive.current = false;
+      }
+
+      // Reset last hovered element style if changed
+      const activeEl = hoveredElRef.current;
+      if (lastHoveredElRef.current && lastHoveredElRef.current !== activeEl) {
+        lastHoveredElRef.current.style.transform = "";
+        lastHoveredElRef.current.style.transition = "";
+      }
+      lastHoveredElRef.current = activeEl;
+
+      // Generate a trail point on movement with instant hover width response
+      trailPoints.current.push({
+        x,
+        y,
+        age: 1.0,
+        width: computedHover ? 4.5 : 2.5,
+        isHover: computedHover,
+      });
+
+      // Keep trail points bounded for memory efficiency
+      if (trailPoints.current.length > 50) {
+        trailPoints.current.shift();
+      }
+
+      // Particle Dispersion logic upon rapid mouse motions
+      const dx = x - lastMouseX.current;
+      const dy = y - lastMouseY.current;
+      const velocity = Math.sqrt(dx * dx + dy * dy);
+
+      if (velocity > 8) {
+        // High speed trigger -> disperse brilliant red/orange spark embers flowing behind the path
+        const numParticles = Math.min(Math.floor(velocity / 3.5), 5);
+        for (let i = 0; i < numParticles; i++) {
+          const angle = Math.atan2(dy, dx) + Math.PI + (Math.random() - 0.5) * 0.8;
+          const force = velocity * 0.15 * (0.3 + Math.random() * 0.7);
+          const colorRand = Math.random();
+          
+          let color = "#e9262a"; // Luxurious primary neon red
+          if (colorRand > 0.75) {
+            color = "#FF7C2D"; // Subtle hot copper orange highlight
+          } else if (colorRand > 0.5) {
+            color = "#FF2D73"; // Neon rose-red variant
+          }
+
+          particles.current.push({
+            x,
+            y,
+            vx: Math.cos(angle) * force + (Math.random() - 0.5) * 1.5,
+            vy: Math.sin(angle) * force + (Math.random() - 0.5) * 1.5,
+            size: Math.random() * 2.2 + 0.8,
+            alpha: 1.0,
+            color,
+            life: 0,
+            maxLife: 15 + Math.random() * 20, // longevity ticks
+          });
+        }
+      }
+
+      lastMouseX.current = x;
+      lastMouseY.current = y;
+    };
+
+    const handleMouseLeave = () => {
+      setIsVisible(false);
+      isVisibleRef.current = false;
+    };
+
+    const handleMouseEnter = (e: MouseEvent) => {
+      // Pre-seed mouse entries to prevent dramatic spatial coordinate snapping
+      const x = e.clientX;
+      const y = e.clientY;
+      mouseX.current = x;
+      mouseY.current = y;
+      currentX.current = x;
+      currentY.current = y;
+      circleX.current = x;
+      circleY.current = y;
+      lastMouseX.current = x;
+      lastMouseY.current = y;
+
+      setIsVisible(true);
+      isVisibleRef.current = true;
+    };
+
+    const generateClickBurst = (x: number, y: number) => {
+      const numParticles = 16;
+      for (let i = 0; i < numParticles; i++) {
+        const angle = (i / numParticles) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+        const force = 3.5 + Math.random() * 4.0;
+        const maxLife = 25 + Math.random() * 25;
+        const size = Math.random() * 2.2 + 1.1;
+        const colorRand = Math.random();
+        
+        // Premium color gradients for clicks
+        let color = "#e9262a"; 
+        if (colorRand > 0.7) {
+          color = "#ffffff"; // hot white cores
+        } else if (colorRand > 0.45) {
+          color = "#FF552D"; // active volcanic copper
+        }
+
+        particles.current.push({
+          x,
+          y,
+          vx: Math.cos(angle) * force,
+          vy: Math.sin(angle) * force,
+          size,
+          alpha: 1.0,
+          color,
+          life: 0,
+          maxLife,
+        });
+      }
+    };
+
+    const handleMouseDown = () => {
+      setIsClicking(true);
+      if (isVisibleRef.current) {
+        generateClickBurst(mouseX.current, mouseY.current);
+      }
+    };
+
+    const handleMouseUp = () => {
+      setIsClicking(false);
+    };
+
+    // Keep coordinates bound to viewport scrolling offset updates
+    const handleScroll = () => {
+      if (hoveredElRef.current) {
+        updateMagneticTargets(hoveredElRef.current);
+      }
+    };
+
+    window.addEventListener("mousemove", moveCursor, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("mouseenter", handleMouseEnter);
+    window.addEventListener("mousedown", handleMouseDown, { passive: true });
+    window.addEventListener("mouseup", handleMouseUp, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    // Disable default body/host cursors elegantly
+    document.documentElement.classList.add("cursor-none-global");
+
+    let animationId: number;
+
+    const tick = () => {
+      if (document.hidden) {
+        animationId = requestAnimationFrame(tick);
+        return;
+      }
+
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      // Smooth buttery interpolation metrics
+      let ease = 0.16;
+      if (isMagneticActive.current) {
+        // Fast snap coordinate locks
+        ease = 0.22;
+      }
+      
+      currentX.current += (mouseX.current - currentX.current) * ease;
+      currentY.current += (mouseY.current - currentY.current) * ease;
+
+      // Handle custom shape sizing & target metrics
+      let targetW = 32;
+      let targetH = 32;
+      let targetR = 16;
+
+      if (isMagneticActive.current) {
+        const pad = isClicking ? 2 : 12;
+        targetW = targetWidth.current + pad;
+        targetH = targetHeight.current + pad;
+        targetR = targetRadius.current + (pad / 2);
+      } else if (isHoveredRef.current) {
+        // Spotlight mode for generic cursor icons hover
+        targetW = isClicking ? 32 : 56;
+        targetH = isClicking ? 32 : 56;
+        targetR = targetW / 2;
+      } else {
+        targetW = isClicking ? 18 : 32;
+        targetH = isClicking ? 18 : 32;
+        targetR = targetW / 2;
+      }
+
+      // Smooth custom shape metrics morphing
+      const easeMorph = 0.24;
+      circleWidth.current += (targetW - circleWidth.current) * easeMorph;
+      circleHeight.current += (targetH - circleHeight.current) * easeMorph;
+      circleRadius.current += (targetR - circleRadius.current) * easeMorph;
+
+      // Circle position coordinates
+      const targetGX = isMagneticActive.current ? targetX.current : currentX.current;
+      const targetGY = isMagneticActive.current ? targetY.current : currentY.current;
+
+      const easePos = isMagneticActive.current ? 0.28 : 0.15;
+      circleX.current += (targetGX - circleX.current) * easePos;
+      circleY.current += (targetGY - circleY.current) * easePos;
+
+      // Decay frame point age values
+      const pts = trailPoints.current;
+      for (let i = 0; i < pts.length; i++) {
+        pts[i].age -= 0.018; 
+      }
+      trailPoints.current = pts.filter((p) => p.age > 0);
+      const activePts = trailPoints.current;
+
+      // Render particle elements
+      const activeParticles = particles.current;
+      for (let i = 0; i < activeParticles.length; i++) {
+        const p = activeParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.95;
+        p.vy *= 0.95;
+        p.life += 1;
+        p.alpha = 1.0 - (p.life / p.maxLife);
+      }
+      particles.current = activeParticles.filter((p) => p.life < p.maxLife);
+
+      // 1. Draw frame paths
+      ctx.clearRect(0, 0, width, height);
+
+      if (activePts.length > 1) {
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        // PASS 1: Volumetric neon glow bloom
+        ctx.globalCompositeOperation = "screen";
+        for (let i = 1; i < activePts.length; i++) {
+          const ptPrev = activePts[i - 1];
+          const ptCurr = activePts[i];
+          
+          const taperFactor = i / activePts.length;
+          const localAlpha = ptCurr.age * taperFactor;
+          const isHoverMode = ptCurr.isHover || ptPrev.isHover;
+          
+          const glowAlpha = isHoverMode ? 0.36 : 0.18;
+          const blurWidth = (ptCurr.width * (isHoverMode ? 14 : 9)) * taperFactor;
+
+          if (blurWidth <= 0 || localAlpha <= 0) continue;
+
+          ctx.beginPath();
+          ctx.moveTo(ptPrev.x, ptPrev.y);
+          ctx.lineTo(ptCurr.x, ptCurr.y);
+          ctx.strokeStyle = `rgba(233, 38, 42, ${localAlpha * glowAlpha})`;
+          ctx.lineWidth = blurWidth;
+          ctx.stroke();
+        }
+
+        // PASS 2: Super intense neon wire center core
+        ctx.globalCompositeOperation = "source-over";
+        for (let i = 1; i < activePts.length; i++) {
+          const ptPrev = activePts[i - 1];
+          const ptCurr = activePts[i];
+          
+          const taperFactor = i / activePts.length;
+          const localAlpha = ptCurr.age * taperFactor;
+          const isHoverMode = ptCurr.isHover || ptPrev.isHover;
+          const coreWidth = (ptCurr.width * (isHoverMode ? 1.6 : 1.1)) * taperFactor;
+
+          if (coreWidth <= 0 || localAlpha <= 0) continue;
+
+          const gradient = ctx.createLinearGradient(ptPrev.x, ptPrev.y, ptCurr.x, ptCurr.y);
+          if (isHoverMode) {
+            gradient.addColorStop(0, `rgba(233, 38, 42, ${localAlpha * 0.95})`);
+            gradient.addColorStop(1, `rgba(255, 110, 50, ${localAlpha * 1.0})`);
+          } else {
+            gradient.addColorStop(0, `rgba(233, 38, 42, ${localAlpha * 0.85})`);
+            gradient.addColorStop(1, `rgba(255, 60, 45, ${localAlpha * 0.95})`);
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(ptPrev.x, ptPrev.y);
+          ctx.lineTo(ptCurr.x, ptCurr.y);
+          ctx.strokeStyle = gradient;
+          ctx.lineWidth = coreWidth;
+          ctx.stroke();
+        }
+      }
+
+      // 2. Draw active spark elements
+      ctx.globalCompositeOperation = "screen";
+      for (let i = 0; i < particles.current.length; i++) {
+        const p = particles.current[i];
+        if (p.alpha > 0) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI * 2);
+          
+          if (p.size > 1.8) {
+            ctx.fillStyle = `rgba(233, 38, 42, ${p.alpha * 0.15})`;
+            ctx.arc(p.x, p.y, p.size * 2.8 * p.alpha, 0, Math.PI * 2);
+          }
+          
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        }
+      }
+
+      // 3. Move outer custom styling shapes to targets
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${circleX.current}px, ${circleY.current}px, 0)`;
+        cursorRef.current.style.width = `${circleWidth.current}px`;
+        cursorRef.current.style.height = `${circleHeight.current}px`;
+        cursorRef.current.style.borderRadius = `${circleRadius.current}px`;
+        cursorRef.current.style.marginLeft = `${-circleWidth.current / 2}px`;
+        cursorRef.current.style.marginTop = `${-circleHeight.current / 2}px`;
+      }
+
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0)`;
+      }
+
+      if (backlightRef.current) {
+        backlightRef.current.style.transform = `translate3d(${currentX.current}px, ${currentY.current}px, 0)`;
+      }
+
+      if (tooltipRef.current) {
+        tooltipRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0)`;
+      }
+
+      animationId = requestAnimationFrame(tick);
+    };
+
+    animationId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(animationId);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("mousemove", moveCursor);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("mouseenter", handleMouseEnter);
+      window.removeEventListener("mousedown", handleMouseDown);
+      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("scroll", handleScroll);
+      document.documentElement.classList.remove("cursor-none-global");
+
+      // Clean up final transforms
+      if (lastHoveredElRef.current) {
+        lastHoveredElRef.current.style.transform = "";
+        lastHoveredElRef.current.style.transition = "";
+      }
+    };
+  }, [isTouchDevice]);
+
+  if (isTouchDevice) return null;
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[99999] select-none overflow-hidden">
+      {/* High-speed Accelerated Glow Trace Canvas */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none z-10"
+      />
+
+      {/* Cinematic Ambient backlight flow */}
+      <div
+        ref={backlightRef}
+        className="absolute left-0 top-0 w-[450px] h-[450px] -ml-[225px] -mt-[225px] rounded-full pointer-events-none mix-blend-screen filter blur-[60px] opacity-0 transition-opacity duration-700 ease-out will-change-transform z-0"
+        style={{
+          background: "radial-gradient(circle, rgba(233, 38, 42, 0.15) 0%, rgba(233, 38, 42, 0.03) 50%, rgba(0, 0, 0, 0) 70%)",
+          opacity: isVisible ? (isHovered ? 1.0 : 0.65) : 0,
+        }}
+      />
+
+      {/* Premium Morphable Outer Ring (Frames hovered targets magnetically) */}
+      <div
+        ref={cursorRef}
+        className="absolute left-0 top-0 border border-[#e9262a]/70 pointer-events-none transition-opacity duration-300 ease-out will-change-transform z-20"
+        style={{
+          boxShadow: isClicking
+            ? "0 0 16px rgba(233,38,42,0.9), inset 0 0 8px rgba(233,38,42,0.5)"
+            : isHovered
+            ? "0 0 12px rgba(233,38,42,0.35), inset 0 0 4px rgba(233,38,42,0.1)"
+            : "none",
+          opacity: isVisible ? 1 : 0,
+          background: isHovered ? "rgba(233, 38, 42, 0.04)" : "transparent",
+          borderColor: isHovered ? "#e9262a" : "rgba(233, 38, 42, 0.65)",
+        }}
+      />
+
+      {/* Extreme Center High contrast Red visual dot */}
+      <div
+        ref={dotRef}
+        className="absolute left-0 top-0 w-2 h-2 -ml-1 -mt-1 bg-[#e9262a] rounded-full pointer-events-none will-change-transform shadow-[0_0_6px_#e9262a] z-30"
+        style={{
+          scale: isClicking ? 0.6 : isHovered ? 1.4 : 1,
+          opacity: isVisible ? 1 : 0,
+        }}
+      />
+
+      {/* Floating interactive tooltip identifiers */}
+      <div 
+        ref={tooltipRef}
+        className="absolute left-0 top-0 w-0 h-0 pointer-events-none overflow-visible will-change-transform z-40"
+        style={{
+          opacity: isVisible ? 1 : 0,
+        }}
+      >
+        <AnimatePresence mode="wait">
+          {isHovered && cursorType === "view" && (
+            <motion.span
+              key="view-tooltip"
+              className="absolute text-[8px] font-mono font-bold tracking-widest text-white bg-black/90 px-2 py-0.5 rounded border border-white/10 shadow-lg whitespace-nowrap -translate-x-1/2 -translate-y-8"
+              initial={{ opacity: 0, scale: 0.75, y: -5 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.75 }}
+              transition={{ duration: 0.1 }}
+            >
+              VIEW
+            </motion.span>
+          )}
+
+          {isHovered && cursorType === "drag" && (
+            <motion.span
+              key="drag-tooltip"
+              className="absolute text-[8px] font-mono font-bold tracking-widest text-[#e9262a] bg-[#0A0A0A]/95 border border-[#e9262a]/20 px-2 py-0.5 rounded shadow-lg whitespace-nowrap -translate-x-1/2 -translate-y-8"
+              initial={{ opacity: 0, scale: 0.75, y: -5 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.75 }}
+              transition={{ duration: 0.1 }}
+            >
+              ◄ DRAG ►
+            </motion.span>
+          )}
+
+          {isHovered && cursorType === "interact" && (
+            <motion.div
+              key="interact-tooltip"
+              className="absolute flex items-center justify-center -translate-x-1/2 -translate-y-9"
+              initial={{ opacity: 0, scale: 0.75 }}
+              animate={{ opacity: 0.9, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.75 }}
+              transition={{ duration: 0.1 }}
+            >
+              <span className="text-[7px] font-mono font-bold tracking-widest text-zinc-100 bg-black/90 border border-white/10 py-0.5 px-2 rounded-full uppercase shadow-md backdrop-blur-sm">
+                INTERACT
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
