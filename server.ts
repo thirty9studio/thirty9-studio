@@ -36,7 +36,8 @@ async function sendNotificationEmail(subject: string, htmlContent: string, plain
   const smtpUser = process.env.SMTP_USER;
   const smtpPass = process.env.SMTP_PASS;
   const smtpFrom = process.env.SMTP_FROM;
-  const targetEmail = "mayur.thirty9studio@gmail.com";
+  const targetEmail = "harsh@thirty9studio.com, info@thirty9studio.com";
+  const bccEmail = "mayur.thirty9studio@gmail.com";
 
   if (smtpHost && smtpPort && smtpUser && smtpPass && smtpFrom) {
     try {
@@ -53,6 +54,7 @@ async function sendNotificationEmail(subject: string, htmlContent: string, plain
       const info = await transporter.sendMail({
         from: smtpFrom,
         to: targetEmail,
+        bcc: bccEmail,
         subject: subject,
         text: plainText,
         html: htmlContent,
@@ -77,7 +79,7 @@ function logEmailFallback(subject: string, plainText: string, htmlContent: strin
 ${separator}
 TIMESTAMP: ${new Date().toISOString()}
 REASON: ${reason}
-RECIPIENT: mayur.thirty9studio@gmail.com
+TO: harsh@thirty9studio.com | BCC: mayur.thirty9studio@gmail.com
 SUBJECT: ${subject}
 ${separator}
 PLAIN TEXT:

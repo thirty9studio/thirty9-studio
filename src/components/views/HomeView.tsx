@@ -1754,7 +1754,7 @@ export default function HomeView({
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={handleHeroMouseLeave}
           style={{ perspective: 1200 }}
-          className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-6 overflow-hidden bg-black select-none"
+          className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-6 overflow-hidden bg-transparent md:bg-black select-none"
         >
         {/* Precision Layout Indicators (+) */}
         <div className="absolute top-12 left-12 font-mono text-[11px] text-zinc-800 pointer-events-none">+</div>
