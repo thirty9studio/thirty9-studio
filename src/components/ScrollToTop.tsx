@@ -97,7 +97,7 @@ export default function ScrollToTop() {
                 }
           }
           whileTap={reducedMotion ? {} : { scale: 0.96 }}
-          className="fixed bottom-24 right-6 sm:bottom-8 sm:right-8 z-50 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a0a0a]/90 backdrop-blur-md border border-zinc-800/80 hover:border-[#e9262a]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer select-none outline-none group"
+          className="fixed bottom-24 right-20 sm:bottom-24 sm:right-20 z-50 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0a0a0a]/90 backdrop-blur-md border border-zinc-800/80 hover:border-[#e9262a]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer select-none outline-none group"
           aria-label="Scroll to top"
           title="Scroll to Top"
         >

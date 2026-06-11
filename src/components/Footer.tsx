@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Check, MapPin, Mail, Phone, Calendar, Instagram, Facebook, Youtube, Twitter, Linkedin, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowUpRight, Check, MapPin, Mail, Phone, Calendar, Instagram, Facebook, Youtube, Linkedin, ArrowRight, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Thirty9Logo from "./Thirty9Logo";
 import Thirty9Sculpture from "./Thirty9Sculpture";
@@ -208,11 +208,10 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           <div className="flex flex-wrap items-center gap-4 justify-center">
             <div className="flex items-center gap-2">
               {[
-                { icon: <Instagram className="w-4 h-4" />, href: "https://instagram.com", area: "Instagram" },
-                { icon: <Facebook className="w-4 h-4" />, href: "https://facebook.com", area: "Facebook" },
-                { icon: <Linkedin className="w-4 h-4" />, href: "https://linkedin.com", area: "LinkedIn" },
-                { icon: <Youtube className="w-4 h-4" />, href: "https://youtube.com", area: "YouTube" },
-                { icon: <Twitter className="w-4 h-4" />, href: "https://x.com", area: "X" }
+                { icon: <Facebook className="w-4 h-4" />, href: "https://www.facebook.com/share/1GvrogLuAG/?mibextid=wwXIfr", area: "Facebook" },
+                { icon: <Youtube className="w-4 h-4" />, href: "https://youtube.com/@thirtyninestudio?si=Rv2_mlL-TU9mZTf9", area: "YouTube" },
+                { icon: <Linkedin className="w-4 h-4" />, href: "https://www.linkedin.com/company/thirty9-studio/", area: "LinkedIn" },
+                { icon: <Instagram className="w-4 h-4" />, href: "https://www.instagram.com/thirty9_studio", area: "Instagram" },
               ].map((social, sIdx) => (
                 <a
                   key={sIdx}

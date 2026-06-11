@@ -11,12 +11,16 @@ export default function HeroVideoBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mounted, setMounted] = useState(false);
+  // Detect mobile to skip Three.js entirely on small screens
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
+    // Skip Three.js on mobile — static image is rendered instead
+    if (isMobile) return;
     if (!canvasRef.current || !containerRef.current) return;
 
     const canvas = canvasRef.current;
@@ -259,19 +263,17 @@ export default function HeroVideoBackground() {
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-black overflow-hidden"
+      className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-transparent md:bg-black overflow-hidden"
     >
+      {/* Desktop: Three.js scroll-scrubbed canvas animation */}
       <canvas 
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full opacity-100"
+        className="absolute inset-0 w-full h-full opacity-100 hidden md:block"
       />
       
       {/* Dark overlays for text readability contrast */}
       <div className="absolute inset-0 bg-black/40 pointer-events-none z-[1]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.6)_100%)] pointer-events-none z-[1]" />
-
-      {/* Mobile: top-to-transparent fade so background visually starts from bottom */}
-      <div className="absolute top-0 inset-x-0 h-[58%] bg-gradient-to-b from-black via-black/75 to-transparent pointer-events-none z-[2] md:hidden" />
       
       {/* Sealed shadow fade-out onto bottom boundaries */}
       <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none z-[2]" />
