@@ -36,12 +36,33 @@ export default function CareersView({ positions }: CareersViewProps) {
     }
   };
 
-  const handleApplySubmit = (e: React.FormEvent) => {
+  const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/submit-form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formType: "careers",
+          data: {
+            firstName,
+            lastName,
+            email,
+            phone,
+            position,
+            cvLink,
+            portfolioLink,
+            comments
+          }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to file candidate dossier");
+      }
+
       setFormSubmitted(true);
-      setIsSubmitting(false);
       // Clean form fields
       setFirstName("");
       setLastName("");
@@ -50,7 +71,12 @@ export default function CareersView({ positions }: CareersViewProps) {
       setCvLink("");
       setPortfolioLink("");
       setComments("");
-    }, 1500);
+    } catch (err) {
+      console.error("Error filing dossier:", err);
+      alert("Filing encountered a secure gateway delay. Please verify connection and retry.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

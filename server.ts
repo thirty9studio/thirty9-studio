@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import { Readable } from "stream";
 import { GoogleGenAI, Type } from "@google/genai";
 import { createServer as createViteServer } from "vite";
+import nodemailer from "nodemailer";
+import fs from "fs";
 
 dotenv.config();
 
@@ -26,6 +28,179 @@ if (apiKey) {
 }
 
 app.use(express.json());
+
+// Nodemailer & Logging Notification Helper Functions
+async function sendNotificationEmail(subject: string, htmlContent: string, plainText: string) {
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : undefined;
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  const smtpFrom = process.env.SMTP_FROM;
+  const targetEmail = "mayur.thirty9studio@gmail.com";
+
+  if (smtpHost && smtpPort && smtpUser && smtpPass && smtpFrom) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      const info = await transporter.sendMail({
+        from: smtpFrom,
+        to: targetEmail,
+        subject: subject,
+        text: plainText,
+        html: htmlContent,
+      });
+
+      console.log(`[SMTP] Email successfully sent: ${info.messageId}`);
+      return { sent: true, messageId: info.messageId };
+    } catch (error) {
+      console.error("[SMTP] Error sending email via Nodemailer:", error);
+      logEmailFallback(subject, plainText, htmlContent, `SMTP_ERROR: ${error instanceof Error ? error.message : String(error)}`);
+      return { sent: false, error: String(error) };
+    }
+  } else {
+    logEmailFallback(subject, plainText, htmlContent, "SMTP_CREDENTIALS_MISSING");
+    return { sent: false, logged: true };
+  }
+}
+
+function logEmailFallback(subject: string, plainText: string, htmlContent: string, reason: string) {
+  const separator = "=".repeat(80);
+  const logMessage = `
+${separator}
+TIMESTAMP: ${new Date().toISOString()}
+REASON: ${reason}
+RECIPIENT: mayur.thirty9studio@gmail.com
+SUBJECT: ${subject}
+${separator}
+PLAIN TEXT:
+${plainText}
+${separator}
+HTML BODY:
+${htmlContent}
+${separator}
+`;
+
+  console.log(`[EMAIL FALLBACK LOGGER] Email simulated (Reason: ${reason}):`);
+  console.log(logMessage);
+
+  const logDir = path.join(process.cwd(), "public", "temp-video");
+  const logPath = path.join(logDir, "emails.log");
+
+  try {
+    if (!fs.existsSync(logDir)) {
+      fs.mkdirSync(logDir, { recursive: true });
+    }
+    fs.appendFileSync(logPath, logMessage, "utf8");
+    console.log(`[EMAIL FALLBACK LOGGER] Appended fallback log entry to: ${logPath}`);
+  } catch (err) {
+    console.error("[EMAIL FALLBACK LOGGER] Error writing to log file:", err);
+  }
+}
+
+async function sendInquiryEmail(
+  clientName: string,
+  companyName: string,
+  clientEmail: string,
+  rawBrief: string,
+  keywords: string[],
+  refinedBrief: string,
+  recommendedScope: string,
+  creativePrompts: string[]
+) {
+  const subject = `[Inquiry] Project Brief: ${clientName || "Unnamed"} (${companyName || "No Company"})`;
+  
+  const plainText = `
+CREATIVE INTAKE // PROJECT INQUIRY BRIEF
+========================================
+Client Name: ${clientName || "Not specified"}
+Company/Org: ${companyName || "Not specified"}
+Client Email: ${clientEmail || "Not specified"}
+Primary Scope: ${recommendedScope}
+Aesthetic Pillars: ${keywords.join(", ")}
+
+Original Client Narrative:
+"${rawBrief}"
+
+Refined AI Brief:
+"${refinedBrief}"
+
+Creative Art Direction Seeds:
+${creativePrompts.map((p, idx) => `${idx + 1}. ${p}`).join("\n")}
+`;
+
+  const htmlContent = `
+<div style="background-color: #000000; color: #d4d4d8; font-family: sans-serif; padding: 30px; max-width: 600px; border: 1px solid #1f1f23; border-top: 3px solid #e9262a;">
+  <div style="text-align: center; border-bottom: 1px solid #1f1f23; padding-bottom: 20px; margin-bottom: 25px;">
+    <h1 style="color: #ffffff; font-size: 20px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px;">Thirty9 Studio</h1>
+    <p style="color: #e9262a; font-family: monospace; font-size: 10px; margin: 5px 0 0 0; letter-spacing: 3px; font-weight: bold;">CHANNEL 01 // WRITTEN BRIEF INTAKE</p>
+  </div>
+  
+  <div style="margin-bottom: 25px;">
+    <h2 style="color: #ffffff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; border-left: 2px solid #e9262a; padding-left: 10px; margin-bottom: 15px;">Project Brief Filed</h2>
+    
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; width: 150px; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Client Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${clientName || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Company Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${companyName || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Client Email</td>
+        <td style="padding: 8px 0; color: #ffffff;">
+          ${clientEmail ? `<a href="mailto:${clientEmail}" style="color: #ffffff; text-decoration: none; border-bottom: 1px dotted #e9262a;">${clientEmail}</a>` : `<span style="color: #71717a; font-style: italic;">Not specified</span>`}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Matched Scope</td>
+        <td style="padding: 8px 0; color: #e9262a; font-family: monospace; font-weight: bold; text-transform: uppercase;">${recommendedScope}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Aesthetic Pillars</td>
+        <td style="padding: 8px 0; color: #a1a1aa; font-family: monospace; font-size: 11px;">${keywords.join(", ")}</td>
+      </tr>
+    </table>
+  </div>
+  
+  <div style="border-top: 1px solid #1f1f23; padding-top: 15px; margin-bottom: 20px;">
+    <h3 style="color: #71717a; font-size: 11px; font-family: monospace; text-transform: uppercase; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Original Client Brief</h3>
+    <p style="color: #a1a1aa; font-size: 12px; line-height: 1.6; margin: 0; background-color: #0a0a0a; padding: 12px; border-radius: 6px; border: 1px solid #121214;">
+      "${rawBrief}"
+    </p>
+  </div>
+  
+  <div style="border-top: 1px solid #1f1f23; padding-top: 15px; margin-bottom: 20px;">
+    <h3 style="color: #e9262a; font-size: 11px; font-family: monospace; text-transform: uppercase; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Refined AI Specification Brief</h3>
+    <p style="color: #ffffff; font-size: 12px; line-height: 1.6; margin: 0; background-color: #0a0a0a; padding: 12px; border-radius: 6px; border: 1px solid #121214; font-style: italic; border-left: 2px solid #e9262a;">
+      "${refinedBrief}"
+    </p>
+  </div>
+  
+  <div style="border-top: 1px solid #1f1f23; padding-top: 15px; margin-bottom: 10px;">
+    <h3 style="color: #71717a; font-size: 11px; font-family: monospace; text-transform: uppercase; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Art Direction Seeds</h3>
+    <div style="font-size: 11px; font-family: monospace; color: #d4d4d8;">
+      ${creativePrompts.map((p, idx) => `<div style="padding: 6px 0; border-bottom: 1px solid #121214;"><span style="color: #e9262a; font-weight: bold; margin-right: 5px;">0${idx + 1}</span> ${p}</div>`).join("")}
+    </div>
+  </div>
+  
+  <div style="margin-top: 30px; border-top: 1px solid #1f1f23; padding-top: 15px; font-family: monospace; font-size: 9px; color: #52525b; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+    Secure Client Intake System // Thirty9 Studio Compliance
+  </div>
+</div>
+`;
+
+  return sendNotificationEmail(subject, htmlContent, plainText);
+}
 
 // API: Check status
 app.get("/api/health", (req, res) => {
@@ -104,7 +279,7 @@ app.post("/api/chat", async (req, res) => {
 // API: Articulate rough project briefs into elite specifications with Gemini guidance
 app.post("/api/articulate-brief", async (req, res) => {
   try {
-    const { rawBrief, keywords } = req.body;
+    const { rawBrief, keywords, clientName, companyName, clientEmail } = req.body;
 
     if (!rawBrief) {
       return res.status(400).json({ error: "Narrative brief input is required" });
@@ -137,6 +312,10 @@ app.post("/api/articulate-brief", async (req, res) => {
         "Artwork Concept: Cinematic particle animation representing fluid data flows.",
         "Technical Infrastructure: Advanced search and answer engine optimization alignment."
       ];
+
+      // Send inquiry email notification asynchronously
+      sendInquiryEmail(clientName, companyName, clientEmail, rawBrief, keywordList, mockPolishedBrief, recommendedScope, mockDirections)
+        .catch(err => console.error("Error sending offline inquiry email:", err));
 
       return res.json({
         refinedBrief: mockPolishedBrief,
@@ -193,20 +372,250 @@ app.post("/api/articulate-brief", async (req, res) => {
 
     const jsonText = response.text?.trim() || "{}";
     const resultObj = JSON.parse(jsonText);
+
+    // Send inquiry email notification asynchronously
+    sendInquiryEmail(
+      clientName, 
+      companyName, 
+      clientEmail, 
+      rawBrief, 
+      keywordList, 
+      resultObj.refinedBrief || "", 
+      resultObj.recommendedScope || "Branding & Identity", 
+      resultObj.creativePrompts || []
+    ).catch(err => console.error("Error sending Gemini inquiry email:", err));
+
     return res.json(resultObj);
   } catch (err: any) {
     console.error("Gemini API Brief Articulation failure:", err);
     const bodyBrief = req.body?.rawBrief || "unnamed inquiry";
+    const fallbackBrief = `A creative visual plan has been prepared based on: "${bodyBrief}". Apologies, we encountered a temporary connection issue, but we are ready to guide your creative journey.`;
+    const fallbackScope = "Branding & Identity";
+    const fallbackPrompts = [
+      "Art Direction: Beautiful minimalist black design with vibrant crimson highlights.",
+      "Creative Flow: Polished brand design and harmonious details.",
+      "Interactive Flow: Responsive design that runs incredibly smooth and fast."
+    ];
+
+    // Send inquiry email notification asynchronously even on error so form is logged
+    sendInquiryEmail(
+      req.body?.clientName, 
+      req.body?.companyName, 
+      req.body?.clientEmail, 
+      bodyBrief, 
+      req.body?.keywords || [], 
+      fallbackBrief, 
+      fallbackScope, 
+      fallbackPrompts
+    ).catch(e => console.error("Error sending fallback inquiry email:", e));
+
     return res.status(500).json({ 
       error: "Brief compile error", 
-      refinedBrief: `A creative visual plan has been prepared based on: "${bodyBrief}". Apologies, we encountered a temporary connection issue, but we are ready to guide your creative journey.`,
-      recommendedScope: "Branding & Identity",
-      creativePrompts: [
-        "Art Direction: Beautiful minimalist black design with vibrant crimson highlights.",
-        "Creative Flow: Polished brand design and harmonious details.",
-        "Interactive Flow: Responsive design that runs incredibly smooth and fast."
-      ]
+      refinedBrief: fallbackBrief,
+      recommendedScope: fallbackScope,
+      creativePrompts: fallbackPrompts
     });
+  }
+});
+
+// API: Handle other website forms submission (Careers, Booking, Newsletter)
+app.post("/api/submit-form", async (req, res) => {
+  try {
+    const { formType, data } = req.body;
+    
+    if (!formType || !data) {
+      return res.status(400).json({ error: "Missing formType or data" });
+    }
+
+    let subject = "";
+    let plainText = "";
+    let htmlContent = "";
+
+    if (formType === "careers") {
+      const { firstName, lastName, email, phone, position, cvLink, portfolioLink, comments } = data;
+      
+      subject = `[Careers] Candidate Dossier: ${firstName} ${lastName} (${position})`;
+      plainText = `
+CREATIVE DIRECTORY // CANDIDATE DOSSIER
+======================================
+Candidate: ${firstName} ${lastName}
+Target Position: ${position}
+Email: ${email}
+Phone: ${phone}
+CV Link: ${cvLink || "None provided"}
+Portfolio Link: ${portfolioLink || "None provided"}
+
+Comments/Narrative:
+${comments || "No comments provided."}
+`;
+      htmlContent = `
+<div style="background-color: #000000; color: #d4d4d8; font-family: sans-serif; padding: 30px; max-width: 600px; border: 1px solid #1f1f23; border-top: 3px solid #e9262a;">
+  <div style="text-align: center; border-bottom: 1px solid #1f1f23; padding-bottom: 20px; margin-bottom: 25px;">
+    <h1 style="color: #ffffff; font-size: 20px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px;">Thirty9 Studio</h1>
+    <p style="color: #e9262a; font-family: monospace; font-size: 10px; margin: 5px 0 0 0; letter-spacing: 3px; font-weight: bold;">CREATIVE DIRECTORY // RECRUITMENT</p>
+  </div>
+  
+  <div style="margin-bottom: 25px;">
+    <h2 style="color: #ffffff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; border-left: 2px solid #e9262a; padding-left: 10px; margin-bottom: 15px;">Candidate Files Ingested</h2>
+    
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; width: 150px; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Full Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${firstName} ${lastName}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Target Position</td>
+        <td style="padding: 8px 0; color: #e9262a; font-family: monospace; font-weight: bold; text-transform: uppercase;">${position}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Email</td>
+        <td style="padding: 8px 0; color: #ffffff;"><a href="mailto:${email}" style="color: #ffffff; text-decoration: none; border-bottom: 1px dotted #e9262a;">${email}</a></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Phone</td>
+        <td style="padding: 8px 0; color: #ffffff;">${phone}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">CV Document</td>
+        <td style="padding: 8px 0; color: #ffffff;">
+          ${cvLink ? `<a href="${cvLink}" target="_blank" style="color: #e9262a; text-decoration: none; font-family: monospace;">ACCESS CV &rarr;</a>` : `<span style="color: #71717a; font-style: italic;">Not provided</span>`}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Portfolio Link</td>
+        <td style="padding: 8px 0; color: #ffffff;">
+          ${portfolioLink ? `<a href="${portfolioLink}" target="_blank" style="color: #e9262a; text-decoration: none; font-family: monospace;">VIEW PORTFOLIO &rarr;</a>` : `<span style="color: #71717a; font-style: italic;">Not provided</span>`}
+        </td>
+      </tr>
+    </table>
+  </div>
+  
+  <div style="border-top: 1px solid #1f1f23; padding-top: 20px;">
+    <h3 style="color: #ffffff; font-size: 11px; font-family: monospace; text-transform: uppercase; margin-top: 0; margin-bottom: 10px; color: #71717a; font-weight: bold;">Candidate Statement & Comments</h3>
+    <p style="color: #a1a1aa; font-size: 12px; line-height: 1.6; margin: 0; background-color: #0a0a0a; padding: 12px; border-radius: 6px; border: 1px solid #121214; font-style: italic;">
+      "${comments || "No comment statement filed by candidate."}"
+    </p>
+  </div>
+  
+  <div style="margin-top: 30px; border-top: 1px solid #1f1f23; padding-top: 15px; font-family: monospace; font-size: 9px; color: #52525b; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+    Secure Candidate Intake System // Thirty9 Studio Compliance
+  </div>
+</div>
+`;
+    } 
+    else if (formType === "booking") {
+      const { clientName, clientEmail, companyName, selectedDate, selectedTime, callTopic } = data;
+      
+      subject = `[Booking] Alignment Session: ${clientName || "Unnamed"} (${companyName || "No Company"})`;
+      plainText = `
+CALENDAR TIMING // DISCOVERY ALIGNMENT
+======================================
+Client Name: ${clientName || "Not specified"}
+Company Name: ${companyName || "Not specified"}
+Email Address: ${clientEmail || "Not specified"}
+Selected Topic: ${callTopic}
+Date Requested: ${selectedDate}
+Time Slot Selected: ${selectedTime}
+`;
+      htmlContent = `
+<div style="background-color: #000000; color: #d4d4d8; font-family: sans-serif; padding: 30px; max-width: 600px; border: 1px solid #1f1f23; border-top: 3px solid #e9262a;">
+  <div style="text-align: center; border-bottom: 1px solid #1f1f23; padding-bottom: 20px; margin-bottom: 25px;">
+    <h1 style="color: #ffffff; font-size: 20px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px;">Thirty9 Studio</h1>
+    <p style="color: #e9262a; font-family: monospace; font-size: 10px; margin: 5px 0 0 0; letter-spacing: 3px; font-weight: bold;">CHANNEL 02 // CALENDAR TIMING ALIGNMENT</p>
+  </div>
+  
+  <div style="margin-bottom: 25px;">
+    <h2 style="color: #ffffff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; border-left: 2px solid #e9262a; padding-left: 10px; margin-bottom: 15px;">Discovery Session Booked</h2>
+    
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; width: 150px; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Client Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${clientName || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Company Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${companyName || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Client Email</td>
+        <td style="padding: 8px 0; color: #ffffff;">
+          ${clientEmail ? `<a href="mailto:${clientEmail}" style="color: #ffffff; text-decoration: none; border-bottom: 1px dotted #e9262a;">${clientEmail}</a>` : `<span style="color: #71717a; font-style: italic;">Not specified</span>`}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Topic</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${callTopic}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Scheduled Date</td>
+        <td style="padding: 8px 0; color: #ffffff; font-family: monospace; font-weight: bold;">${selectedDate}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Time Slot</td>
+        <td style="padding: 8px 0; color: #e9262a; font-family: monospace; font-weight: bold; font-size: 14px;">${selectedTime}</td>
+      </tr>
+    </table>
+  </div>
+  
+  <div style="border-top: 1px solid #1f1f23; padding-top: 20px;">
+    <p style="color: #a1a1aa; font-size: 12px; line-height: 1.6; margin: 0; background-color: #0a0a0a; padding: 12px; border-radius: 6px; border: 1px solid #121214;">
+      A technical Google Meet link and invite details will be registered. The calendar event slot has been reserved.
+    </p>
+  </div>
+  
+  <div style="margin-top: 30px; border-top: 1px solid #1f1f23; padding-top: 15px; font-family: monospace; font-size: 9px; color: #52525b; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+    Secure Booking Registry // Thirty9 Studio Compliance
+  </div>
+</div>
+`;
+    } 
+    else if (formType === "newsletter") {
+      const { email } = data;
+      
+      subject = `[Newsletter] New Subscription: ${email}`;
+      plainText = `
+NEWSLETTER SERVICE // INTEL SUBSCRIPTION
+=======================================
+Subscriber Email: ${email}
+Action: Added to mailing database list
+`;
+      htmlContent = `
+<div style="background-color: #000000; color: #d4d4d8; font-family: sans-serif; padding: 30px; max-width: 600px; border: 1px solid #1f1f23; border-top: 3px solid #e9262a;">
+  <div style="text-align: center; border-bottom: 1px solid #1f1f23; padding-bottom: 20px; margin-bottom: 25px;">
+    <h1 style="color: #ffffff; font-size: 20px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px;">Thirty9 Studio</h1>
+    <p style="color: #e9262a; font-family: monospace; font-size: 10px; margin: 5px 0 0 0; letter-spacing: 3px; font-weight: bold;">INTELLIGENCE SERVICE // INSIGHTS SUBSCRIPTION</p>
+  </div>
+  
+  <div style="margin-bottom: 25px;">
+    <h2 style="color: #ffffff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; border-left: 2px solid #e9262a; padding-left: 10px; margin-bottom: 15px;">New Newsletter Subscription</h2>
+    
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; width: 150px; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Subscriber Email</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;"><a href="mailto:${email}" style="color: #e9262a; text-decoration: none; border-bottom: 1px dotted #e9262a;">${email}</a></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Subscription State</td>
+        <td style="padding: 8px 0; color: #22c55e; font-family: monospace; font-weight: bold; text-transform: uppercase;">Active / Confirmed</td>
+      </tr>
+    </table>
+  </div>
+  
+  <div style="margin-top: 30px; border-top: 1px solid #1f1f23; padding-top: 15px; font-family: monospace; font-size: 9px; color: #52525b; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+    Newsletter Insights System // Thirty9 Studio Compliance
+  </div>
+</div>
+`;
+    } 
+    else {
+      return res.status(400).json({ error: "Invalid formType" });
+    }
+
+    const emailResult = await sendNotificationEmail(subject, htmlContent, plainText);
+    return res.json({ success: true, emailResult });
+  } catch (error: any) {
+    console.error("Form submission handling error:", error);
+    return res.status(505).json({ error: "Internal Server Error", message: error.message });
   }
 });
 

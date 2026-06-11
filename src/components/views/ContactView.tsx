@@ -117,6 +117,9 @@ export default function ContactView() {
         body: JSON.stringify({
           rawBrief: description,
           keywords: selectedPillars,
+          clientName,
+          companyName,
+          clientEmail
         }),
       });
 
@@ -158,14 +161,38 @@ export default function ContactView() {
     }
   };
 
-  const handleBookingSubmit = (e: React.FormEvent) => {
+  const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTime) return;
     setBookingLoading(true);
-    setTimeout(() => {
-      setBookingLoading(false);
+    try {
+      const response = await fetch("/api/submit-form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formType: "booking",
+          data: {
+            clientName,
+            clientEmail,
+            companyName,
+            selectedDate,
+            selectedTime,
+            callTopic
+          }
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to secure calendar slot");
+      }
+
       setBookingConfirmed(true);
-    }, 1200);
+    } catch (err) {
+      console.error("Booking error:", err);
+      alert("Scheduling encountered a connection delay. Please try again.");
+    } finally {
+      setBookingLoading(false);
+    }
   };
 
   return (

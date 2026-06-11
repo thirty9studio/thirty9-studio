@@ -1747,10 +1747,9 @@ export default function HomeView({
   };
 
   return (
-    <div ref={containerRef} className="w-full relative z-10 bg-transparent py-4 text-zinc-300 overflow-x-hidden">
+    <div ref={containerRef} className="w-full relative z-10 bg-transparent text-zinc-300 overflow-x-hidden">
       
       {/* 1. HERO BANNER — EDITORIAL DESIGN COMPOSITION */}
-      <ParallaxZoom>
         <section 
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={handleHeroMouseLeave}
@@ -1880,7 +1879,6 @@ export default function HomeView({
         </motion.div>
 
       </section>
-      </ParallaxZoom>
 
       {/* 2. VISIONARY MANIFESTO INTRODUCTION */}
       <ParallaxZoom>
@@ -2184,7 +2182,7 @@ export default function HomeView({
             >
               <div 
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-5xl aspect-video bg-[#111111] rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between"
+                className="relative w-full max-w-5xl h-[55vh] min-h-[320px] md:h-auto md:aspect-video bg-[#111111] rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between"
               >
                 
                 {/* Header */}
