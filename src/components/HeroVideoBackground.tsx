@@ -269,6 +269,9 @@ export default function HeroVideoBackground() {
       {/* Dark overlays for text readability contrast */}
       <div className="absolute inset-0 bg-black/40 pointer-events-none z-[1]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.6)_100%)] pointer-events-none z-[1]" />
+
+      {/* Mobile: top-to-transparent fade so background visually starts from bottom */}
+      <div className="absolute top-0 inset-x-0 h-[58%] bg-gradient-to-b from-black via-black/75 to-transparent pointer-events-none z-[2] md:hidden" />
       
       {/* Sealed shadow fade-out onto bottom boundaries */}
       <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none z-[2]" />
