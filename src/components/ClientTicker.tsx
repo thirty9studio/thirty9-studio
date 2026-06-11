@@ -1,116 +1,99 @@
 import React from "react";
 import { motion } from "motion/react";
 
+// Import client logos
+import arbudaLogo from "../assets/images/clients/Arbuda_Logo.png";
+import btoLogo from "../assets/images/clients/BTO_Logo.png";
+import dcLogo from "../assets/images/clients/DC_logo.png";
+import kliqLogo from "../assets/images/clients/Kliq_Logo.png";
+import kwikLogo from "../assets/images/clients/Kwik_Logo.png";
+import nakajiLogo from "../assets/images/clients/Nakaji_Logo.png";
+import pawlishLogo from "../assets/images/clients/Pawlish_Logo.png";
+import sbrLogo from "../assets/images/clients/SBR_Logo.png";
+import simpoloLogo from "../assets/images/clients/Simpolo_Logo.png";
+import somaLogo from "../assets/images/clients/Soma_Logo.png";
+import yaLogo from "../assets/images/clients/YA_Logo.png";
+import istreetLogo from "../assets/images/clients/iStreet_Logo-05-01.png";
+
 interface ClientBrand {
   name: string;
   industry: string;
   color: string;
-  svg: React.ReactNode;
+  image: string;
 }
 
 const CLIENT_BRANDS: ClientBrand[] = [
   {
-    name: "AETHERIS",
-    industry: "SPATIAL COMPUTING",
+    name: "ARBUDA",
+    industry: "LOGISTICS & TRADE",
     color: "#38bdf8", // Sky blue
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2L2 12l2 2 8-8 8 8 2-2L12 2z" fill="currentColor" />
-        <path d="M12 10L6 16l2 2 4-4 4 4 2-2-6-6z" fill="currentColor" opacity="0.6" />
-        <path d="M12 18L10 20l2 2 2-2-2-2z" fill="currentColor" opacity="0.3" />
-      </svg>
-    )
+    image: arbudaLogo
   },
   {
-    name: "KRONOS",
-    industry: "TEMPORAL HOROLOGY",
+    name: "BTO",
+    industry: "BUSINESS SOLUTIONS",
     color: "#fbbf24", // Amber gold
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
-        <circle cx="12" cy="12" r="6" stroke="currentColor" strokeWidth="1" />
-        <line x1="12" y1="12" x2="12" y2="7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="12" y1="12" x2="15" y2="12" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.7" />
-      </svg>
-    )
+    image: btoLogo
   },
   {
-    name: "VERIDIAN",
-    industry: "SYNTHETIC BIOLOGY",
-    color: "#34d399", // Emerald green
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M4 12c0-4.41 3.59-8 8-8s8 3.59 8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M8 12c0-2.21 1.79-4 4-4s4 1.79 4 4" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
-        <path d="M12 16a4 4 0 01-4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-      </svg>
-    )
-  },
-  {
-    name: "VALKYRIE",
-    industry: "AEROSPACE DESIGN",
-    color: "#ef4444", // Crimson Red
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 3l9 4-9 14L3 7l9-4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M12 3v18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-        <path d="M7 9l5 2 5-2" stroke="currentColor" strokeWidth="1" />
-      </svg>
-    )
-  },
-  {
-    name: "HALCYON",
-    industry: "SPATIAL ARCHITECTURE",
-    color: "#a78bfa", // Purple/violet
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" />
-        <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" strokeWidth="1" />
-        <line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" strokeWidth="1" />
-        <circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.8" />
-      </svg>
-    )
-  },
-  {
-    name: "NOVA DEFI",
-    industry: "FINANCIAL ALCHEMY",
+    name: "DC",
+    industry: "DIGITAL CREATIVE",
     color: "#f472b6", // Pink
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2l10 5.77v11.54L12 22 2 16.31V4.77L12 2z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M12 2v20" stroke="currentColor" strokeWidth="0.75" />
-        <path d="M22 7.77L2 16.31" stroke="currentColor" strokeWidth="0.75" />
-        <path d="M2 7.77l22 8.54" stroke="currentColor" strokeWidth="0.75" />
-      </svg>
-    )
+    image: dcLogo
   },
   {
-    name: "SYLLABLE",
-    industry: "COGNITIVE SYNAPSE",
+    name: "KLIQ",
+    industry: "SOCIAL NETWORKING",
     color: "#60a5fa", // Indigo blue
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="6" cy="12" r="3" fill="currentColor" />
-        <circle cx="18" cy="12" r="3" fill="currentColor" />
-        <path d="M6 12h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M12 6v12" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-      </svg>
-    )
+    image: kliqLogo
   },
   {
-    name: "ORBITAL",
-    industry: "LASER REFRACTION",
+    name: "KWIK",
+    industry: "QUICK COMMERCE",
+    color: "#34d399", // Emerald green
+    image: kwikLogo
+  },
+  {
+    name: "NAKAJI",
+    industry: "CULINARY & FOODS",
+    color: "#ef4444", // Crimson Red
+    image: nakajiLogo
+  },
+  {
+    name: "PAWLISH",
+    industry: "PET LIFESTYLE",
+    color: "#a78bfa", // Purple/violet
+    image: pawlishLogo
+  },
+  {
+    name: "SBR",
+    industry: "REAL ESTATE",
     color: "#2dd4bf", // Teal
-    svg: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="12,3 22,21 2,21" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-        <circle cx="12" cy="13" r="2" fill="currentColor" />
-        <line x1="12" y1="13" x2="6" y2="18" stroke="currentColor" strokeWidth="1" />
-        <line x1="12" y1="13" x2="18" y2="18" stroke="currentColor" strokeWidth="1" />
-        <line x1="12" y1="13" x2="12" y2="3" stroke="currentColor" strokeWidth="1" />
-      </svg>
-    )
+    image: sbrLogo
+  },
+  {
+    name: "SIMPOLO",
+    industry: "CERAMIC ARTISTRY",
+    color: "#38bdf8", // Sky blue
+    image: simpoloLogo
+  },
+  {
+    name: "SOMA",
+    industry: "WELLNESS & CARE",
+    color: "#fbbf24", // Amber gold
+    image: somaLogo
+  },
+  {
+    name: "YA",
+    industry: "APPAREL & LIFESTYLE",
+    color: "#f472b6", // Pink
+    image: yaLogo
+  },
+  {
+    name: "ISTREET",
+    industry: "RETAIL AUTOMATION",
+    color: "#34d399", // Emerald green
+    image: istreetLogo
   }
 ];
 
@@ -152,23 +135,18 @@ export default function ClientTicker() {
               className="group flex items-center gap-4 py-2 px-4 rounded-md cursor-crosshair transition-all duration-300 hover:bg-neutral-900/40 relative"
             >
               <div 
-                className="text-zinc-650 group-hover:text-white transition-all duration-500 ease-in-out filter grayscale group-hover:grayscale-0 opacity-40 group-hover:opacity-100 flex items-center gap-3.5"
+                className="text-zinc-650 group-hover:text-white transition-all duration-500 ease-in-out filter grayscale group-hover:grayscale-0 opacity-40 group-hover:opacity-100 flex items-center"
                 style={{
                   '--client-hover-color': client.color
                 } as React.CSSProperties}
               >
-                {/* SVG Logo icon with its custom glow/hover color */}
+                {/* Logo image with scale/hover effect */}
                 <div className="group-hover:text-[var(--client-hover-color)] transition-colors duration-500 transform group-hover:scale-105 ease-in-out">
-                  {client.svg}
-                </div>
-
-                <div className="flex flex-col text-left">
-                  <span className="text-[11px] font-mono tracking-[0.2em] font-extrabold text-zinc-400 group-hover:text-white transition-colors duration-300">
-                    {client.name}
-                  </span>
-                  <span className="text-[7px] font-mono tracking-widest text-zinc-650 group-hover:text-zinc-400 transition-colors duration-500 uppercase">
-                    {client.industry}
-                  </span>
+                  <img 
+                    src={client.image}
+                    className="h-25 w-auto object-contain max-w-[200px] brightness-90 group-hover:brightness-100 transition-all duration-300"
+                    alt={`${client.name} Logo`}
+                  />
                 </div>
               </div>
             </div>

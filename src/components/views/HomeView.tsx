@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { 
   ArrowUpRight, PlayCircle, Upload, Film, Eye, Sparkles, Compass, 
   Workflow, ChevronRight, CheckCircle2, ChevronLeft, Calendar,
@@ -1633,6 +1634,20 @@ export default function HomeView({
   // States
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [showreelSrc, setShowreelSrc] = useState<string>("https://youtu.be/-TqO6svV3hY?si=dt-RZpCt3QogsLu0");
+
+  // Close showreel modal on ESC keypress
+  useEffect(() => {
+    if (!showreelOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowreelOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showreelOpen]);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
@@ -2158,60 +2173,67 @@ export default function HomeView({
       </ParallaxZoom>
 
       {/* VIDEO PREVIEW SHOWREEL MODAL */}
-      <AnimatePresence>
-        {showreelOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/95 z-[500] flex items-center justify-center p-4 md:p-8"
-          >
-            <div className="relative w-full max-w-5xl aspect-video bg-[#111111] rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between">
-              
-              {/* Header */}
-              <div className="flex items-center justify-between p-4 bg-black border-b border-zinc-900 font-mono text-[10px] text-zinc-400">
-                <span>THIRTY9 STUDIO VISUAL ARCHIVE REFERENCE</span>
-                <button 
-                  onClick={() => setShowreelOpen(false)}
-                  className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-white rounded hover:bg-zinc-800 cursor-pointer"
-                >
-                  CLOSE [X]
-                </button>
-              </div>
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {showreelOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowreelOpen(false)}
+              className="fixed inset-0 bg-black/95 z-[500] flex items-center justify-center p-4 md:p-8"
+            >
+              <div 
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-5xl aspect-video bg-[#111111] rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between"
+              >
+                
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 bg-black border-b border-zinc-900 font-mono text-[10px] text-zinc-400">
+                  <span>THIRTY9 STUDIO VISUAL ARCHIVE REFERENCE</span>
+                  <button 
+                    onClick={() => setShowreelOpen(false)}
+                    className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-white rounded hover:bg-zinc-800 cursor-pointer"
+                  >
+                    CLOSE [X]
+                  </button>
+                </div>
 
-              {/* Video frame */}
-              <div className="flex-1 bg-black flex items-center justify-center relative w-full h-full overflow-hidden">
-                {showreelSrc.includes("youtube.com") || showreelSrc.includes("youtu.be") ? (
-                  <iframe
-                    src={getYoutubeEmbedUrl(showreelSrc)}
-                    title="Thirty9 Studio Showreel Video Preview"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="w-full h-full aspect-video"
-                    style={{ border: "none" }}
-                  />
-                ) : (
-                  <video 
-                    src={showreelSrc}
-                    className="w-full h-full object-contain"
-                    controls
-                    loop
-                    autoPlay
-                    playsInline
-                  />
-                )}
-              </div>
+                {/* Video frame */}
+                <div className="flex-1 bg-black flex items-center justify-center relative w-full h-full overflow-hidden">
+                  {showreelSrc.includes("youtube.com") || showreelSrc.includes("youtu.be") ? (
+                    <iframe
+                      src={getYoutubeEmbedUrl(showreelSrc)}
+                      title="Thirty9 Studio Showreel Video Preview"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="w-full h-full aspect-video"
+                      style={{ border: "none" }}
+                    />
+                  ) : (
+                    <video 
+                      src={showreelSrc}
+                      className="w-full h-full object-contain"
+                      controls
+                      loop
+                      autoPlay
+                      playsInline
+                    />
+                  )}
+                </div>
 
-              {/* Footer */}
-              <div className="p-4 bg-black border-t border-zinc-900 flex justify-between items-center text-[9px] font-mono text-[#e9262a]">
-                <span>STREAM RATE: REALTIME // DYNAMIC RHYTHM</span>
-                <span className="text-zinc-500 font-normal">PRESS ESC TO CLOSE</span>
+                {/* Footer */}
+                <div className="p-4 bg-black border-t border-zinc-900 flex justify-between items-center text-[9px] font-mono text-[#e9262a]">
+                  <span>STREAM RATE: REALTIME // DYNAMIC RHYTHM</span>
+                  <span className="text-zinc-500 font-normal">PRESS ESC TO CLOSE</span>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
     </div>
   );
