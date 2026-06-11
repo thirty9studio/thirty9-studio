@@ -263,8 +263,20 @@ export default function HeroVideoBackground() {
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-transparent md:bg-black overflow-hidden"
+      className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-black overflow-hidden"
     >
+      {/* Mobile: cinematic video with slow zoom-in — no Three.js WebGL */}
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="hero-video-zoom absolute inset-0 w-full h-full object-cover object-center block md:hidden"
+      >
+        <source src="/home-banner-bg-mobile.mov" type="video/mp4" />
+        <source src="/home-banner-bg-mobile.mov" type="video/quicktime" />
+      </video>
+
       {/* Desktop: Three.js scroll-scrubbed canvas animation */}
       <canvas 
         ref={canvasRef}
