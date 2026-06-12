@@ -7,6 +7,8 @@ import ParallaxZoom from "../ParallaxZoom";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import TeamMemberModal from "../TeamMemberModal";
 import GlitchHeading from "../GlitchHeading";
+import aanandImg from "../../assets/images/about-us/aanandi-founder.png";
+import harshImg from "../../assets/images/about-us/harsh-co-founder.png";
 
 interface AboutViewProps {
   team: TeamMember[];
@@ -99,23 +101,33 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
             <div className="lg:col-span-6 w-full">
               <Parallax speed={-1} className="w-full">
-                <motion.div 
+                <motion.div
                   variants={itemVariants}
-                  whileHover={{ scale: 1.015 }}
-                  transition={{ duration: 0.5 }}
-                  className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[1.5] w-full"
+                  className="relative w-full grid grid-cols-2 gap-3"
                 >
-                  <img
-                    src="https://images.unsplash.com/photo-1600132806370-bf17e65e942f?auto=format&fit=crop&q=80&w=800&h=500"
-                    alt="Thirty9 Studio Atmosphere"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    className="w-full h-full object-cover grayscale opacity-90 transition-transform duration-700 ease-out hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-left">
-                    <div className="font-mono text-[9px] text-white/50 flex items-center justify-between">
-                      <span>MUMBAI STUDIO HQ // BRAND ARCHURES</span>
-                      <span className="text-[#e9262a] font-bold">ACTIVE REGION</span>
+                  {/* Aanandi — Founder */}
+                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group">
+                    <img
+                      src={aanandImg}
+                      alt="Aanandi Lalla — Founder"
+                      className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
+                      <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">FOUNDER</span>
+                      <span className="text-white text-xs font-black uppercase tracking-tight block">Aanandi Lalla</span>
+                    </div>
+                  </div>
+
+                  {/* Harsh — Co-Founder */}
+                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-6">
+                    <img
+                      src={harshImg}
+                      alt="Harsh Panchal — Co-Founder"
+                      className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
+                      <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">CO-FOUNDER</span>
+                      <span className="text-white text-xs font-black uppercase tracking-tight block">Harsh Panchal</span>
                     </div>
                   </div>
                 </motion.div>
