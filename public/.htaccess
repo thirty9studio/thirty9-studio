@@ -1,5 +1,12 @@
 Options -MultiViews
 RewriteEngine On
+
+# Redirect non-www to www
+RewriteCond %{HTTP_HOST} ^thirty9studio\.com [NC]
+RewriteRule ^(.*)$ https://www.thirty9studio.com/$1 [L,R=301]
+
+# SPA Router Fallback
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [QSA,L]
+
