@@ -651,7 +651,7 @@ export default function ContactView() {
                 OUR CORE WORKSPACES
               </span>
               <h2 className="text-3xl md:text-5xl font-black tracking-tight uppercase text-white font-sans">
-                {physicalWorkspacesReveal}
+                <GlitchHeading text="Our Physical Workspaces" as="span" className="text-3xl md:text-5xl font-black" />
               </h2>
             </motion.div>
 
@@ -681,7 +681,7 @@ export default function ContactView() {
                         transition={{ duration: 0.3 }}
                         className="space-y-4 font-sans"
                       >
-                        <h3 className="text-xl font-black text-white uppercase tracking-tight">MUMBADEVI HQ</h3>
+                        <h3 className="text-xl font-black text-white uppercase tracking-tight">MUMBAI HQ</h3>
                         <p className="text-zinc-450 text-zinc-400 text-xs font-light leading-relaxed font-sans font-light">
                           B-1003, Raheja Serenity, Thakur Village, Kandivali East, Mumbai 400101, India. Our physical office designed for beautiful creative collaborations, visual layout sets, and premium interactive styling.
                         </p>

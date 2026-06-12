@@ -26,9 +26,8 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
     { startIndex: 4, align: "left" }
   );
 
-  const meetCouncilReveal = useTextReveal(
-    language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."
-  );
+
+
 
   // Stagger variants for modern container entry
   const containerVariants = {
@@ -202,7 +201,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   03 // MASTERMIND DIRECTORY
                 </span>
                 <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white uppercase leading-tight font-sans text-editorial-headline">
-                  {meetCouncilReveal}
+                  <GlitchHeading text={language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."} as="span" className="text-3xl md:text-4xl font-extrabold" />
                 </h2>
                 <p className="text-zinc-500 text-xs sm:text-sm font-light leading-relaxed max-w-sm">
                   Hover or select any name to view key profiles. Click any coordinator row to access complete project archives and individual studio contributions.
