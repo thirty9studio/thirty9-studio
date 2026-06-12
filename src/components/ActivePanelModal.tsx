@@ -3,6 +3,26 @@ import { Project } from "../types";
 import { X, ArrowUpRight, Award, Compass, Activity, ChevronLeft, ChevronRight, ChevronDown, Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import LazyImage from "./LazyImage";
+import logoProjectVideo from "../assets/images/projects/logo-project.mp4";
+
+// iStreet carousel images
+import istreet1 from "../assets/images/projects/Istreet/39studio_istreet case study_carousal_farme-1.jpg";
+import istreet2 from "../assets/images/projects/Istreet/39studio_istreet case study_carousal_farme-2.jpg";
+import istreet3 from "../assets/images/projects/Istreet/39studio_istreet case study_carousal_farme-3.jpg";
+import istreet4 from "../assets/images/projects/Istreet/39studio_istreet case study_carousal_farme-4.jpg";
+import istreet5 from "../assets/images/projects/Istreet/39studio_istreet case study_carousal_farme-5.jpg";
+
+// Bloom Box carousel images
+import bloom1 from "../assets/images/projects/bloom box/Logo Carousal (the bloom box) frame-1.jpg";
+import bloom2 from "../assets/images/projects/bloom box/Logo Carousal (the bloom box) frame-2.jpg";
+import bloom3 from "../assets/images/projects/bloom box/Logo Carousal (the bloom box) frame-3.jpg";
+import bloom4 from "../assets/images/projects/bloom box/Logo Carousal (the bloom box) frame-4.jpg";
+
+// Thirsty Molecule carousel images
+import thirsty1 from "../assets/images/projects/Thirsty Molecule/Thirsty Molecule logo carousal frame-1.jpg";
+import thirsty2 from "../assets/images/projects/Thirsty Molecule/Thirsty Molecule logo carousal frame-2.jpg";
+import thirsty3 from "../assets/images/projects/Thirsty Molecule/Thirsty Molecule logo carousal frame-3.jpg";
+import thirsty4 from "../assets/images/projects/Thirsty Molecule/Thirsty Molecule logo carousal frame-4.jpg";
 
 interface ActivePanelModalProps {
   project: Project | null;
@@ -30,16 +50,11 @@ const LOGO_BRANDS: LogoBrand[] = [
     name: "iStreet Network Limited",
     description: "Symmetric fiber-optic network layout custom-designed for ultra-high frequency trading systems and digital infrastructure. Formulating a hyper-stable visual presence.",
     slides: [
-      {
-        title: "PRIMARY IDENTITY SPEC",
-        subtitle: "Symmetric fiber-optic network layout for high-frequency infrastructure",
-        image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=1200&auto=format&fit=crop"
-      },
-      {
-        title: "CORPORATE STATIONERY SYSTEM",
-        subtitle: "Matte metallic silver ink embossed on high-weight basalt stock",
-        image: "https://images.unsplash.com/photo-1600132806370-bf17e65e942f?q=80&w=1200&auto=format&fit=crop"
-      }
+      { title: "FRAME 01", subtitle: "iStreet identity — frame 1", image: istreet1 },
+      { title: "FRAME 02", subtitle: "iStreet identity — frame 2", image: istreet2 },
+      { title: "FRAME 03", subtitle: "iStreet identity — frame 3", image: istreet3 },
+      { title: "FRAME 04", subtitle: "iStreet identity — frame 4", image: istreet4 },
+      { title: "FRAME 05", subtitle: "iStreet identity — frame 5", image: istreet5 },
     ]
   },
   {
@@ -47,16 +62,10 @@ const LOGO_BRANDS: LogoBrand[] = [
     name: "The Bloombox",
     description: "Mathematical golden-ratio spiral system that embodies curated flora, representing balanced organic bloom and botanical exclusivity.",
     slides: [
-      {
-        title: "SYMBOL ARCHITECTURE",
-        subtitle: "Mathematical golden-ratio spiral representing organic nature bloom",
-        image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=1200&auto=format&fit=crop"
-      },
-      {
-        title: "BULLION PACKAGING REVEAL",
-        subtitle: "Bespoke blind deboss print details on recycled ecological fiber containers",
-        image: "https://images.unsplash.com/photo-1512909006721-3d6018887383?q=80&w=1200&auto=format&fit=crop"
-      }
+      { title: "FRAME 01", subtitle: "Bloom Box identity — frame 1", image: bloom1 },
+      { title: "FRAME 02", subtitle: "Bloom Box identity — frame 2", image: bloom2 },
+      { title: "FRAME 03", subtitle: "Bloom Box identity — frame 3", image: bloom3 },
+      { title: "FRAME 04", subtitle: "Bloom Box identity — frame 4", image: bloom4 },
     ]
   },
   {
@@ -64,16 +73,10 @@ const LOGO_BRANDS: LogoBrand[] = [
     name: "Thirsty Molecule",
     description: "Fluid atomic web layout that synthesizes structured hydration and minimalist chemical harmony for ultra-luxury beverage standards.",
     slides: [
-      {
-        title: "MOLECULAR BRANDMARK",
-        subtitle: "Fluid atomic network modeling pure high-end structured mineral hydration",
-        image: "https://images.unsplash.com/photo-1617791160536-598cf32026fb?q=80&w=1200&auto=format&fit=crop"
-      },
-      {
-        title: "GLASSWARE INTEGRATION STUDY",
-        subtitle: "Bespoke sandblasted molecular monogram on ultra-thin lead-free crystal cylinders",
-        image: "https://images.unsplash.com/photo-1508873696983-2df519f0397e?q=80&w=1200&auto=format&fit=crop"
-      }
+      { title: "FRAME 01", subtitle: "Thirsty Molecule identity — frame 1", image: thirsty1 },
+      { title: "FRAME 02", subtitle: "Thirsty Molecule identity — frame 2", image: thirsty2 },
+      { title: "FRAME 03", subtitle: "Thirsty Molecule identity — frame 3", image: thirsty3 },
+      { title: "FRAME 04", subtitle: "Thirsty Molecule identity — frame 4", image: thirsty4 },
     ]
   }
 ];
@@ -182,13 +185,24 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
             <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-zinc-800/80 text-[8px] font-mono tracking-widest text-[#e9262a]">
               VISUAL PROFILE COMPILATION
             </div>
-            <img
-              src={getImgUrl()}
-              alt={project.title}
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
-            />
+            {isLogoProject ? (
+              <video
+                src={logoProjectVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+              />
+            ) : (
+              <img
+                src={getImgUrl()}
+                alt={project.title}
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 pointer-events-none" />
             <div className="absolute bottom-4 right-4 font-mono text-[7px] text-zinc-500 tracking-[0.2em] uppercase">
               THIRTY9 RECORD CO. // PLATINUM MATRIX

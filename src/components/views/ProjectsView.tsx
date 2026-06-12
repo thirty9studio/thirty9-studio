@@ -1,13 +1,13 @@
 import React, { useState, useRef } from "react";
 import { Project } from "../../types";
-import { ArrowUpRight, FolderKanban, Star } from "lucide-react";
+import { ArrowUpRight, FolderKanban } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring, useScroll } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import LazyImage from "../LazyImage";
-import { useTextReveal } from "../../hooks/useTextReveal";
 import ActivePanelModal from "../ActivePanelModal";
 import GlitchHeading from "../GlitchHeading";
+import logoProjectVideo from "../../assets/images/projects/logo-project.mp4";
 
 interface ProjectsViewProps {
   projects: Project[];
@@ -15,9 +15,10 @@ interface ProjectsViewProps {
   brandingImg: string;
   uiuxImg: string;
   motionImg: string;
+  initialProjectSlug?: string | null;
 }
 
-type FilterCategory = "All" | "Brands & Visuals" | "Strategic content" | "Website development" | "Motion Graphics" | "Events";
+type FilterCategory = "All" | "Brands & Visuals";
 
 interface ScrollZoomImageProps {
   src: string;
@@ -167,19 +168,52 @@ function ProjectTiltCard({ children, onClick, className, idx }: ProjectTiltCardP
   );
 }
 
-export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg }: ProjectsViewProps) {
-  const customHeadlineReveal = useTextReveal("Things we're really good at.");
+export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
+  // Show only the LOGO project
+  const logoProject = projects.filter((p) => p.id === "aether-carbon");
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
-  const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(null);
+
+  // URL slug helper — derives clean slug from project title (e.g. "LOGO" → "logo")
+  const toSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
+
+  // Auto-open project from URL slug (e.g. /projects/logo)
+  const initialProject = initialProjectSlug
+    ? projects.find((p) => toSlug(p.title) === initialProjectSlug) ?? null
+    : null;
+  const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(initialProject);
+
+  // Keep URL in sync with open/close and handle browser back button
+  React.useEffect(() => {
+    const onPopState = () => {
+      const parts = window.location.pathname.replace(/^\//, "").split("/");
+      if (parts[0] === "projects" && parts[1]) {
+        const p = projects.find((proj) => toSlug(proj.title) === parts[1]) ?? null;
+        setLocalSelectedProject(p);
+      } else {
+        setLocalSelectedProject(null);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [projects]);
+
+  const openProject = (p: Project) => {
+    window.history.pushState({ tab: "projects", projectSlug: toSlug(p.title) }, "", `/projects/${toSlug(p.title)}`);
+    setLocalSelectedProject(p);
+    window.scrollTo(0, 0);
+  };
+
+  const closeProject = () => {
+    window.history.pushState({ tab: "projects" }, "", "/projects");
+    setLocalSelectedProject(null);
+    window.scrollTo(0, 0);
+  };
 
   if (localSelectedProject) {
     return (
       <ActivePanelModal
         project={localSelectedProject}
-        onClose={() => {
-          setLocalSelectedProject(null);
-          window.scrollTo(0, 0);
-        }}
+        onClose={closeProject}
         brandingImg={brandingImg}
         uiuxImg={uiuxImg}
         motionImg={motionImg}
@@ -190,26 +224,16 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
 
   const categories: FilterCategory[] = [
     "All",
-    "Brands & Visuals",
-    "Strategic content",
-    "Website development",
-    "Motion Graphics",
-    "Events"
+    "Brands & Visuals"
   ];
 
   const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
-    const c = cat.toLowerCase();
-    if (c === "branding" || c === "brand") return "Brands & Visuals";
-    if (c === "ui/ux" || c === "campaigns") return "Strategic content";
-    if (c === "web design" || c === "web development") return "Website development";
-    if (c === "motion" || c === "motion graphics") return "Motion Graphics";
-    if (c === "events") return "Events";
-    return "Brands & Visuals"; // default fallback
+    return "Brands & Visuals"; // only one category exists
   };
 
   const filteredProjects = activeFilter === "All"
-    ? projects
-    : projects.filter((p) => mapProjectCategoryToFilter(p.category) === activeFilter);
+    ? logoProject
+    : logoProject.filter((p) => mapProjectCategoryToFilter(p.category) === activeFilter);
 
   const getImgUrl = (p: Project) => {
     if (p.visualUrl === "branding") return brandingImg;
@@ -297,22 +321,17 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                     <ProjectTiltCard
                       key={p.id}
                       idx={idx}
-                      onClick={() => {
-                        setLocalSelectedProject(p);
-                        window.scrollTo(0, 0);
-                      }}
+                      onClick={() => openProject(p)}
                       className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
                     >
                       {/* Grid crosshair corner hashtag/cross markers representing the '#' tile division */}
                       <span className="absolute top-3.5 left-3.5 font-mono text-[9px] text-[#e9262a]/40 group-hover:text-[#e9262a] transition-colors font-black">
                         #
                       </span>
-                      <span className="absolute top-3.5 right-3.5 font-mono text-[9px] text-zinc-700 group-hover:text-zinc-500 transition-colors font-medium">
-                        0{idx + 1}
-                      </span>
-                      <span className="absolute bottom-3.5 left-3.5 font-mono text-[8px] text-zinc-650 tracking-wider">
+
+                      {/* <span className="absolute bottom-3.5 left-3.5 font-mono text-[8px] text-zinc-650 tracking-wider">
                         THIRTY9 // GRID
-                      </span>
+                      </span> */}
                       <span className="absolute bottom-3.5 right-3.5 font-mono text-[8px] text-[#e9262a]/40 group-hover:text-[#e9262a] transition-colors">
                         +
                       </span>
@@ -339,13 +358,24 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                         </div>
                       </div>
 
-                      {/* Panoramic media visual inside the tile with automatic vertical parallax and scroll zoom */}
+                      {/* Panoramic media visual inside the tile */}
                       <div className="my-6 relative aspect-[16/10] overflow-hidden rounded-xl border border-zinc-900 group-hover:border-zinc-800/80 bg-zinc-950/40 z-10" style={{ transform: "translateZ(30px)" }}>
-                        <ScrollZoomImage
-                          src={getImgUrl(p)}
-                          alt={p.title}
-                          className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                        />
+                        {p.id === "aether-carbon" ? (
+                          <video
+                            src={logoProjectVideo}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                          />
+                        ) : (
+                          <ScrollZoomImage
+                            src={getImgUrl(p)}
+                            alt={p.title}
+                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                          />
+                        )}
                         {/* Shimmer and dark-ambient gradient */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                         <div className="absolute inset-0 bg-[#e9262a]/5 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-500 pointer-events-none" />
@@ -354,7 +384,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       {/* Bottom descriptive footer specs of the tile division */}
                       <div className="pt-2 border-t border-zinc-900/60 flex items-end justify-between z-10 pb-2" style={{ transform: "translateZ(10px)" }}>
                         <div className="space-y-0.5">
-                          <span className="text-[7.5px] text-zinc-500 font-mono uppercase tracking-widest font-bold block leading-none">PRIMARY KEY IMPACT</span>
+                          {/* <span className="text-[7.5px] text-zinc-500 font-mono uppercase tracking-widest font-bold block leading-none">PRIMARY KEY IMPACT</span> */}
                           <span className="text-white text-xs font-black font-mono tracking-tight leading-none">
                             {p.metrics?.[0] || "TACTICAL RELEASE"}
                           </span>

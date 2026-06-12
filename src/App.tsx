@@ -42,9 +42,44 @@ import uxMockup from "./assets/images/thirty9_ux_mockup_1779700274556.png";
 import motionMockup from "./assets/images/thirty9_motion_mockup_1779700295426.png";
 
 export default function App() {
-  const [currentTab, setCurrentTab] = useState<string>("home");
+  // Derive initial tab from URL path so refresh / deep links work
+  const getTabFromPath = (path: string): string => {
+    const segment = path.replace(/^\//, "").split("/")[0];
+    const valid = ["home", "about", "projects", "careers", "blog", "contact"];
+    return valid.includes(segment) ? segment : "home";
+  };
+
+  // Extract project slug from /projects/:id URLs
+  const getProjectSlugFromPath = (path: string): string | null => {
+    const parts = path.replace(/^\//, "").split("/");
+    return parts[0] === "projects" && parts[1] ? parts[1] : null;
+  };
+
+  const [currentTab, setCurrentTabState] = useState<string>(
+    getTabFromPath(window.location.pathname)
+  );
   const [language, setLanguage] = useState<"EN" | "HI">("EN");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  // Wrapper that updates both state and browser URL
+  const setCurrentTab = (tab: string) => {
+    const path = tab === "home" ? "/" : `/${tab}`;
+    window.history.pushState({ tab }, "", path);
+    setCurrentTabState(tab);
+  };
+
+  // Keep in sync with browser back / forward buttons
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      const tab = e.state?.tab ?? getTabFromPath(window.location.pathname);
+      setCurrentTabState(tab);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Initial project slug from URL (e.g. /projects/aether-carbon on page load)
+  const initialProjectSlug = getProjectSlugFromPath(window.location.pathname);
   
   // Custom Loading Animation Screen State
   const [loading, setLoading] = useState(true);
@@ -543,6 +578,7 @@ export default function App() {
                   brandingImg={brandingMockup}
                   uiuxImg={uxMockup}
                   motionImg={motionMockup}
+                  initialProjectSlug={initialProjectSlug}
                 />
               )}
               {currentTab === "careers" && (

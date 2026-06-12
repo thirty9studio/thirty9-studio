@@ -1771,7 +1771,7 @@ export default function HomeView({
         <HeroVideoBackground />
 
         {/* Massive Background Typographic Backdrop Statement Covering the Entire Page */}
-        <Parallax speed={-3} className="absolute inset-0 flex flex-col justify-between py-6 pointer-events-none select-none overflow-hidden z-[1] opacity-60">
+        {/* <Parallax speed={-3} className="absolute inset-0 flex flex-col justify-between py-6 pointer-events-none select-none overflow-hidden z-[1] opacity-60">
           {Array.from({ length: 8 }).map((_, index) => (
             <div 
               key={index} 
@@ -1794,7 +1794,7 @@ export default function HomeView({
               </h2>
             </div>
           ))}
-        </Parallax>
+        </Parallax> */}
 
         <motion.div 
           variants={heroContainerVariants}
