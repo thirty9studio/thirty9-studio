@@ -1,5 +1,10 @@
 Options -MultiViews
 RewriteEngine On
+
+# Redirect non-www to www (resolves wix mapping issues)
+RewriteCond %{HTTP_HOST} ^thirty9studio\.com [NC]
+RewriteRule ^(.*)$ https://www.thirty9studio.com/$1 [R=301,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [QSA,L]
