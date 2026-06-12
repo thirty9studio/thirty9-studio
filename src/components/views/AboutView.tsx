@@ -53,7 +53,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
   };
 
   return (
-    <div className="space-y-24 py-28 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
+    <div className="space-y-16 pt-28 pb-0 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
       {/* Background Parallax Watermark for aesthetic continuity */}
       <div className="absolute inset-x-0 top-16 pointer-events-none select-none z-0 opacity-[0.03] flex justify-center overflow-hidden">
         <Parallax speed={-4}>
@@ -144,7 +144,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-120px" }}
           transition={{ duration: 0.8 }}
-          className="bg-[#080808] border-y border-zinc-900 py-24 px-6 font-sans text-left relative overflow-hidden"
+          className="bg-[#080808] border-y border-zinc-900 py-16 px-6 font-sans text-left relative overflow-hidden"
         >
           {/* Subtle background scrolling text watermark - edge to edge from top to bottom and sides */}
           <div className="absolute inset-0 flex flex-col justify-between py-4 select-none pointer-events-none z-0 opacity-[0.015] overflow-hidden">
@@ -323,13 +323,13 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
       </ParallaxZoom>
 
       {/* High-Contrast Minimalist Divider with Elegant breathing room */}
-      <div className="max-w-7xl mx-auto px-6 py-20 sm:py-28">
+      <div className="max-w-7xl mx-auto px-6 py-10 sm:py-12">
         <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/20 to-transparent" />
       </div>
 
       {/* 4. CAREER OPPORTUNITY SECTION */}
       <ParallaxZoom>
-        <section className="max-w-4xl mx-auto px-6 py-24 text-left">
+        <section className="max-w-4xl mx-auto px-6 pt-12 pb-0 text-left">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
