@@ -619,6 +619,16 @@ type InnerCardProps = {
 };
 
 function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
+  const customHashtagsMap: Record<string, string[]> = {
+    "brand-graphics": ["Branding & Graphic Design", "Visual heavy projects"],
+    "interactive-motion": ["text heavy creatives of social media", "positioning"],
+    "creative-development": ["UI/UX", "web pages etc"],
+    "motion-graphics": ["videos", "reels, gifs"],
+    "spatial-experiences": ["offline on-ground", "support"]
+  };
+
+  const hashtags = customHashtagsMap[item.id] || [];
+
   return (
     <>
       {/* Soft crimson aesthetic background glow spot when hovered */}
@@ -628,7 +638,7 @@ function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
       
       {/* Futuristic technical radar grid pattern in background */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(233,38,42,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(233,38,42,0.02)_1px,transparent_1px)] bg-[size:16px_16px] opacity-40 pointer-events-none rounded-2xl" />
-
+ 
       {/* Illuminated precise linear accent border */}
       <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#e9262a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       
@@ -643,7 +653,7 @@ function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
               {getIcon(item.icon)}
             </div>
           </div>
-
+ 
           <div className="space-y-1.5 text-left bg-black/30 backdrop-blur-sm p-3 rounded-xl border border-white/[0.01]">
             <h4 className="text-base font-bold text-white group-hover:text-[#e9262a] transition-colors leading-tight uppercase font-sans tracking-wide [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
               {item.name}
@@ -653,21 +663,18 @@ function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
             </p>
           </div>
         </div>
-
+ 
         {/* Dynamic sub-capabilities specs indicators */}
         <div className="pt-4 border-t border-white/[0.05] space-y-3 font-mono">
           <div className="space-y-1.5 text-left">
             <span className="text-[8.5px] font-bold text-[#e9262a]/70 tracking-widest block">
-              {idx === 1 ? "// Capability nodes: content strategy & Content Creation" :
-               idx === 2 ? "// Capability nodes: UI/UX Design & Website development" :
-               idx === 3 ? "// Capability noes: Motion Graphics & Video Creation" :
-               "// CAPABILITY NODES:"}
+              // CAPABILITY NODES:
             </span>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[8px] text-zinc-400 bg-black/25 p-2 rounded-lg border border-white/[0.01]">
-              {item.services.slice(0, 2).map((srv) => (
-                <div key={srv.id} className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-ellipsis">
-                  <span className="w-1 h-1 rounded-full bg-[#e9262a]" />
-                  <span className="[text-shadow:0_1px_2.5px_rgba(0,0,0,0.9)]">{srv.title}</span>
+              {hashtags.map((tag, tIdx) => (
+                <div key={tIdx} className="flex items-center gap-1 overflow-hidden whitespace-nowrap text-ellipsis">
+                  <span className="text-[#e9262a] font-bold">#</span>
+                  <span className="[text-shadow:0_1px_2.5px_rgba(0,0,0,0.9)]">{tag}</span>
                 </div>
               ))}
             </div>

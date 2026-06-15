@@ -126,7 +126,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           
           {/* Brand Philosophy */}
           <div className="space-y-4">
@@ -157,6 +157,28 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                   </li>
                 );
               })}
+            </ul>
+          </div>
+
+          {/* Legal Pages Section */}
+          <div>
+            <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">LEGAL</span>
+            <ul className="space-y-2 text-sm font-mono tracking-wider">
+              {[
+                { label: "Privacy Policy", id: "privacy-policy" },
+                { label: "Terms of Service", id: "terms-of-service" },
+                { label: "Sitemap", id: "sitemap" }
+              ].map((link) => (
+                <li key={link.id}>
+                  <button
+                    id={`footer-nav-${link.id}`}
+                    onClick={() => setCurrentTab(link.id)}
+                    className="text-zinc-405 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 text-xs text-left"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
  
