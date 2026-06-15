@@ -237,17 +237,17 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                       alt={hoveredMember.name}
                       referrerPolicy="no-referrer"
                       initial={{ opacity: 0, scale: 1.05 }}
-                      animate={{ opacity: 0.8, scale: 1 }}
+                      animate={{ opacity: 0.95, scale: 1 }}
                       exit={{ opacity: 0, scale: 1.05 }}
                       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                      className="w-full h-full object-cover grayscale"
+                      className="w-full h-full object-cover grayscale [backface-visibility:hidden] [transform:translateZ(0)]"
                     />
                   ) : team[0] && (
                     <img
                       src={team[0].image}
                       alt={team[0].name}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover grayscale opacity-80"
+                      className="w-full h-full object-cover grayscale opacity-95 [backface-visibility:hidden] [transform:translateZ(0)]"
                     />
                   )}
                 </div>

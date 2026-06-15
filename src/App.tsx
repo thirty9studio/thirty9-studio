@@ -45,7 +45,7 @@ export default function App() {
   // Derive initial tab from URL path so refresh / deep links work
   const getTabFromPath = (path: string): string => {
     const segment = path.replace(/^\//, "").split("/")[0];
-    const valid = ["home", "about", "projects", "careers", "blog", "contact"];
+    const valid = ["home", "about-us", "projects", "careers", "blog", "contact"];
     return valid.includes(segment) ? segment : "home";
   };
 
@@ -572,7 +572,7 @@ export default function App() {
                   language={language}
                 />
               )}
-              {currentTab === "about" && (
+              {currentTab === "about-us" && (
                 <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
               )}
               {currentTab === "projects" && (

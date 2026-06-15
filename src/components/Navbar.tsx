@@ -109,14 +109,14 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
 
   const tabs = language === "HI" ? [
     { id: "home", label: "होम" },
-    { id: "about", label: "हमारे बारे में" },
+    { id: "about-us", label: "हमारे बारे में" },
     { id: "projects", label: "परियोजनाएं" },
     { id: "careers", label: "करियर" },
     { id: "blog", label: "ब्लॉग" },
     { id: "contact", label: "संपर्क करें" },
   ] : [
     { id: "home", label: "Home" },
-    { id: "about", label: "About Us" },
+    { id: "about-us", label: "About Us" },
     { id: "projects", label: "Projects" },
     { id: "careers", label: "Careers" },
     { id: "blog", label: "Blog" },
@@ -199,7 +199,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
             }}
             className="group cursor-pointer"
           >
-            <Thirty9Logo iconSize="sm" textSize="sm" interactive={true} textColor="text-white" subtextColor="text-zinc-500" />
+            <Thirty9Logo iconSize="md" textSize="sm" interactive={true} textColor="text-white" subtextColor="text-zinc-500" />
           </button>
 
           {/* Desktop Navigation Tabs */}

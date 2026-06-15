@@ -72,7 +72,7 @@ export default function TeamMemberModal({ member, onClose }: TeamMemberModalProp
                 alt={member.name}
                 referrerPolicy="no-referrer"
                 loading="eager"
-                className="w-full h-full object-cover grayscale opacity-[0.85] hover:opacity-100 transition-all duration-1000 scale-100 absolute inset-0"
+                className="w-full h-full object-cover grayscale opacity-[0.95] hover:opacity-100 transition-all duration-1000 scale-100 absolute inset-0 [backface-visibility:hidden] [transform:translateZ(0)]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#090909] via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:via-black/20 md:to-[#090909]" />
               
@@ -140,25 +140,23 @@ export default function TeamMemberModal({ member, onClose }: TeamMemberModalProp
                     VERIFIED SECURE NETWORKS
                   </span>
                   <div className="flex flex-wrap gap-2.5">
-                    {[
-                      { platform: "LinkedIn", url: "https://linkedin.com" },
-                      { platform: "Instagram", url: "https://instagram.com" },
-                      { platform: "Facebook", url: "https://facebook.com" }
-                    ].map((soc) => (
-                      <a
-                        key={soc.platform}
-                        href={soc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-900 text-xs text-zinc-400 hover:text-white hover:border-[#e9262a] hover:bg-zinc-900 transition-all duration-300"
-                      >
-                        {getSocialIcon(soc.platform)}
-                        <span className="font-mono text-[9px] uppercase tracking-wider font-semibold">
-                          {soc.platform}
-                        </span>
-                        <ArrowUpRight className="w-3 h-3 text-zinc-650" />
-                      </a>
-                    ))}
+                    {member.socials
+                      ?.filter((soc) => soc.platform.toLowerCase() === "linkedin")
+                      .map((soc) => (
+                        <a
+                          key={soc.platform}
+                          href={soc.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-900 text-xs text-zinc-400 hover:text-white hover:border-[#e9262a] hover:bg-zinc-900 transition-all duration-300"
+                        >
+                          {getSocialIcon(soc.platform)}
+                          <span className="font-mono text-[9px] uppercase tracking-wider font-semibold">
+                            {soc.platform}
+                          </span>
+                          <ArrowUpRight className="w-3 h-3 text-zinc-650" />
+                        </a>
+                      ))}
                   </div>
                 </div>
 

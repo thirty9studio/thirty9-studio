@@ -1814,8 +1814,8 @@ export default function HomeView({
                 variants={heroItemVariants}
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black leading-[1.08] tracking-tight text-white select-none uppercase text-center py-1 flex flex-col items-center gap-1"
               >
-                <GlitchHeading text={language === "HI" ? "जहाँ साहसिक विचार" : "Where bold ideas"} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black" />
-                <GlitchHeading text={language === "HI" ? "अपनी पहचान पाते हैं।" : "find their identity."} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-[#e9262a]" />
+                <GlitchHeading text={language === "HI" ? "जहाँ साहसिक विचार" : "Where bold ideas"} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-white" />
+                <GlitchHeading text={language === "HI" ? "अपनी पहचान पाते हैं।" : "find their identity."} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-white" dotClassName="text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.85)]" />
               </motion.h1>
               
               <motion.div 
@@ -1958,7 +1958,7 @@ export default function HomeView({
           <Parallax speed={1.5} className="md:col-span-5 flex items-center md:justify-end">
             <div className="text-left md:text-right pt-4 md:pt-0">
               <button 
-                onClick={() => setCurrentTab("about")}
+                onClick={() => setCurrentTab("about-us")}
                 className="group font-mono text-[10px] tracking-widest text-zinc-200 hover:text-[#e9262a] font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 KNOW MORE ABOUT US <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5 text-[#e9262a]" />

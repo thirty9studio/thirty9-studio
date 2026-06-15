@@ -5,6 +5,7 @@ interface GlitchHeadingProps {
   text: string;
   className?: string;
   as?: "h1" | "h2" | "h3" | "span" | "div";
+  dotClassName?: string;
 }
 
 const containerVariants = {
@@ -33,7 +34,7 @@ const wordVariants = {
   },
 };
 
-export default function GlitchHeading({ text, className = "", as: Component = "h2" }: GlitchHeadingProps) {
+export default function GlitchHeading({ text, className = "", as: Component = "h2", dotClassName }: GlitchHeadingProps) {
   const words = text.split(" ");
   
   // Dynamically resolve motion component type
@@ -68,7 +69,7 @@ export default function GlitchHeading({ text, className = "", as: Component = "h
             {hasPeriod && (
               <motion.span
                 variants={wordVariants}
-                className="inline-block text-[#e9262a] drop-shadow-[0_0_12px_rgba(233,38,42,0.85)] font-black will-change-[opacity,filter]"
+                className={`inline-block ${dotClassName || "text-[#e9262a] drop-shadow-[0_0_12px_rgba(233,38,42,0.85)]"} font-black will-change-[opacity,filter]`}
               >
                 .
               </motion.span>
