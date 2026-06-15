@@ -68,6 +68,46 @@ body {
   font-family: "Fira Sans", system-ui, -apple-system, sans-serif;
 }
 
+/* Remove all button/link outlines globally — no focus rings or hover outlines */
+*,
+*::before,
+*::after {
+  outline: none !important;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+[tabindex] {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus,
+button:focus-visible,
+button:hover,
+button:active,
+a:focus,
+a:focus-visible,
+a:hover,
+a:active,
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+[role="button"]:focus,
+[role="button"]:focus-visible,
+[role="button"]:hover {
+  outline: none !important;
+  box-shadow: none;
+}
+
+
 /* Premium transition speeds */
 .premium-transition {
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);

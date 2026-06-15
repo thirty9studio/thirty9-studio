@@ -523,16 +523,20 @@ export default function App() {
       {/* 2. CORE STUDIO EXPERIENCE VIEW FRAMEWORK (Always mounted, beautifully fades and scales in behind the doors) */}
       <motion.div
         key="experience"
-        initial={{ opacity: 0, scale: 0.98, filter: "blur(6px)" }}
+        initial={{ opacity: 0, scale: 0.98 }}
         animate={
           transitionState === "loading"
-            ? { opacity: 0, scale: 0.98, filter: "blur(6px)" }
-            : { opacity: 1, scale: 1, filter: "blur(0px)" }
+            ? { opacity: 0, scale: 0.98 }
+            : { opacity: 1, scale: 1 }
         }
         transition={{
           duration: 1.4,
           ease: [0.16, 1, 0.3, 1],
           delay: 0.25 // synchronizes precisely as the doors slide apart
+        }}
+        style={{
+          filter: transitionState === "loading" ? "blur(6px)" : "none",
+          transition: "filter 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s"
         }}
         className="flex flex-col min-h-screen relative z-10 w-full max-w-full overflow-x-hidden"
       >
@@ -606,7 +610,7 @@ export default function App() {
         <Footer setCurrentTab={setCurrentTab} />
 
         {/* Synthetic AI Advisory Floating Agent */}
-        <AICompanion />
+        {currentTab !== "contact" && <AICompanion />}
 
         {/* Smooth easing Scroll to Top component */}
         <ScrollToTop />

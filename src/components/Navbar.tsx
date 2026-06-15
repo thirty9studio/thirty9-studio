@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Menu, X, ArrowUpRight, Share2, Check } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
 import Thirty9Logo from "./Thirty9Logo";
@@ -65,6 +65,47 @@ interface NavbarProps {
 export default function Navbar({ currentTab, setCurrentTab, language = "EN", setLanguage }: NavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Keep header visible when mobile menu is open
+      if (isMenuOpen) {
+        setVisible(true);
+        return;
+      }
+
+      // Always show header at the very top
+      if (currentScrollY < 80) {
+        setVisible(true);
+        setLastScrollY(currentScrollY);
+        return;
+      }
+
+      if (currentScrollY > lastScrollY) {
+        // Scrolling down: hide header
+        setVisible(false);
+      } else {
+        // Scrolling up: show header
+        setVisible(true);
+      }
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [lastScrollY, isMenuOpen]);
+
+  useEffect(() => {
+    if (isMenuOpen) {
+      setVisible(true);
+    }
+  }, [isMenuOpen]);
 
   const tabs = language === "HI" ? [
     { id: "home", label: "होम" },
@@ -117,7 +158,12 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50">
+    <motion.header
+      className="fixed top-0 left-0 w-full z-50"
+      initial={{ y: 0 }}
+      animate={{ y: visible ? 0 : -100 }}
+      transition={{ duration: 0.3, ease: "easeInOut" }}
+    >
       {/* Toast Notification */}
       <AnimatePresence>
         {showToast && (
@@ -344,6 +390,6 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }

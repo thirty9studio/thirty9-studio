@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { motion } from "motion/react";
+import { ArrowDown } from "lucide-react";
 
 interface Node {
   x: number;
@@ -390,17 +393,19 @@ export default function CreativeTempleBanner() {
   }, [dimensions]);
 
   return (
-    <div
-      ref={containerRef}
-      className="absolute inset-0 w-full h-full pointer-events-none select-none z-0 bg-transparent overflow-hidden"
-    >
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full opacity-90 mix-blend-screen"
-        style={{ filter: "blur(0.5px)" }}
-      />
-      {/* Absolute dark bottom fade-out to black to visually seal the hemisphere on the bottom border */}
-      <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none z-5" />
-    </div>
+    <>
+      <div
+        ref={containerRef}
+        className="absolute inset-0 w-full h-full pointer-events-none select-none z-0 bg-transparent overflow-hidden"
+      >
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full opacity-90 mix-blend-screen"
+          style={{ filter: "blur(0.5px)" }}
+        />
+        <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none" style={{ zIndex: 5 }} />
+      </div>
+
+    </>
   );
 }

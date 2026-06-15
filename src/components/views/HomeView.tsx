@@ -592,15 +592,18 @@ function AnimatedCounter({ value, label, desc }: AnimatedCounterProps) {
   const formattedCount = target % 1 === 0 ? Math.floor(count) : count.toFixed(1);
 
   return (
-    <div ref={ref} className="border-l-2 border-white/25 pl-6 space-y-1 text-left">
-      <span className="text-4xl md:text-5xl font-black text-white tracking-tighter block min-w-[120px]">
+    <div ref={ref} className="flex flex-col gap-1.5 text-left">
+      {/* Number */}
+      <span className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-none block">
         {isInView ? `${formattedCount}${suffix}` : `0${suffix}`}
       </span>
-      <span className="text-[9px] font-mono font-bold text-white block uppercase tracking-wider bg-white/[0.12] border border-white/[0.2] px-2 py-0.5 rounded w-max">
+      {/* Label badge */}
+      <span className="text-[8px] sm:text-[9px] font-mono font-bold text-white uppercase tracking-widest bg-black/20 border border-white/20 px-2 py-0.5 rounded-full w-max">
         {label}
       </span>
+      {/* Description */}
       {desc && (
-        <span className="text-[11px] font-sans text-white/80 block font-light leading-relaxed">
+        <span className="text-[10px] sm:text-xs font-sans text-white/70 block font-light leading-relaxed">
           {desc}
         </span>
       )}
@@ -1878,8 +1881,62 @@ export default function HomeView({
 
         </motion.div>
 
-      </section>
+        {/* Premium Scroll Indicator */}
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer z-30 group"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.6, duration: 0.8 }}
+          onClick={() => window.scrollBy({ top: window.innerHeight, behavior: "smooth" })}
+        >
+          {/* Label */}
+          <span className="text-[8px] font-mono tracking-[0.4em] text-white/30 uppercase group-hover:text-white/60 transition-colors duration-300">
+            SCROLL
+          </span>
 
+          {/* Mouse scroll pill */}
+          <div className="relative flex items-center justify-center">
+            {/* Rotating dashed ring */}
+            <motion.svg
+              width="48" height="48" viewBox="0 0 48 48"
+              className="absolute"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+            >
+              <circle
+                cx="24" cy="24" r="22"
+                fill="none"
+                stroke="#e9262a"
+                strokeWidth="0.75"
+                strokeDasharray="4 6"
+                strokeLinecap="round"
+                opacity="0.5"
+              />
+            </motion.svg>
+
+            {/* Static outer ring */}
+            <div className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center group-hover:border-[#e9262a]/40 transition-colors duration-500">
+              {/* Mouse body */}
+              <div className="w-4 h-6 rounded-full border border-white/30 flex justify-center pt-1.5 group-hover:border-white/50 transition-colors duration-300">
+                {/* Animated scroll dot */}
+                <motion.div
+                  className="w-[3px] h-[3px] rounded-full bg-[#e9262a]"
+                  animate={{ y: [0, 6, 0], opacity: [1, 0.2, 1] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Short vertical line */}
+          <motion.div
+            className="w-px bg-gradient-to-b from-[#e9262a]/60 to-transparent"
+            animate={{ height: [16, 28, 16], opacity: [0.6, 1, 0.6] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
+
+      </section>
       {/* 2. VISIONARY MANIFESTO INTRODUCTION */}
       <ParallaxZoom>
         <section className="py-24 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center border-t border-white/[0.05] relative z-10">
@@ -2065,8 +2122,9 @@ export default function HomeView({
         <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:24px_24px] opacity-40 pointer-events-none" />
         <div className="absolute right-0 top-0 w-96 h-96 bg-black/10 rounded-full blur-[130px] pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            {/* Left: text block */}
             <div className="text-left space-y-4">
               <span className="text-[10px] font-mono tracking-[0.25em] text-white uppercase font-black block bg-black/20 px-2 py-0.5 rounded w-max">// QUANTITATIVE PROOF</span>
               <motion.h3 
@@ -2078,22 +2136,28 @@ export default function HomeView({
               >
                 Built fresh, moving fast
               </motion.h3>
-              <p className="text-white/95 text-sm md:text-base leading-relaxed font-light">
+              <p className="text-white/90 text-sm leading-relaxed font-light max-w-md">
                 We design for high emotional resonance but monitor our execution with severe numeric auditing. We deploy ultra-light assets, optimized code stacks, and responsive architectures.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-6 md:gap-10">
+            {/* Right: stats grid */}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10">
               {stats.map((stat, sIdx) => {
                 const statDescription = stat.desc || stat.suffix || "";
                 return (
-                  <Parallax key={sIdx} speed={sIdx % 2 === 0 ? -0.8 : 0.8}>
+                  <div
+                    key={sIdx}
+                    className={`relative flex flex-col gap-1 pl-4 border-l-2 ${
+                      sIdx % 2 === 0 ? "border-white/30" : "border-white/15"
+                    }`}
+                  >
                     <AnimatedCounter
                       value={stat.value}
                       label={stat.label}
                       desc={statDescription}
                     />
-                  </Parallax>
+                  </div>
                 );
               })}
             </div>
@@ -2143,7 +2207,7 @@ export default function HomeView({
           </Parallax>
         </div>
         
-        <div className="space-y-8 max-w-3xl mx-auto relative z-10">
+        <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
           <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
           <motion.div 
             initial={{ opacity: 0, y: 30 }}

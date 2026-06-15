@@ -568,19 +568,15 @@ export default function CustomCursor() {
         }}
       />
 
-      {/* Premium Morphable Outer Ring (Frames hovered targets magnetically) */}
+      {/* Morphable Outer Ring — border hidden on hover, only visible as a faint dot tracker */}
       <div
         ref={cursorRef}
-        className="absolute left-0 top-0 border border-[#e9262a]/70 pointer-events-none transition-opacity duration-300 ease-out will-change-transform z-20"
+        className="absolute left-0 top-0 pointer-events-none transition-opacity duration-300 ease-out will-change-transform z-20"
         style={{
-          boxShadow: isClicking
-            ? "0 0 16px rgba(233,38,42,0.9), inset 0 0 8px rgba(233,38,42,0.5)"
-            : isHovered
-            ? "0 0 12px rgba(233,38,42,0.35), inset 0 0 4px rgba(233,38,42,0.1)"
-            : "none",
-          opacity: isVisible ? 1 : 0,
-          background: isHovered ? "rgba(233, 38, 42, 0.04)" : "transparent",
-          borderColor: isHovered ? "#e9262a" : "rgba(233, 38, 42, 0.65)",
+          opacity: isVisible && !isHovered && !isMagneticActive.current ? 0.5 : 0,
+          background: "transparent",
+          border: "none",
+          boxShadow: "none",
         }}
       />
 
@@ -629,20 +625,8 @@ export default function CustomCursor() {
             </motion.span>
           )}
 
-          {isHovered && cursorType === "interact" && (
-            <motion.div
-              key="interact-tooltip"
-              className="absolute flex items-center justify-center -translate-x-1/2 -translate-y-9"
-              initial={{ opacity: 0, scale: 0.75 }}
-              animate={{ opacity: 0.9, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.75 }}
-              transition={{ duration: 0.1 }}
-            >
-              <span className="text-[7px] font-mono font-bold tracking-widest text-zinc-100 bg-black/90 border border-white/10 py-0.5 px-2 rounded-full uppercase shadow-md backdrop-blur-sm">
-                INTERACT
-              </span>
-            </motion.div>
-          )}
+
+
         </AnimatePresence>
       </div>
     </div>

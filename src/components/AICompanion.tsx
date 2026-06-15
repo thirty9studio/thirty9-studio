@@ -21,6 +21,22 @@ export default function AICompanion() {
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<SVGSVGElement | null>(null);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.innerHeight + window.scrollY;
+      const threshold = document.documentElement.scrollHeight - 500;
+      setIsFooterVisible(scrollPosition >= threshold);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   // GSAP Rotation animation on icon state toggle between idle and loading
   useEffect(() => {
@@ -111,18 +127,19 @@ export default function AICompanion() {
 
   return (
     <>
-      {/* Pulse button trigger */}
+      {/* Pulse button trigger - Commented out to hide from the site completely
       <div className="fixed bottom-6 right-6 z-50">
         <button
           id="ai-trigger-btn"
           onClick={handleTriggerClick}
           className={`group relative flex items-center justify-center w-14 h-14 bg-black rounded-full cursor-pointer shadow-lg transition-all duration-300 active:scale-95 ${
+            (isFooterVisible || isOpen) ? "opacity-0 pointer-events-none scale-75" : "opacity-100 scale-100"
+          } ${
             loading 
               ? "border-2 border-red-500 shadow-red-500/40 scale-105" 
               : "border border-red-500/40 shadow-red-950/20 hover:border-red-500 hover:shadow-red-500/20"
           }`}
         >
-          {/* Circular expanding ripple on click contained inside the button */}
           <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
             <AnimatePresence>
               {ripples.map((ripple) => (
@@ -149,10 +166,8 @@ export default function AICompanion() {
             </AnimatePresence>
           </div>
 
-          {/* Pulsing halos */}
           {loading ? (
             <>
-              {/* Ripple 1 - Outer */}
               <motion.span
                 className="absolute inset-0 rounded-full bg-red-500 border border-red-400"
                 initial={{ opacity: 0.9, scale: 0.9 }}
@@ -166,7 +181,6 @@ export default function AICompanion() {
                   ease: "easeOut",
                 }}
               />
-              {/* Ripple 2 - Mid */}
               <motion.span
                 className="absolute inset-0 rounded-full bg-red-500/60"
                 initial={{ opacity: 0.8, scale: 0.9 }}
@@ -181,7 +195,6 @@ export default function AICompanion() {
                   ease: "easeOut",
                 }}
               />
-              {/* Ripple 3 - Inner */}
               <motion.span
                 className="absolute inset-0 rounded-full bg-red-500/30"
                 initial={{ opacity: 0.7, scale: 0.9 }}
@@ -196,17 +209,14 @@ export default function AICompanion() {
                   ease: "easeOut",
                 }}
               />
-              {/* Glow Core */}
               <span className="absolute inset-0 rounded-full bg-red-500/25 animate-pulse" />
             </>
           ) : (
             <>
-              {/* Standard idle subtle ping */}
               <span className="absolute animate-ping inline-flex h-full w-full rounded-full bg-red-500/10 opacity-75"></span>
             </>
           )}
           
-          {/* Orbiting ring */}
           <span className={`absolute inset-0 rounded-full border border-dashed border-red-500/25 animate-spin ${loading ? "duration-1000" : "duration-1000000"}`}></span>
           
           <MessageSquare ref={iconRef} className={`w-6 h-6 text-red-500 transition-transform group-hover:scale-110 ${loading ? "animate-pulse scale-115 text-white" : ""}`} />
@@ -216,12 +226,17 @@ export default function AICompanion() {
           </span>
         </button>
       </div>
+      */}
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            animate={
+              isFooterVisible
+                ? { opacity: 0, scale: 0.95, y: 20, pointerEvents: "none" as const }
+                : { opacity: 1, scale: 1, y: 0, pointerEvents: "auto" as const }
+            }
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 350 }}
             className="fixed bottom-24 right-6 w-[380px] sm:w-[420px] max-w-[92vw] h-[580px] bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl z-50 overflow-hidden shadow-2xl shadow-black flex flex-col"
