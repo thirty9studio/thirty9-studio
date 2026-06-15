@@ -19,6 +19,9 @@ import ProjectsView from "./components/views/ProjectsView";
 import CareersView from "./components/views/CareersView";
 import BlogView from "./components/views/BlogView";
 import ContactView from "./components/views/ContactView";
+import PrivacyPolicyView from "./components/views/PrivacyPolicyView";
+import TermsOfServiceView from "./components/views/TermsOfServiceView";
+import SitemapView from "./components/views/SitemapView";
 
 // Data
 import {
@@ -45,7 +48,7 @@ export default function App() {
   // Derive initial tab from URL path so refresh / deep links work
   const getTabFromPath = (path: string): string => {
     const segment = path.replace(/^\//, "").split("/")[0];
-    const valid = ["home", "about-us", "projects", "careers", "blog", "contact"];
+    const valid = ["home", "about-us", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
     return valid.includes(segment) ? segment : "home";
   };
 
@@ -86,12 +89,9 @@ export default function App() {
   const [loadProgress, setLoadProgress] = useState(0);
   const [loadingText, setLoadingText] = useState("Calibrating holographic grid...");
   const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">("loading");
-  const [loadScale, setLoadScale] = useState(0.05);
-
   const globalCanvasRef = useRef<HTMLCanvasElement>(null);
   const globalMouseRef = useRef({ x: 0, y: 0, active: false });
 
-  // Monitor mouse coords globally across the active viewports
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       globalMouseRef.current.x = e.clientX;
@@ -117,13 +117,12 @@ export default function App() {
   // Initialize unified Lenis momentum physics smooth-scrolling engine for buttery fluid zoom parallax
   useEffect(() => {
     const lenisInstance = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Snappy fast-start physics
+      lerp: 0.09,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.05,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.0,
+      syncTouch: false, // Let mobile/touch devices use native GPU-accelerated touch scroll for 0 lag
     });
 
     // Handle frame loops via direct requestAnimationFrame
@@ -444,7 +443,7 @@ export default function App() {
     ];
 
     const startTime = Date.now();
-    const duration = 7000; // 7 seconds (7000ms) duration
+    const duration = 2500; // 2.5 seconds (2500ms) duration
     
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
@@ -489,6 +488,66 @@ export default function App() {
     if (lenis) {
       lenis.scrollTo(0, { immediate: true });
     }
+
+    // Dynamic SEO Meta updates
+    const tabMeta: Record<string, { title: string; desc: string }> = {
+      "home": {
+        title: "Thirty9 Studio // Designing Tomorrow's Identity",
+        desc: "Thirty9 Studio is a premium creative agency based in Mumbai. We build luxury brand identities, high-fidelity UI/UX, and cinematic motion graphics."
+      },
+      "about-us": {
+        title: "About Us // Thirty9 Studio Genesis Story",
+        desc: "Discover the philosophy and creative minds behind Thirty9 Studio. Learn how our strategy and execution engine designs sovereign brand authority."
+      },
+      "projects": {
+        title: "Portfolio Case Studies // Thirty9 Studio Design Gallery",
+        desc: "Explore our premium creative works, spatial activations, high-contrast console designs, and volumetric keynote projections."
+      },
+      "careers": {
+        title: "Careers // Join the Thirty9 Creative Alliance",
+        desc: "We search for perfectionists, brand strategists, front-end developers, and motion graphic designers to build the unexpected."
+      },
+      "blog": {
+        title: "Insight Blog Archives // Design Philosophy & Trends",
+        desc: "Deep assessing assessments of visual luxury structures, AEO & GEO search strategies, and algorithmic creative workflows."
+      },
+      "contact": {
+        title: "Contact Director // Book Discovery Booking Call",
+        desc: "Partner with Thirty9 Studio. Inquire directly to onboard your brand, schedule discovery calls, and outline custom layout specs."
+      },
+      "privacy-policy": {
+        title: "Privacy Policy // Thirty9 Secure Protocols",
+        desc: "Read our privacy guidelines, secure data collection specs, and operational security boundaries."
+      },
+      "terms-of-service": {
+        title: "Terms of Service // Thirty9 Legal Coordinates",
+        desc: "Review intellectual property agreements, liability limitations, and professional creative guidelines."
+      },
+      "sitemap": {
+        title: "HTML Sitemap // Directory Coordinates Map",
+        desc: "Portal directory map index of all active systems, index files, and navigation channels across the studio."
+      }
+    };
+
+    const meta = tabMeta[currentTab] || tabMeta["home"];
+    document.title = meta.title;
+
+    let descEl = document.querySelector('meta[name="description"]');
+    if (!descEl) {
+      descEl = document.createElement('meta');
+      descEl.setAttribute('name', 'description');
+      document.head.appendChild(descEl);
+    }
+    descEl.setAttribute('content', meta.desc);
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    const canonicalUrl = `https://thirty9.studio${currentTab === "home" ? "" : `/${currentTab}`}`;
+    canonicalEl.setAttribute('href', canonicalUrl);
   }, [currentTab]);
 
   // Pause scrolling momentum when a immersive modal panel is opened
@@ -546,60 +605,70 @@ export default function App() {
         {/* Exclusive Global Head Navigation */}
         <Navbar currentTab={currentTab} setCurrentTab={setCurrentTab} language={language} setLanguage={setLanguage} />
 
-        {/* Interactive Section Router Panel */}
         <main className="flex-1 relative w-full max-w-full overflow-x-hidden min-h-[75vh]">
           <AnimatePresence mode="popLayout">
-            <motion.div
-              key={currentTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full"
-            >
-              {currentTab === "home" && (
-                <HomeView
-                  projects={PROJECTS_DATA}
-                  services={SERVICE_CATEGORIES_DATA}
-                  stats={STUDIO_STATS}
-                  process={PROCESS_STEPS}
-                  testimonials={TESTIMONIALS_DATA}
-                  setSelectedProject={setSelectedProject}
-                  setCurrentTab={setCurrentTab}
-                  brandingImg={brandingMockup}
-                  uiuxImg={uxMockup}
-                  motionImg={motionMockup}
-                  language={language}
-                />
-              )}
-              {currentTab === "about-us" && (
-                <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
-              )}
-              {currentTab === "projects" && (
-                <ProjectsView
-                  projects={PROJECTS_DATA}
-                  setSelectedProject={setSelectedProject}
-                  brandingImg={brandingMockup}
-                  uiuxImg={uxMockup}
-                  motionImg={motionMockup}
-                  initialProjectSlug={initialProjectSlug}
-                />
-              )}
-              {currentTab === "careers" && (
-                <CareersView positions={CAREER_POSITIONS_DATA} />
-              )}
-              {currentTab === "blog" && (
-                <BlogView
-                  posts={BLOG_POSTS_DATA}
-                  brandingImg={brandingMockup}
-                  uiuxImg={uxMockup}
-                  motionImg={motionMockup}
-                />
-              )}
-              {currentTab === "contact" && (
-                <ContactView />
-              )}
-            </motion.div>
+            {transitionState !== "loading" && (
+              <motion.div
+                key={currentTab}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full"
+              >
+                {currentTab === "home" && (
+                  <HomeView
+                    projects={PROJECTS_DATA}
+                    services={SERVICE_CATEGORIES_DATA}
+                    stats={STUDIO_STATS}
+                    process={PROCESS_STEPS}
+                    testimonials={TESTIMONIALS_DATA}
+                    setSelectedProject={setSelectedProject}
+                    setCurrentTab={setCurrentTab}
+                    brandingImg={brandingMockup}
+                    uiuxImg={uxMockup}
+                    motionImg={motionMockup}
+                    language={language}
+                  />
+                )}
+                {currentTab === "about-us" && (
+                  <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
+                )}
+                {currentTab === "projects" && (
+                  <ProjectsView
+                    projects={PROJECTS_DATA}
+                    setSelectedProject={setSelectedProject}
+                    brandingImg={brandingMockup}
+                    uiuxImg={uxMockup}
+                    motionImg={motionMockup}
+                    initialProjectSlug={initialProjectSlug}
+                  />
+                )}
+                {currentTab === "careers" && (
+                  <CareersView positions={CAREER_POSITIONS_DATA} />
+                )}
+                {currentTab === "blog" && (
+                  <BlogView
+                    posts={BLOG_POSTS_DATA}
+                    brandingImg={brandingMockup}
+                    uiuxImg={uxMockup}
+                    motionImg={motionMockup}
+                  />
+                )}
+                {currentTab === "contact" && (
+                  <ContactView />
+                )}
+                {currentTab === "privacy-policy" && (
+                  <PrivacyPolicyView />
+                )}
+                {currentTab === "terms-of-service" && (
+                  <TermsOfServiceView />
+                )}
+                {currentTab === "sitemap" && (
+                  <SitemapView setCurrentTab={setCurrentTab} />
+                )}
+              </motion.div>
+            )}
           </AnimatePresence>
         </main>
 
@@ -725,10 +794,8 @@ export default function App() {
                 >
                   <div className="relative relative-3d-glow flex flex-col items-center justify-center bg-[#070707] border border-white/[0.035] rounded-3xl p-8 sm:p-12 md:p-14 shadow-[0_45px_95px_rgba(0,0,0,0.9)] text-center">
                     <div className="absolute inset-0 bg-gradient-to-b from-white/[0.01] to-transparent rounded-3xl pointer-events-none" />
-                    
-                    {/* Diffuse red warm glow behind typography */}
                     <div className="absolute -inset-4 bg-[#e9262a]/15 rounded-full blur-[40px] pointer-events-none" />
-
+                    
                     <div className="relative z-10 text-white font-sans text-base sm:text-lg md:text-xl lg:text-2xl tracking-[0.05em] font-black uppercase leading-tight select-none">
                       Oh!, So you are <br />
                       <span className="text-[#e9262a]">finally here.</span>
@@ -744,7 +811,7 @@ export default function App() {
                       </div>
                       <div className="flex items-center gap-2 font-mono text-[8.5px] tracking-[0.25em] text-zinc-500 uppercase mt-1">
                         <span className="w-1.5 h-1.5 bg-[#e9262a] rounded-full animate-pulse" />
-                        <span>CREATIVE PORTFOLIO // {loadProgress}%</span>
+                        <span>{loadingText} // {loadProgress}%</span>
                       </div>
                     </div>
                   </div>
