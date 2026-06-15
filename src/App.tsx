@@ -87,6 +87,7 @@ export default function App() {
   const [loadingText, setLoadingText] = useState("Calibrating holographic grid...");
   const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">("loading");
   const [loadScale, setLoadScale] = useState(0.05);
+  const [username, setUsername] = useState<string>(() => localStorage.getItem("username") || (import.meta.env as any).VITE_OS_USER || "Guest");
 
   const globalCanvasRef = useRef<HTMLCanvasElement>(null);
   const globalMouseRef = useRef({ x: 0, y: 0, active: false });
@@ -435,7 +436,14 @@ export default function App() {
 
   // Simulate premium loading phase
   useEffect(() => {
+    if (!username) {
+      setLoadProgress(15);
+      setLoadingText("AWAITING AGENT IDENTITY...");
+      return;
+    }
+
     const loadingTexts = [
+      `GREETINGS ${username.toUpperCase()}...`,
       "CRAFTING VISUAL IDEAS...",
       "PERFECTING TYPOGRAPHY...",
       "BLENDING AMBIENT LIGHTS...",
@@ -444,13 +452,14 @@ export default function App() {
     ];
 
     const startTime = Date.now();
-    const duration = 7000; // 7 seconds (7000ms) duration
+    const duration = 5000; // 5 seconds (5000ms) duration
     
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
       const pct = Math.min((elapsed / duration) * 100, 100);
       
-      setLoadProgress(Math.floor(pct));
+      const actualPct = 15 + Math.floor((pct / 100) * 85);
+      setLoadProgress(actualPct);
       
       // Gently scale loading text
       const textIdx = Math.floor((pct / 100) * loadingTexts.length);
@@ -469,7 +478,7 @@ export default function App() {
     }, 40);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [username]);
 
   // Listen for the portal transition being active and handle loading state cleanup with safety duration
   useEffect(() => {
@@ -731,7 +740,7 @@ export default function App() {
 
                     <div className="relative z-10 text-white font-sans text-base sm:text-lg md:text-xl lg:text-2xl tracking-[0.05em] font-black uppercase leading-tight select-none">
                       Oh!, So you are <br />
-                      <span className="text-[#e9262a]">finally here.</span>
+                      <span className="text-[#e9262a]">{username}, finally here.</span>
                     </div>
 
                     {/* Slender progression track */}
