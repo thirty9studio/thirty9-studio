@@ -20,10 +20,10 @@ export default function Thirty9Logo({
 }: Thirty9LogoProps) {
   // Brand logo height mapping to keep it responsive and clean
   const logoHeights = {
-    sm: "h-9 sm:h-10",
-    md: "h-11 sm:h-12",
-    lg: "h-16 sm:h-18",
-    xl: "h-20 sm:h-22",
+    sm: "h-10 sm:h-12",
+    md: "h-12 sm:h-15",
+    lg: "h-18 sm:h-20",
+    xl: "h-22 sm:h-24",
   };
 
   return (

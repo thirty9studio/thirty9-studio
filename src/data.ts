@@ -1,8 +1,8 @@
 import { Project, ServiceCategory, TeamMember, CareerPosition, ProcessStep, BlogPost, Testimonial } from "./types";
 
 // Import generated premium images carefully
-import aanandiImg from "./assets/images/about-us/aanandi.jpeg";
-import harshImg from "./assets/images/about-us/harsh.jpeg";
+import aanandiImg from "./assets/images/about-us/aanandi-founder.png";
+import harshImg from "./assets/images/about-us/harsh-co-founder.png";
 import sonalImg from "./assets/images/about-us/sonal.jpeg";
 import mohamadImg from "./assets/images/about-us/mohamad.jpeg";
 import mayurImg from "./assets/images/about-us/mayur.jpeg";
@@ -257,72 +257,65 @@ export const TEAM_MEMBERS_DATA: TeamMember[] = [
     id: "team-aanandi",
     name: "Aanandi Lalla",
     role: "Founder & Director",
-    bio: "Bypassing copy-paste trends to define Thirty9's guiding visual mandates. Aanandi orchestrates high-end brand positions and luxury visual identities for competitive globally-reaching organizations.",
+    bio: "A marketing strategist with 8+ years of experience helping brands grow through thoughtful communication, business insight, and consumer-focused marketing. Armed with an MBA and a strategic mindset, she bridges business objectives with impactful brand experiences.",
     image: aanandiImg,
-    expertise: ["Creative Curation", "Brand Identity Systems", "Sovereign Fine Art Direction"],
-    detailedBio: "Aanandi founded Thirty9 Studio with a radical vision: to treat digital branding not as secondary assets, but as critical fine art supporting a firm's market sovereignty. With over 15 years guiding visual narratives across Asia, her work has been recognized for its pristine layout and luxury material pairings.",
+    expertise: ["Marketing Strategy", "Brand Growth", "Business Leadership"],
+    detailedBio: "A marketing strategist with 8+ years of experience helping brands grow through thoughtful communication, business insight, and consumer-focused marketing. Armed with an MBA and a strategic mindset, she bridges business objectives with impactful brand experiences.",
     contributions: [
       "Designed core sovereign visual identity guidelines and strict layout parameters for the studio",
       "Directed artistic curation and physical typography on 'Zenith Design' premium structures",
       "Orchestrated elite brand position campaigns for high-prestige enterprise partners"
     ],
     socials: [
-      { platform: "LinkedIn", url: "https://linkedin.com" },
-      { platform: "Behance", url: "https://behance.net" },
-      { platform: "Twitter", url: "https://twitter.com" }
+      { platform: "LinkedIn", url: "https://www.linkedin.com/in/aanandi-lalla-712198261/" }
     ]
   },
   {
     id: "team-harsh",
     name: "Harsh Panchal",
     role: "Co-Founder & Director",
-    bio: "Coordinating exquisite operational pipelines and digital activations. Harsh integrates custom system automation and structural grids to ensure all projects achieve deliberate, uncompromising precision.",
+    bio: "With 13+ years in the creative industry, Harsh leads brand storytelling through design, strategy, and innovation, transforming bold ideas into impactful visual experiences.",
     image: harshImg,
-    expertise: ["Operational Architecture", "Strategic Brand Systems", "Visual Workflows Automation"],
-    detailedBio: "Harsh is a master of operational orchestration. He bridges the gap between raw artistic vision and production-grade design systems. Prior to Thirty9, Harsh led complex creative campaigns for Fortune 500 companies, perfecting thoughtful spatial layouts and creative studio pipelines.",
+    expertise: ["Creative Direction", "Brand Design", "Visual Storytelling"],
+    detailedBio: "With 13+ years in the creative industry, Harsh leads brand storytelling through design, strategy, and innovation, transforming bold ideas into impactful visual experiences.",
     contributions: [
       "Co-authored operational creative layouts for regional luxury brand activations",
       "Coordinated beautiful custom layouts and guidelines maintaining studio aesthetic speed",
       "Optimized collaborative client portals ensuring real-time asset synchronization"
     ],
     socials: [
-      { platform: "LinkedIn", url: "https://linkedin.com" },
-      { platform: "GitHub", url: "https://github.com" },
-      { platform: "Twitter", url: "https://twitter.com" }
+      { platform: "LinkedIn", url: "https://www.linkedin.com/in/harsh-panchal-5196b9b5/" }
     ]
   },
   {
     id: "team-sonal",
     name: "Sonal Sapriya",
     role: "Senior Content Writer",
-    bio: "Drafting the intellectual spine of our identities. Sonal compiles exquisite editorial briefs, robust voice grids, and future-forward copy that aligns with pristine client communications.",
+    bio: "A storyteller at heart, Sonal crafts compelling content that connects brands with audiences through clear messaging, engaging narratives, and purposeful communication.",
     image: sonalImg,
-    expertise: ["Editorial Architecture", "Narrative Strategy", "Deliberate Brand Voice"],
-    detailedBio: "Sonal is the intellectual architect of Thirty9. She believes language itself is a visual design tool. She writes profound editorial manifests, robust brand voice directives, and future-forward metadata schemas optimized for both human luxury seekers and advanced AI search models.",
+    expertise: ["Content Strategy", "Copywriting", "Brand Voice"],
+    detailedBio: "A storyteller at heart, Sonal crafts compelling content that connects brands with audiences through clear messaging, engaging narratives, and purposeful communication.",
     contributions: [
       "Crafted beautiful messaging guides and structured brand authority copy panels"
     ],
     socials: [
-      { platform: "LinkedIn", url: "https://linkedin.com" },
-      { platform: "Twitter", url: "https://twitter.com" }
+      { platform: "LinkedIn", url: "https://www.linkedin.com/in/sonal-sapriya/" }
     ]
   },
   {
     id: "team-mohammed",
     name: "Mohammed Laxmidhar",
-    role: "Senior Visualiser",
-    bio: "Translating abstract directives into high-contrast visual form. Mohammed models digital prototypes, spatial environments, and curated collections that capture authentic consumer attention.",
+    role: "Senior Visualizer",
+    bio: "An experienced visual thinker who brings concepts to life through striking designs, creative problem-solving, and a keen eye for aesthetics.",
     image: mohamadImg,
-    expertise: ["Beautiful Craftsmanship", "3D Spatial Visualization", "High-Contrast Prototyping"],
-    detailedBio: "Mohammed is a specialist visualization director who models abstract ideas into dense physical and spatial realities. Operating at the boundary of real-world materials and high-contrast digital layouts, he models volumetric lighting presets and pixel-perfect environments.",
+    expertise: ["Visual Design", "Creative Thinking", "Brand Visuals"],
+    detailedBio: "An experienced visual thinker who brings concepts to life through striking designs, creative problem-solving, and a keen eye for aesthetics.",
     contributions: [
       "Modelled custom WebGL scene presets and 3D spatial outlines for auto keynotes",
       "Sourced tangible luxury material specs and simulated packaging box lighting systems",
       "Crafted gorgeous collections and bespoke high-density typography paths"
     ],
     socials: [
-      { platform: "Behance", url: "https://behance.net" },
-      { platform: "Dribbble", url: "https://dribbble.com" },
       { platform: "LinkedIn", url: "https://linkedin.com" }
     ]
   },
@@ -330,36 +323,33 @@ export const TEAM_MEMBERS_DATA: TeamMember[] = [
     id: "team-mayur",
     name: "Mayur Galaiya",
     role: "Senior Web Developer",
-    bio: "Designing elegant front-end ecosystems. Mayur designs flawless custom web interfaces, responsive motion controllers, and clean React code patterns built on stable modern standards.",
+    bio: "A technology-driven developer specializing in building fast, responsive, and seamless digital experiences that blend performance with exceptional user experience.",
     image: mayurImg,
-    expertise: ["React & Webpack/Vite Systems", "Custom Interaction Design", "Interactive Motion"],
-    detailedBio: "Mayur treats the browser as a viewport of ultimate design precision. Possessing deep expertise in high-frequency animations, rendering pipelines, and clean typescript data modules, he crafts responsive code without ever resorting to bloated theme frameworks.",
+    expertise: ["Web Development", "Digital Experience", "Tech Innovation"],
+    detailedBio: "A technology-driven developer specializing in building fast, responsive, and seamless digital experiences that blend performance with exceptional user experience.",
     contributions: [
       "Developed the 3D spring-governed carousel showcase with dynamic cursor tracking",
       "Crafted custom parallax animations and ambient light systems",
       "Perfected visual transitions, securing perfect 60fps rendering layouts"
     ],
     socials: [
-      { platform: "GitHub", url: "https://github.com" },
-      { platform: "LinkedIn", url: "https://linkedin.com" },
-      { platform: "Website", url: "https://google.com" }
+      { platform: "LinkedIn", url: "https://www.linkedin.com/in/mayur-galaiya11/" }
     ]
   },
   {
     id: "team-pankaj",
     name: "Pankaj Hongekar",
-    role: "Senior Motion Graphic Designer",
-    bio: "Sensing rhythmic pace and mechanical timing, Pankaj animates sleek promotional reels, immersive 3D simulations, and complex layout motion coordinates for physical and digital projections.",
+    role: "Sr. Motion Graphic Designer",
+    bio: "A motion design specialist who transforms ideas into dynamic visual stories through engaging animations, cinematic transitions, and impactful digital content.",
     image: pnakajImg,
-    expertise: ["Cinematic Motion Orchestration", "Fluid Physical Simulations", "Keyframe Geometry"],
-    detailedBio: "Pankaj coordinates pace, inertia, and chronological choreography. He develops organic motion curves and cinematic ribbon simulations that give visitors an immediate, majestic sensory weight as they traverse our digital exhibitions.",
+    expertise: ["Motion Design", "Animation", "Visual Storytelling"],
+    detailedBio: "A motion design specialist who transforms ideas into dynamic visual stories through engaging animations, cinematic transitions, and impactful digital content.",
     contributions: [
       "Directed the introductory door reveal and cinematic portal transitions",
       "Modeled structural glass surface dynamics and responsive physical simulations",
       "Choreographed micro-movement indicators and mouse hover transitions"
     ],
     socials: [
-      { platform: "Behance", url: "https://behance.net" },
       { platform: "LinkedIn", url: "https://linkedin.com" }
     ]
   }

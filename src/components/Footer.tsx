@@ -144,7 +144,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">NAVIGATION</span>
             <ul className="space-y-2 text-sm font-mono tracking-wider">
               {["Home", "About Us", "Projects", "Careers", "Blog", "Contact Us"].map((label) => {
-                const id = label === "About Us" ? "about" : label === "Contact Us" ? "contact" : label.toLowerCase();
+                const id = label === "About Us" ? "about-us" : label === "Contact Us" ? "contact" : label.toLowerCase();
                 return (
                   <li key={label}>
                     <button
