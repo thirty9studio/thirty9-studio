@@ -53,7 +53,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
   };
 
   return (
-    <div className="space-y-16 pt-28 pb-0 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
+    <div className="space-y-16 pt-28 pb-28 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
       {/* Background Parallax Watermark for aesthetic continuity */}
       <div className="absolute inset-x-0 top-16 pointer-events-none select-none z-0 opacity-[0.03] flex justify-center overflow-hidden">
         <Parallax speed={-4}>
@@ -84,8 +84,8 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                 </span>
               </div>
               <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white normal-case text-editorial-headline text-left flex flex-col items-start justify-start gap-1">
-                <GlitchHeading text={language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black" />
-                <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a]" />
+                <GlitchHeading text={language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
+                <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
               </h1>
               <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
                 {language === "HI" 
@@ -103,10 +103,10 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
               <Parallax speed={-1} className="w-full">
                 <motion.div
                   variants={itemVariants}
-                  className="relative w-full grid grid-cols-2 gap-3"
+                  className="relative w-full grid grid-cols-2 gap-4 items-start pb-0"
                 >
                   {/* Aanandi — Founder */}
-                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group">
+                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-5">
                     <img
                       src={aanandImg}
                       alt="Aanandi Lalla — Founder"
@@ -118,8 +118,8 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                     </div>
                   </div>
 
-                  {/* Harsh — Co-Founder */}
-                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-6">
+                  {/* Harsh — Co-Founder — offset downward */}
+                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-15">
                     <img
                       src={harshImg}
                       alt="Harsh Panchal — Co-Founder"
@@ -213,7 +213,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   03 // MASTERMIND DIRECTORY
                 </span>
                 <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white uppercase leading-tight font-sans text-editorial-headline">
-                  <GlitchHeading text={language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."} as="span" className="text-3xl md:text-4xl font-extrabold" />
+                  <GlitchHeading text={language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."} as="span" className="text-3xl md:text-4xl font-extrabold text-left" />
                 </h2>
                 <p className="text-zinc-500 text-xs sm:text-sm font-light leading-relaxed max-w-sm">
                   Hover or select any name to view key profiles. Click any coordinator row to access complete project archives and individual studio contributions.

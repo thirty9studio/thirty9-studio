@@ -1,12 +1,12 @@
 import { Project, ServiceCategory, TeamMember, CareerPosition, ProcessStep, BlogPost, Testimonial } from "./types";
 
 // Import generated premium images carefully
-import aanandiImg from "./assets/images/about-us/aanandi.jpg";
-import harshImg from "./assets/images/about-us/harsh.jpg";
-import sonalImg from "./assets/images/about-us/sonal.jpg";
-import mohamadImg from "./assets/images/about-us/mohamad.jpg";
-import mayurImg from "./assets/images/about-us/mayur.jpg";
-import pnakajImg from "./assets/images/about-us/pnakaj.jpg";
+import aanandiImg from "./assets/images/about-us/aanandi.jpeg";
+import harshImg from "./assets/images/about-us/harsh.jpeg";
+import sonalImg from "./assets/images/about-us/sonal.jpeg";
+import mohamadImg from "./assets/images/about-us/mohamad.jpeg";
+import mayurImg from "./assets/images/about-us/mayur.jpeg";
+import pnakajImg from "./assets/images/about-us/pnakaj.jpeg";
 export const PROJECTS_DATA: Project[] = [
   {
     id: "aether-carbon",

@@ -205,7 +205,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
             © {currentYear} Thirty9 Studio Private Limited. Crafted ahead of time. All Rights Reserved.
           </span>
           
-          <div className="flex flex-wrap items-center gap-4 justify-center">
+          <div className="flex flex-wrap items-center gap-4 justify-center md:pr-20">
             <div className="flex items-center gap-2">
               {[
                 { icon: <Facebook className="w-4 h-4" />, href: "https://www.facebook.com/share/1GvrogLuAG/?mibextid=wwXIfr", area: "Facebook" },

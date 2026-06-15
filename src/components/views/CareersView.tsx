@@ -3,7 +3,6 @@ import { CareerPosition } from "../../types";
 import { ChevronDown, ChevronUp, Check, ArrowRight, UserCheck } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
-import { useTextReveal } from "../../hooks/useTextReveal";
 import GlitchHeading from "../GlitchHeading";
 
 interface CareersViewProps {
@@ -11,8 +10,7 @@ interface CareersViewProps {
 }
 
 export default function CareersView({ positions }: CareersViewProps) {
-  const headlineReveal = useTextReveal("Want to help design tomorrow's identity?");
-  const activePositionsReveal = useTextReveal("ACTIVE VACANT RECORDS");
+
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
   
@@ -119,17 +117,19 @@ export default function CareersView({ positions }: CareersViewProps) {
       {/* 2. ACTIVE VACANT RECORDS */}
       <ParallaxZoom>
         <section className="max-w-4xl mx-auto px-6 space-y-8 text-left">
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="space-y-2"
-          >
-            <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase font-bold block">01 // OPPORTUNITIES</span>
+          <div className="space-y-2">
+            <motion.span 
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase font-bold block"
+            >
+              01 // OPPORTUNITIES
+            </motion.span>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white uppercase font-sans">
-              {activePositionsReveal}
+              <GlitchHeading text="ACTIVE VACANT RECORDS" as="span" className="text-2xl md:text-3xl font-black tracking-tight uppercase text-left" />
             </h2>
-          </motion.div>
+          </div>
 
           <motion.div 
             initial="hidden"
