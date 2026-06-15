@@ -87,7 +87,35 @@ export default function App() {
   const [loadingText, setLoadingText] = useState("Calibrating holographic grid...");
   const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">("loading");
   const [loadScale, setLoadScale] = useState(0.05);
-  const [username, setUsername] = useState<string>(() => localStorage.getItem("username") || (import.meta.env as any).VITE_OS_USER || "Guest");
+  const [username, setUsername] = useState<string>(() => {
+    // 1. Check URL parameters first (e.g. ?name=Harsh or ?user=Aanandi)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const queryName = params.get("name") || params.get("user") || params.get("ref");
+      if (queryName) {
+        const cleanName = queryName.trim();
+        localStorage.setItem("username", cleanName);
+        return cleanName;
+      }
+    } catch (e) {
+      console.warn("Could not read URL params", e);
+    }
+
+    // 2. Check localStorage next
+    const local = localStorage.getItem("username");
+    if (local) return local;
+
+    // 3. Fallback to Vite-injected username if local development
+    const buildUser = (import.meta.env as any).VITE_OS_USER || "";
+    const isLocalhost = window.location.hostname === "localhost" || 
+                        window.location.hostname === "127.0.0.1" ||
+                        window.location.hostname.startsWith("192.168.");
+    const isSystemUser = /^(u\d+|root|ubuntu|runner|vercel|net-build|admin|system|default|guest|node)$/i.test(buildUser);
+    if (isLocalhost && buildUser && !isSystemUser) {
+      return buildUser;
+    }
+    return "Guest";
+  });
 
   const globalCanvasRef = useRef<HTMLCanvasElement>(null);
   const globalMouseRef = useRef({ x: 0, y: 0, active: false });
