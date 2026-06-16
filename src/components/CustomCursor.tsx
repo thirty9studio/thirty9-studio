@@ -72,6 +72,7 @@ export default function CustomCursor() {
   useEffect(() => {
     const handleTouchStart = () => {
       setIsTouchDevice(true);
+      document.body.classList.add("touch-device");
     };
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     return () => {
