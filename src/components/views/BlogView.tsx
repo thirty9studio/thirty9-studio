@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { BlogPost } from "../../types";
 import { Clock, Calendar, X, CornerDownLeft } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -20,6 +20,22 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
   const postAlgorithmReveal = useTextReveal("post-algorithm web.", { startIndex: 4 });
 
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+
+  // Prevent system page scroll when blog popup modal is open
+  useEffect(() => {
+    const lenis = (window as any).lenis;
+    if (selectedPostId) {
+      document.body.style.overflow = "hidden";
+      if (lenis) lenis.stop();
+    } else {
+      document.body.style.overflow = "unset";
+      if (lenis) lenis.start();
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+      if (lenis) lenis.start();
+    };
+  }, [selectedPostId]);
 
   const selectedPost = posts.find((p) => p.id === selectedPostId);
 
@@ -128,7 +144,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
       {/* 3. EXPANDED ARTICLE POPUP DIALOG */}
       <AnimatePresence>
         {selectedPost && (
-          <div className="fixed inset-0 z-[500] bg-black/60 backdrop-blur-md overflow-y-auto p-4 sm:p-6 md:p-10 flex items-center justify-center">
+          <div className="fixed inset-0 z-[500] bg-black/60 backdrop-blur-md overflow-hidden p-4 sm:p-6 md:p-10 flex items-center justify-center">
             
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 30 }}
@@ -149,7 +165,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
               </div>
 
               {/* Interactive Reading Core */}
-              <div className="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 text-white">
+              <div data-lenis-prevent className="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 text-white">
                 
                 {/* Meta block & Title */}
                 <div className="space-y-4">

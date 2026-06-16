@@ -10,11 +10,12 @@ interface GlitchHeadingProps {
 
 const containerVariants = {
   hidden: {},
-  visible: {
+  visible: (loaderDelay: number) => ({
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.14,
+      delayChildren: loaderDelay,
     },
-  },
+  }),
 };
 
 const wordVariants = {
@@ -28,7 +29,7 @@ const wordVariants = {
     filter: "blur(0px)",
     y: 0,
     transition: {
-      duration: 1.1,
+      duration: 2.0,
       ease: [0.16, 1, 0.3, 1],
     },
   },
@@ -37,6 +38,9 @@ const wordVariants = {
 export default function GlitchHeading({ text, className = "", as: Component = "h2", dotClassName }: GlitchHeadingProps) {
   const words = text.split(" ");
   
+  // Sync with global loader state
+  const loaderDelay = (window as any).THIRTY9_LOADER_DONE ? 0 : 0.85;
+
   // Dynamically resolve motion component type
   const MotionComponent = motion[Component] as any;
 
@@ -49,6 +53,7 @@ export default function GlitchHeading({ text, className = "", as: Component = "h
     <MotionComponent
       initial="hidden"
       whileInView="visible"
+      custom={loaderDelay}
       viewport={{ once: true, margin: "-12%" }}
       variants={containerVariants}
       className={`inline-flex flex-wrap ${justifyClass} ${className}`}

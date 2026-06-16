@@ -476,6 +476,8 @@ export default function App() {
       const timeout = setTimeout(() => {
         setLoading(false);
         setTransitionState("done");
+        (window as any).THIRTY9_LOADER_DONE = true;
+        window.dispatchEvent(new CustomEvent("loaderDone"));
       }, 700);
       return () => clearTimeout(timeout);
     }

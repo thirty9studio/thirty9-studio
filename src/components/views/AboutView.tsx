@@ -16,6 +16,11 @@ interface AboutViewProps {
   language?: "EN" | "HI";
 }
 
+const toSentenceCase = (str: string) => {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+};
+
 export default function AboutView({ team, setCurrentTab, language = "EN" }: AboutViewProps) {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const [hoveredMember, setHoveredMember] = useState<TeamMember | null>(team[0] || null);
@@ -170,9 +175,11 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
             <div className="md:col-span-5 space-y-4">
               <span className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold">01 // THE STORY OF THIRTY9</span>
-              <h3 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline">
-                Every Agency Says They're Passionate
-              </h3>
+              <GlitchHeading 
+                text="Every Agency Says They're Passionate" 
+                as="h3" 
+                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left" 
+              />
             </div>
             
             <div className="md:col-span-7 text-sm sm:text-base text-zinc-400 leading-relaxed font-light space-y-6">
@@ -263,12 +270,12 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   >
                     <span className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold">DIRECTORY FILE // INDEX{hoveredMember.id.split('-')[1]?.toUpperCase()}</span>
                     <h3 className="text-xl font-black text-white uppercase tracking-wider">{hoveredMember.name}</h3>
-                    <p className="text-[10px] font-mono text-zinc-400 lowercase tracking-wider">&bull; {hoveredMember.role}</p>
+                    <p className="text-[10px] font-mono text-zinc-400 tracking-wider capitalize">&bull; {toSentenceCase(hoveredMember.role)}</p>
                   </motion.div>
                 )}
               </div>
             </div>
-
+ 
             {/* Right Column (Minimalist Large Text Row Iteration) */}
             <div className="lg:col-span-7 space-y-1">
               <div className="border-t border-zinc-900/60 lg:mt-4" />
@@ -295,18 +302,18 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                         <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-[#e9262a] transition-all duration-300 uppercase">
                           {member.name}
                         </h3>
-                        <p className="text-zinc-[550] text-xs text-zinc-500 font-mono tracking-wider uppercase md:hidden block leading-none">
-                          {member.role}
+                        <p className="text-zinc-[550] text-xs text-zinc-500 font-mono tracking-wider md:hidden block leading-none">
+                          {toSentenceCase(member.role)}
                         </p>
                         <p className="text-xs text-zinc-400 font-light max-w-lg leading-relaxed pt-1 group-hover:text-zinc-300 transition-colors duration-300">
                           {member.bio}
                         </p>
                       </div>
                     </div>
-
+ 
                     <div className="flex items-center gap-6 self-end md:self-center">
-                      <span className="hidden md:inline-block text-[10px] font-mono tracking-widest text-zinc-500 uppercase font-semibold text-right max-w-[140px] truncate leading-none">
-                        {member.role}
+                      <span className="hidden md:inline-block text-[10px] font-mono tracking-widest text-zinc-500 font-semibold text-right max-w-[140px] truncate leading-none">
+                        {toSentenceCase(member.role)}
                       </span>
                       {/* Interactive Anchor indicator */}
                       <div className="w-8 h-8 rounded-full border border-zinc-900 group-hover:border-[#e9262a] group-hover:bg-[#e9262a]/5 flex items-center justify-center text-zinc-650 group-hover:text-white transition-all duration-300">
@@ -340,9 +347,11 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               04 // JOIN THE ALLIANCE
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline">
-              Whether it's a design, a campaign, a strategy, or a process, we like people who leave things better than they found them.
-            </h2>
+            <GlitchHeading 
+              text="Whether it's a design, a campaign, a strategy, or a process, we like people who leave things better than they found them." 
+              as="h2" 
+              className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+            />
             <p className="text-zinc-400 text-sm sm:text-base leading-relaxed font-light max-w-2xl">
               We’re always searching for thinkers, makers, and perfectionists who are ready to push past standard visual templates and construct something that commands true digital reverence.
             </p>

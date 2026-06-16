@@ -21,16 +21,25 @@ const getSocialIcon = (platform: string) => {
   }
 };
 
+const toSentenceCase = (str: string) => {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+};
+
 export default function TeamMemberModal({ member, onClose }: TeamMemberModalProps) {
   // Prevent system page scroll when modal is open
   useEffect(() => {
+    const lenis = (window as any).lenis;
     if (member) {
       document.body.style.overflow = "hidden";
+      if (lenis) lenis.stop();
     } else {
       document.body.style.overflow = "unset";
+      if (lenis) lenis.start();
     }
     return () => {
       document.body.style.overflow = "unset";
+      if (lenis) lenis.start();
     };
   }, [member]);
 
@@ -80,12 +89,12 @@ export default function TeamMemberModal({ member, onClose }: TeamMemberModalProp
               <div className="absolute bottom-6 left-6 right-6 text-left space-y-1 block md:hidden">
                 <span className="text-[9px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold">MASTERMIND PROFILE</span>
                 <h3 className="text-2xl font-black text-white uppercase tracking-tight font-sans leading-none">{member.name}</h3>
-                <p className="text-[10px] font-mono text-[#e9262a] uppercase tracking-wider font-semibold">{member.role}</p>
+                <p className="text-[10px] font-mono text-[#e9262a] tracking-wider font-semibold">{toSentenceCase(member.role)}</p>
               </div>
             </div>
-
+ 
             {/* Right Portion: Immersive Editorial & Project Statistics */}
-            <div className="flex-1 p-6 sm:p-10 md:p-12 text-left flex flex-col justify-between overflow-y-auto w-full">
+            <div data-lenis-prevent className="flex-1 p-6 sm:p-10 md:p-12 text-left flex flex-col justify-between overflow-y-auto w-full">
               <div className="space-y-8 select-text">
                 {/* Desktop Headline block */}
                 <div className="hidden md:block space-y-2 border-b border-zinc-900 pb-6">
@@ -98,8 +107,8 @@ export default function TeamMemberModal({ member, onClose }: TeamMemberModalProp
                   <h3 className="text-3xl sm:text-4xl font-extrabold text-white uppercase tracking-tight font-sans">
                     {member.name}
                   </h3>
-                  <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
-                    Role &bull; <span className="text-white font-medium">{member.role}</span>
+                  <p className="text-xs font-mono text-zinc-500 tracking-widest uppercase">
+                    Role &bull; <span className="text-white font-medium normal-case">{toSentenceCase(member.role)}</span>
                   </p>
                 </div>
 

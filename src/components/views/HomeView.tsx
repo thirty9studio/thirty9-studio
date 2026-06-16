@@ -620,11 +620,11 @@ type InnerCardProps = {
 
 function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
   const customHashtagsMap: Record<string, string[]> = {
-    "brand-graphics": ["Branding & Graphic Design", "Visual heavy projects"],
-    "interactive-motion": ["text heavy creatives of social media", "positioning"],
-    "creative-development": ["UI/UX", "web pages etc"],
-    "motion-graphics": ["videos", "reels, gifs"],
-    "spatial-experiences": ["offline on-ground", "support"]
+    "brand-graphics": ["Branding", "Graphic Design"],
+    "interactive-motion": ["Content Strategy", "Content Creation"],
+    "creative-development": ["UI/UX Design", "Website Development"],
+    "motion-graphics": ["Motion Graphics", "Video Creation"],
+    "spatial-experiences": ["Event Design", "On-Ground Activations"]
   };
 
   const hashtags = customHashtagsMap[item.id] || [];

@@ -154,12 +154,11 @@ textarea:focus-visible,
   }
 }
 
-/* Custom Cursor global style to hide browser default cursor on fine pointer devices */
-@media (pointer: fine) {
-  .cursor-none-global,
-  .cursor-none-global * {
-    cursor: none !important;
-  }
+/* Custom Cursor global style to hide browser default cursor */
+html.cursor-none-global,
+html.cursor-none-global body,
+html.cursor-none-global * {
+  cursor: none !important;
 }
 
 /* HIGH-END SHIMMER LOADING EFFECT FOR LAZY IMAGES */
@@ -187,7 +186,7 @@ html.lenis, html.lenis body {
 }
 
 .lenis.lenis-smooth [data-lenis-prevent] {
-  overflow: clip;
+  overflow: auto;
 }
 
 .lenis.lenis-stopped {

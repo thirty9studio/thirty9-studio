@@ -82,6 +82,9 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
     return () => clearTimeout(timer);
   }, [delayOffset, reducedMotion]);
 
+  // Sync with global loader state
+  const loaderDelay = (window as any).THIRTY9_LOADER_DONE ? 0 : 0.85;
+
   const words = text.split(" ");
 
   const triggerProps = triggerOnScroll ? {
@@ -107,14 +110,15 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
           }
         } : blurOnly ? {
           hidden: {
-            opacity: 1,
-            filter: "blur(22px)",
+            opacity: 0,
+            filter: "blur(16px)",
           },
           visible: (i: number) => ({
             opacity: 1,
             filter: "blur(0px)",
             transition: {
-              filter: { duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay },
+              opacity: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+              filter: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
             },
             transitionEnd: {
               filter: "none",
@@ -123,17 +127,17 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
         } : {
           hidden: {
             opacity: 0,
-            y: 18,
-            filter: "blur(22px)",
+            y: 12,
+            filter: "blur(16px)",
           },
           visible: (i: number) => ({
             opacity: 1,
             y: 0,
             filter: "blur(0px)",
             transition: {
-              opacity: { duration: 1.3, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay },
-              y: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay },
-              filter: { duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay },
+              opacity: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+              y: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+              filter: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
             },
             transitionEnd: {
               filter: "none",
@@ -159,8 +163,8 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
             scale: 1,
             filter: "blur(0px)",
             transition: {
-              duration: 1.1,
-              delay: i * staggerConfig.stagger + staggerConfig.delay + 0.15,
+              duration: 2.0,
+              delay: i * staggerConfig.stagger + staggerConfig.delay + 0.15 + loaderDelay,
               ease: [0.16, 1, 0.3, 1],
             },
             transitionEnd: {
