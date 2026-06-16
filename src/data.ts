@@ -1,8 +1,8 @@
 import { Project, ServiceCategory, TeamMember, CareerPosition, ProcessStep, BlogPost, Testimonial } from "./types";
 
 // Import generated premium images carefully
-import aanandiImg from "./assets/images/about-us/aanandi-founder.png";
-import harshImg from "./assets/images/about-us/harsh-co-founder.png";
+import aanandiImg from "./assets/images/about-us/aanandi.jpeg";
+import harshImg from "./assets/images/about-us/harsh.jpeg";
 import sonalImg from "./assets/images/about-us/sonal.jpeg";
 import mohamadImg from "./assets/images/about-us/mohamad.jpeg";
 import mayurImg from "./assets/images/about-us/mayur.jpeg";
@@ -85,7 +85,7 @@ export const PROJECTS_DATA: Project[] = [
 export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
   {
     id: "brand-graphics",
-    name: "Brand & Visuals",
+    name: "Brands & Visuals",
     description: "A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint.",
     icon: "Layers",
     services: [
@@ -106,7 +106,7 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
   {
     id: "interactive-motion",
     name: "Strategic Content",
-    description: "Every brand story has something worth saying. We help shape the message through strategic content, positioning, UI/UX, and storytelling that gives ideas meaning, and a voice people remember.",
+    description: "Every brand story has something worth saying. We help shape the message through strategic content, positioning, and storytelling that gives ideas meaning, and a voice people remember.",
     icon: "Monitor",
     services: [
       {
@@ -125,7 +125,7 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
   },
   {
     id: "creative-development",
-    name: "Web Development",
+    name: "Website Development",
     description: "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception.",
     icon: "Cpu",
     services: [
@@ -339,7 +339,7 @@ export const TEAM_MEMBERS_DATA: TeamMember[] = [
   {
     id: "team-pankaj",
     name: "Pankaj Hongekar",
-    role: "Sr. Motion Graphic Designer",
+    role: "Senior Motion Graphic Designer",
     bio: "A motion design specialist who transforms ideas into dynamic visual stories through engaging animations, cinematic transitions, and impactful digital content.",
     image: pnakajImg,
     expertise: ["Motion Design", "Animation", "Visual Storytelling"],
