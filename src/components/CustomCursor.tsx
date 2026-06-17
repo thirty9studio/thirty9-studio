@@ -38,10 +38,10 @@ export default function CustomCursor() {
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   const cursorRef = useRef<HTMLDivElement | null>(null);
-  const dotRef = useRef<HTMLDivElement | null>(null);
   const backlightRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const coordsRef = useRef<HTMLDivElement | null>(null);
   
   const mouseX = useRef(-100);
   const mouseY = useRef(-100);
@@ -544,6 +544,24 @@ export default function CustomCursor() {
         ctx.stroke();
       }
 
+      // 2.6 Draw single high-contrast center cursor dot with core glow directly on canvas
+      if (isVisible) {
+        ctx.globalCompositeOperation = "source-over";
+        const dotSize = isClicking ? 1.0 : isHovered ? 2.5 : 1.8;
+        
+        // Outer core glow bloom
+        ctx.beginPath();
+        ctx.arc(mouseX.current, mouseY.current, dotSize * 3, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(233, 38, 42, 0.25)";
+        ctx.fill();
+
+        // Solid inner red core
+        ctx.beginPath();
+        ctx.arc(mouseX.current, mouseY.current, dotSize, 0, Math.PI * 2);
+        ctx.fillStyle = "#e9262a";
+        ctx.fill();
+      }
+
       // 3. Move outer custom styling shapes to targets
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${circleX.current}px, ${circleY.current}px, 0)`;
@@ -554,9 +572,7 @@ export default function CustomCursor() {
         cursorRef.current.style.marginTop = `${-circleHeight.current / 2}px`;
       }
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0)`;
-      }
+
 
       if (backlightRef.current) {
         backlightRef.current.style.transform = `translate3d(${currentX.current}px, ${currentY.current}px, 0)`;
@@ -564,6 +580,11 @@ export default function CustomCursor() {
 
       if (tooltipRef.current) {
         tooltipRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0)`;
+      }
+
+      if (coordsRef.current) {
+        coordsRef.current.style.transform = `translate3d(${mouseX.current + 18}px, ${mouseY.current + 18}px, 0)`;
+        coordsRef.current.innerText = `X:${Math.round(mouseX.current)} Y:${Math.round(mouseY.current)}`;
       }
 
       animationId = requestAnimationFrame(tick);
@@ -625,39 +646,37 @@ export default function CustomCursor() {
             ? "1px solid #e9262a" 
             : isHovered 
               ? "1px solid rgba(255, 255, 255, 0.85)" 
-              : "1px solid rgba(233, 38, 42, 0.4)",
+              : "1px dashed rgba(233, 38, 42, 0.45)",
           boxShadow: isMagneticActive.current 
-            ? "0 0 20px rgba(233, 38, 42, 0.2)" 
+            ? "0 0 25px rgba(233, 38, 42, 0.35)" 
             : isHovered 
-              ? "0 0 12px rgba(255, 255, 255, 0.1)" 
-              : "0 0 6px rgba(233, 38, 42, 0.04)",
+              ? "0 0 16px rgba(255, 255, 255, 0.15)" 
+              : "0 0 8px rgba(233, 38, 42, 0.08)",
           backdropFilter: isHovered && !isMagneticActive.current ? "blur(3px)" : "none",
         }}
       >
-        {/* Drafting Crosshair Micro-ticks (Only visible in normal/hover state, hidden on snap) */}
-        {!isMagneticActive.current && (
-          <div className="absolute inset-0 w-full h-full pointer-events-none flex items-center justify-center">
-            {/* Top tick */}
-            <div className={`absolute top-0 w-[1.5px] h-[4px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
-            {/* Bottom tick */}
-            <div className={`absolute bottom-0 w-[1.5px] h-[4px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
-            {/* Left tick */}
-            <div className={`absolute left-0 w-[4px] h-[1.5px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
-            {/* Right tick */}
-            <div className={`absolute right-0 w-[4px] h-[1.5px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
-          </div>
-        )}
+        {/* Futuristic spinning inner ring HUD */}
+        <div 
+          className="absolute inset-0.5 rounded-full border border-dashed border-[#e9262a]/20 animate-[spin_15s_linear_infinite] pointer-events-none" 
+          style={{
+            borderColor: isHovered ? "rgba(255, 255, 255, 0.12)" : "rgba(233, 38, 42, 0.18)"
+          }}
+        />
+
+        {/* Drafting Crosshair Micro-ticks */}
+        <div className="absolute inset-0 w-full h-full pointer-events-none flex items-center justify-center">
+          {/* Top tick */}
+          <div className={`absolute top-0 w-[1px] h-[3.5px] transition-all duration-300 ${isHovered ? "bg-white/80 scale-y-125" : "bg-[#e9262a]/60"}`} />
+          {/* Bottom tick */}
+          <div className={`absolute bottom-0 w-[1px] h-[3.5px] transition-all duration-300 ${isHovered ? "bg-white/80 scale-y-125" : "bg-[#e9262a]/60"}`} />
+          {/* Left tick */}
+          <div className={`absolute left-0 w-[3.5px] h-[1px] transition-all duration-300 ${isHovered ? "bg-white/80 scale-x-125" : "bg-[#e9262a]/60"}`} />
+          {/* Right tick */}
+          <div className={`absolute right-0 w-[3.5px] h-[1px] transition-all duration-300 ${isHovered ? "bg-white/80 scale-x-125" : "bg-[#e9262a]/60"}`} />
+        </div>
       </div>
 
-      {/* Extreme Center High contrast Red visual dot with core glow */}
-      <div
-        ref={dotRef}
-        className="absolute left-0 top-0 w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-[#e9262a] rounded-full pointer-events-none will-change-transform shadow-[0_0_8px_#e9262a,0_0_16px_#e9262a] z-30"
-        style={{
-          scale: isClicking ? 0.6 : isHovered ? 1.4 : 1,
-          opacity: isVisible ? 1 : 0,
-        }}
-      />
+
 
       {/* Floating interactive tooltip identifiers */}
       <div 
@@ -697,6 +716,16 @@ export default function CustomCursor() {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Premium minimal coordinate tracking */}
+      <div
+        ref={coordsRef}
+        className="absolute left-0 top-0 pointer-events-none font-mono text-[6.5px] text-zinc-500/40 uppercase tracking-[0.15em] will-change-transform z-35"
+        style={{
+          opacity: isVisible && !isHovered ? 1 : 0,
+          transition: "opacity 0.25s ease",
+        }}
+      />
     </div>
   );
 }
