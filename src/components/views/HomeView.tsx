@@ -1715,16 +1715,60 @@ export default function HomeView({
     ctaMouseY.set(0);
   };
 
-  // Scroll 3D reaction values for CTA Section
-  const ctaSectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ctaSectionRef,
-    offset: ["start end", "end start"]
-  });
+  const ctaHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  const ctaScrollRotateX = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [60, 0, 0, -60]), springConfig);
-  const ctaScrollRotateY = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [-40, 0, 0, 40]), springConfig);
-  const ctaScrollZ = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [-180, 0, 0, -180]), springConfig);
+  // GSAP 3D Scroll typography animation (Tympanus fx27 effect)
+  useEffect(() => {
+    const heading = ctaHeadingRef.current;
+    if (!heading) return;
+
+    const words = heading.querySelectorAll(".word-char-wrap");
+    if (words.length === 0) return;
+
+    words.forEach((word) => {
+      const parent = word.parentElement;
+      if (parent) {
+        gsap.set(parent, { perspective: 1000 });
+      }
+    });
+
+    const anim = gsap.fromTo(
+      words,
+      {
+        z: () => gsap.utils.random(500, 950),
+        opacity: 0,
+        xPercent: () => gsap.utils.random(-100, 100),
+        yPercent: () => gsap.utils.random(-10, 10),
+        rotationX: () => gsap.utils.random(-90, 90),
+      },
+      {
+        ease: "expo.out",
+        opacity: 1,
+        rotationX: 0,
+        rotationY: 0,
+        xPercent: 0,
+        yPercent: 0,
+        z: 0,
+        stagger: {
+          each: 0.006,
+          from: "random",
+        },
+        scrollTrigger: {
+          trigger: heading,
+          start: "top bottom-=10%",
+          end: "bottom center+=10%",
+          scrub: 2.5,
+        },
+      }
+    );
+
+    return () => {
+      anim.kill();
+      if (anim.scrollTrigger) {
+        anim.scrollTrigger.kill();
+      }
+    };
+  }, []);
 
   // States
   const [showreelOpen, setShowreelOpen] = useState(false);
@@ -2289,7 +2333,6 @@ export default function HomeView({
       {/* 8. STRONG CLOSING CTA */}
       <ParallaxZoom>
         <section 
-          ref={ctaSectionRef}
           onMouseMove={handleCtaMouseMove}
           onMouseLeave={handleCtaMouseLeave}
           style={{ perspective: 1000 }}
@@ -2308,41 +2351,46 @@ export default function HomeView({
         <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
           <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
           
-          <motion.div
-            style={{
-              rotateX: ctaScrollRotateX,
-              rotateY: ctaScrollRotateY,
-              z: ctaScrollZ,
-              transformStyle: "preserve-3d"
-            }}
-            className="w-full flex justify-center"
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-12% 0px" }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
+            className="flex justify-center select-none"
           >
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-12% 0px" }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
-              className="flex justify-center select-none"
+            <h2 
+              ref={ctaHeadingRef}
+              className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center flex flex-wrap justify-center gap-x-[0.22em] gap-y-2"
             >
-              <h2 className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center flex flex-wrap justify-center gap-x-[0.22em] gap-y-2">
-                {"LET'S BUILD THE UNEXPECTED".split(" ").map((word, wIdx) => (
-                  <span key={wIdx} className="inline-flex" style={{ transformStyle: "preserve-3d" }}>
-                    {word.split("").map((char, cIdx) => {
-                      const charIndex = wIdx * 10 + cIdx;
-                      return (
-                        <ThreeDScrollChar 
-                          key={cIdx} 
-                          char={char} 
-                          charIndex={charIndex} 
-                          scrollYProgress={scrollYProgress} 
-                        />
-                      );
-                    })}
+              {"LET'S BUILD THE UNEXPECTED".split(" ").map((word, wIdx) => (
+                <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
+                  <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
+                    {word.split("").map((char, cIdx) => (
+                      <motion.span
+                        key={cIdx}
+                        className="inline-block origin-center cursor-pointer text-white will-change-[color,transform]"
+                        style={{ display: "inline-block", transformStyle: "preserve-3d" }}
+                        whileHover={{ 
+                          rotateY: 360,
+                          scale: 1.25,
+                          z: 60,
+                          color: "#e9262a",
+                          textShadow: "0 0 25px rgba(233,38,42,0.95)"
+                        }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 120,
+                          damping: 10
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                    ))}
                   </span>
-                ))}
-              </h2>
-            </motion.div>
+                </span>
+              ))}
+            </h2>
           </motion.div>
           <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
             If you are ready to depart from boilerplate solutions and establish a timeless, custom-pilled legacy design, connect directly with our creative team.
