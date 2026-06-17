@@ -1493,6 +1493,7 @@ const CLIENT_BRANDS: ClientBrand[] = [
 ];
 
 interface ThreeDScrollCharProps {
+  key?: any;
   char: string;
   charIndex: number;
   scrollYProgress: any;
