@@ -54,7 +54,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
       {/* Sleek crimson laser top-border light highlighting */}
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#e9262a] via-zinc-900 to-[#e9262a]" />
       <div className="max-w-7xl mx-auto relative z-10 leading-relaxed">
-        
+
         {/* Minimalist 'Tomorrow's Identity' Newsletter Subscription Block */}
         <div className="border-b border-zinc-900 pb-12 mb-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
           <div className="space-y-2 max-w-lg">
@@ -99,7 +99,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                   )}
                 </button>
               </div>
-              
+
               <AnimatePresence mode="wait">
                 {status === "error" && (
                   <motion.p
@@ -127,7 +127,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
-          
+
           {/* Brand Philosophy */}
           <div className="space-y-4">
             <Thirty9Logo iconSize="sm" textSize="sm" interactive={false} textColor="text-white" subtextColor="text-zinc-500" />
@@ -138,7 +138,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               DESIGNING TOMORROW’S IDENTITY
             </div>
           </div>
- 
+
           {/* Quick Navigation Pages */}
           <div>
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">NAVIGATION</span>
@@ -181,7 +181,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               ))}
             </ul>
           </div>
- 
+
           {/* Curation Studios Map */}
           <div>
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">LOCATIONS</span>
@@ -190,11 +190,19 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                 <span className="text-zinc-300 flex items-center gap-1 font-bold animate-pulse">
                   <MapPin className="w-3.5 h-3.5 text-[#e9262a]" /> MUMBAI STUDIO (HQ)
                 </span>
-                <span className="block text-zinc-400 pl-4">B-1003, Raheja Serenity, Thakur Village, Kandivali East, Mumbai 400101, India</span>
+                <span className="block text-zinc-400 pl-4">
+                  B-1003, Raheja Serenity,{" "}
+                  <br className="hidden md:inline" />
+                  Thakur Village, Kandivali (E),{" "}
+                  <br className="hidden md:inline" />
+                  Mumbai 400101{" "}
+                  <br className="hidden md:inline" />
+                  India
+                </span>
               </li>
             </ul>
           </div>
- 
+
           {/* Direct channels */}
           <div>
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">CHANNELS</span>
@@ -209,8 +217,8 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               </li>
               <li className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#e9262a] shrink-0" />
-                <button 
-                  onClick={() => setCurrentTab("contact")} 
+                <button
+                  onClick={() => setCurrentTab("contact")}
                   className="hover:text-white transition-all text-left cursor-pointer text-zinc-400"
                 >
                   Book Discovery Call
@@ -218,15 +226,15 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               </li>
             </ul>
           </div>
- 
+
         </div>
- 
+
         {/* Big visual statement brand text in background */}
         <div className="mt-16 pt-12 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-6">
           <span className="text-[10px] font-mono text-zinc-500 text-center md:text-left tracking-wide leading-relaxed">
             © {currentYear} Thirty9 Studio Private Limited. Crafted ahead of time. All Rights Reserved.
           </span>
-          
+
           <div className="flex flex-wrap items-center gap-4 justify-center md:pr-20">
             <div className="flex items-center gap-2">
               {[
@@ -247,7 +255,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                 </a>
               ))}
             </div>
- 
+
             <button
               onClick={() => setCurrentTab("projects")}
               className="flex items-center gap-1.5 px-5 py-2 hover:bg-[#e9262a] bg-[#e9262a] text-white text-[10px] font-mono tracking-widest uppercase rounded-full transition-all duration-300 cursor-pointer shadow hover:shadow-md"
@@ -258,18 +266,18 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </div>
         </div>
       </div>
- 
+
       {/* Large ambient floating 3D sculpture in footer background */}
       <div className="absolute right-0 bottom-0 translate-x-[20%] translate-y-[22%] pointer-events-none opacity-[0.08] z-0 hidden md:block">
-        <Thirty9Sculpture 
-          width={450} 
-          height={450} 
-          scale={1.85} 
-          rotationSpeedY={0.15} 
-          rotationSpeedX={0.05} 
-          interactive={false} 
+        <Thirty9Sculpture
+          width={450}
+          height={450}
+          scale={1.85}
+          rotationSpeedY={0.15}
+          rotationSpeedX={0.05}
+          interactive={false}
           ambientGlow={true}
-          material="glossy-red" 
+          material="glossy-red"
         />
       </div>
     </footer>
