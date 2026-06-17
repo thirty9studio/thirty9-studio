@@ -1492,6 +1492,60 @@ const CLIENT_BRANDS: ClientBrand[] = [
   }
 ];
 
+interface ThreeDScrollCharProps {
+  char: string;
+  charIndex: number;
+  scrollYProgress: any;
+}
+
+function ThreeDScrollChar({ char, charIndex, scrollYProgress }: ThreeDScrollCharProps) {
+  // Deterministic 3D offset variables based on index (no re-render random shifts)
+  const xOffset = ((charIndex * 31) % 240) - 120; 
+  const yOffset = ((charIndex * 43) % 180) - 90;  
+  const zOffset = -220 - ((charIndex * 59) % 280); 
+  const startRotateX = ((charIndex * 67) % 120) - 60; 
+  const startRotateY = ((charIndex * 79) % 180) - 90; 
+
+  const springConfig = { damping: 28, stiffness: 75, mass: 0.85 };
+
+  // Scroll mapping paths (assemble -> lock in middle -> scatter out)
+  const x = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [xOffset, 0, 0, xOffset * 1.35]), springConfig);
+  const y = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [yOffset, 0, 0, yOffset * 1.35]), springConfig);
+  const z = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [zOffset, 0, 0, zOffset * 1.35]), springConfig);
+  const rotateX = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [startRotateX, 0, 0, -startRotateX * 1.5]), springConfig);
+  const rotateY = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [startRotateY, 0, 0, -startRotateY * 1.5]), springConfig);
+  const opacity = useSpring(useTransform(scrollYProgress, [0, 0.32, 0.68, 1], [0, 1, 1, 0]), springConfig);
+
+  return (
+    <motion.span
+      className="inline-block origin-center cursor-pointer text-white will-change-transform font-black"
+      style={{ 
+        transformStyle: "preserve-3d",
+        x,
+        y,
+        z,
+        rotateX,
+        rotateY,
+        opacity
+      }}
+      whileHover={{ 
+        rotateY: 360,
+        scale: 1.3,
+        z: 80,
+        color: "#e9262a",
+        textShadow: "0 0 25px rgba(233,38,42,0.95)"
+      }}
+      transition={{
+        type: "spring",
+        stiffness: 150,
+        damping: 10
+      }}
+    >
+      {char}
+    </motion.span>
+  );
+}
+
 // Interface Props
 interface HomeViewProps {
   projects: Project[];
@@ -1659,6 +1713,17 @@ export default function HomeView({
     ctaMouseX.set(0);
     ctaMouseY.set(0);
   };
+
+  // Scroll 3D reaction values for CTA Section
+  const ctaSectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ctaSectionRef,
+    offset: ["start end", "end start"]
+  });
+
+  const ctaScrollRotateX = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [60, 0, 0, -60]), springConfig);
+  const ctaScrollRotateY = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [-40, 0, 0, 40]), springConfig);
+  const ctaScrollZ = useSpring(useTransform(scrollYProgress, [0, 0.42, 0.58, 1], [-180, 0, 0, -180]), springConfig);
 
   // States
   const [showreelOpen, setShowreelOpen] = useState(false);
@@ -2223,6 +2288,7 @@ export default function HomeView({
       {/* 8. STRONG CLOSING CTA */}
       <ParallaxZoom>
         <section 
+          ref={ctaSectionRef}
           onMouseMove={handleCtaMouseMove}
           onMouseLeave={handleCtaMouseLeave}
           style={{ perspective: 1000 }}
@@ -2240,15 +2306,42 @@ export default function HomeView({
         
         <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
           <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-12% 0px" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
-            className="flex justify-center select-none"
+          
+          <motion.div
+            style={{
+              rotateX: ctaScrollRotateX,
+              rotateY: ctaScrollRotateY,
+              z: ctaScrollZ,
+              transformStyle: "preserve-3d"
+            }}
+            className="w-full flex justify-center"
           >
-            <GlitchHeading text="LET'S BUILD THE UNEXPECTED" className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center text-3d" />
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-12% 0px" }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
+              className="flex justify-center select-none"
+            >
+              <h2 className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center flex flex-wrap justify-center gap-x-[0.22em] gap-y-2">
+                {"LET'S BUILD THE UNEXPECTED".split(" ").map((word, wIdx) => (
+                  <span key={wIdx} className="inline-flex" style={{ transformStyle: "preserve-3d" }}>
+                    {word.split("").map((char, cIdx) => {
+                      const charIndex = wIdx * 10 + cIdx;
+                      return (
+                        <ThreeDScrollChar 
+                          key={cIdx} 
+                          char={char} 
+                          charIndex={charIndex} 
+                          scrollYProgress={scrollYProgress} 
+                        />
+                      );
+                    })}
+                  </span>
+                ))}
+              </h2>
+            </motion.div>
           </motion.div>
           <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
             If you are ready to depart from boilerplate solutions and establish a timeless, custom-pilled legacy design, connect directly with our creative team.
