@@ -21,6 +21,15 @@ interface Particle {
   maxLife: number;
 }
 
+interface ClickRipple {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
+  speed: number;
+}
+
 export default function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -43,6 +52,7 @@ export default function CustomCursor() {
 
   const trailPoints = useRef<TrailPoint[]>([]);
   const particles = useRef<Particle[]>([]);
+  const ripples = useRef<ClickRipple[]>([]);
   const isVisibleRef = useRef(false);
   const isHoveredRef = useRef(false);
 
@@ -71,8 +81,11 @@ export default function CustomCursor() {
   // Detect touch hardware interaction dynamically
   useEffect(() => {
     const handleTouchStart = () => {
-      setIsTouchDevice(true);
-      document.body.classList.add("touch-device");
+      // Only disable custom cursor on mobile touch screens, keeping it active for touchscreen desktops/laptops
+      if (window.innerWidth < 768) {
+        setIsTouchDevice(true);
+        document.body.classList.add("touch-device");
+      }
     };
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     return () => {
@@ -289,6 +302,15 @@ export default function CustomCursor() {
     };
 
     const generateClickBurst = (x: number, y: number) => {
+      ripples.current.push({
+        x,
+        y,
+        radius: 4,
+        maxRadius: 36,
+        alpha: 1.0,
+        speed: 1.8,
+      });
+
       const numParticles = 16;
       for (let i = 0; i < numParticles; i++) {
         const angle = (i / numParticles) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
@@ -368,24 +390,24 @@ export default function CustomCursor() {
       currentX.current += (mouseX.current - currentX.current) * ease;
       currentY.current += (mouseY.current - currentY.current) * ease;
 
-      // Handle custom shape sizing & target metrics
-      let targetW = 32;
-      let targetH = 32;
-      let targetR = 16;
+      // Handle custom shape sizing & target metrics (Refined Minimalist Tech)
+      let targetW = 30;
+      let targetH = 30;
+      let targetR = 15;
 
       if (isMagneticActive.current) {
-        const pad = isClicking ? 2 : 12;
+        const pad = isClicking ? 2 : 10;
         targetW = targetWidth.current + pad;
         targetH = targetHeight.current + pad;
         targetR = targetRadius.current + (pad / 2);
       } else if (isHoveredRef.current) {
         // Spotlight mode for generic cursor icons hover
-        targetW = isClicking ? 32 : 56;
-        targetH = isClicking ? 32 : 56;
+        targetW = isClicking ? 24 : 48;
+        targetH = isClicking ? 24 : 48;
         targetR = targetW / 2;
       } else {
-        targetW = isClicking ? 18 : 32;
-        targetH = isClicking ? 18 : 32;
+        targetW = isClicking ? 16 : 30;
+        targetH = isClicking ? 16 : 30;
         targetR = targetW / 2;
       }
 
@@ -423,6 +445,15 @@ export default function CustomCursor() {
         p.alpha = 1.0 - (p.life / p.maxLife);
       }
       particles.current = activeParticles.filter((p) => p.life < p.maxLife);
+
+      // Decay click ripples
+      const activeRipples = ripples.current;
+      for (let i = 0; i < activeRipples.length; i++) {
+        const rp = activeRipples[i];
+        rp.radius += rp.speed;
+        rp.alpha = 1.0 - (rp.radius / rp.maxRadius);
+      }
+      ripples.current = activeRipples.filter((rp) => rp.radius < rp.maxRadius && rp.alpha > 0);
 
       // 1. Draw frame paths
       ctx.clearRect(0, 0, width, height);
@@ -503,6 +534,16 @@ export default function CustomCursor() {
         }
       }
 
+      // 2.5 Draw click ripples
+      for (let i = 0; i < ripples.current.length; i++) {
+        const rp = ripples.current[i];
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(233, 38, 42, ${rp.alpha * 0.8})`;
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+      }
+
       // 3. Move outer custom styling shapes to targets
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${circleX.current}px, ${circleY.current}px, 0)`;
@@ -569,22 +610,49 @@ export default function CustomCursor() {
         }}
       />
 
-      {/* Morphable Outer Ring — border hidden on hover, only visible as a faint dot tracker */}
+      {/* Morphable Outer Ring — highly premium blueprint compass */}
       <div
         ref={cursorRef}
-        className="absolute left-0 top-0 pointer-events-none transition-opacity duration-300 ease-out will-change-transform z-20"
+        className="absolute left-0 top-0 pointer-events-none transition-all duration-300 ease-out will-change-transform z-20 flex items-center justify-center"
         style={{
-          opacity: isVisible && !isHovered && !isMagneticActive.current ? 0.5 : 0,
-          background: "transparent",
-          border: "none",
-          boxShadow: "none",
+          opacity: isVisible && (isHovered || isMagneticActive.current) ? 1 : 0,
+          background: isMagneticActive.current 
+            ? "rgba(233, 38, 42, 0.05)" 
+            : isHovered 
+              ? "rgba(255, 255, 255, 0.04)" 
+              : "transparent",
+          border: isMagneticActive.current 
+            ? "1px solid #e9262a" 
+            : isHovered 
+              ? "1px solid rgba(255, 255, 255, 0.85)" 
+              : "1px solid rgba(233, 38, 42, 0.4)",
+          boxShadow: isMagneticActive.current 
+            ? "0 0 20px rgba(233, 38, 42, 0.2)" 
+            : isHovered 
+              ? "0 0 12px rgba(255, 255, 255, 0.1)" 
+              : "0 0 6px rgba(233, 38, 42, 0.04)",
+          backdropFilter: isHovered && !isMagneticActive.current ? "blur(3px)" : "none",
         }}
-      />
+      >
+        {/* Drafting Crosshair Micro-ticks (Only visible in normal/hover state, hidden on snap) */}
+        {!isMagneticActive.current && (
+          <div className="absolute inset-0 w-full h-full pointer-events-none flex items-center justify-center">
+            {/* Top tick */}
+            <div className={`absolute top-0 w-[1.5px] h-[4px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
+            {/* Bottom tick */}
+            <div className={`absolute bottom-0 w-[1.5px] h-[4px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
+            {/* Left tick */}
+            <div className={`absolute left-0 w-[4px] h-[1.5px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
+            {/* Right tick */}
+            <div className={`absolute right-0 w-[4px] h-[1.5px] transition-colors duration-300 ${isHovered ? "bg-white/90" : "bg-[#e9262a]/70"}`} />
+          </div>
+        )}
+      </div>
 
-      {/* Extreme Center High contrast Red visual dot */}
+      {/* Extreme Center High contrast Red visual dot with core glow */}
       <div
         ref={dotRef}
-        className="absolute left-0 top-0 w-2 h-2 -ml-1 -mt-1 bg-[#e9262a] rounded-full pointer-events-none will-change-transform shadow-[0_0_6px_#e9262a] z-30"
+        className="absolute left-0 top-0 w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-[#e9262a] rounded-full pointer-events-none will-change-transform shadow-[0_0_8px_#e9262a,0_0_16px_#e9262a] z-30"
         style={{
           scale: isClicking ? 0.6 : isHovered ? 1.4 : 1,
           opacity: isVisible ? 1 : 0,
@@ -601,33 +669,32 @@ export default function CustomCursor() {
       >
         <AnimatePresence mode="wait">
           {isHovered && cursorType === "view" && (
-            <motion.span
+            <motion.div
               key="view-tooltip"
-              className="absolute text-[8px] font-mono font-bold tracking-widest text-white bg-black/90 px-2 py-0.5 rounded border border-white/10 shadow-lg whitespace-nowrap -translate-x-1/2 -translate-y-8"
+              className="absolute flex flex-col items-start gap-0.5 font-mono text-[7.5px] bg-black/95 px-2.5 py-1 rounded border border-[#e9262a]/30 shadow-[0_4px_20px_rgba(0,0,0,0.8)] whitespace-nowrap -translate-x-1/2 -translate-y-12"
               initial={{ opacity: 0, scale: 0.75, y: -5 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.75 }}
-              transition={{ duration: 0.1 }}
+              transition={{ duration: 0.15 }}
             >
-              VIEW
-            </motion.span>
+              <span className="text-white font-extrabold tracking-[0.2em] uppercase">// VIEW SOURCE</span>
+              <span className="text-[#e9262a] font-bold text-[6px]">SYS_ACT: 039_EXPLORE</span>
+            </motion.div>
           )}
 
           {isHovered && cursorType === "drag" && (
-            <motion.span
+            <motion.div
               key="drag-tooltip"
-              className="absolute text-[8px] font-mono font-bold tracking-widest text-[#e9262a] bg-[#0A0A0A]/95 border border-[#e9262a]/20 px-2 py-0.5 rounded shadow-lg whitespace-nowrap -translate-x-1/2 -translate-y-8"
+              className="absolute flex flex-col items-start gap-0.5 font-mono text-[7.5px] bg-[#0A0A0A]/95 border border-[#e9262a]/40 px-2.5 py-1 rounded shadow-[0_4px_20px_rgba(0,0,0,0.8)] whitespace-nowrap -translate-x-1/2 -translate-y-12"
               initial={{ opacity: 0, scale: 0.75, y: -5 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.75 }}
-              transition={{ duration: 0.1 }}
+              transition={{ duration: 0.15 }}
             >
-              ◄ DRAG ►
-            </motion.span>
+              <span className="text-[#e9262a] font-extrabold tracking-[0.2em] uppercase">◄ SWIPE TO SCROLL ►</span>
+              <span className="text-zinc-500 text-[6px]">SYS_ACT: 039_DRAG</span>
+            </motion.div>
           )}
-
-
-
         </AnimatePresence>
       </div>
     </div>

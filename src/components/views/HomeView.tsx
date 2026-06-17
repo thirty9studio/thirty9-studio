@@ -1641,6 +1641,25 @@ export default function HomeView({
     heroMouseRef.current.active = false;
   };
 
+  // Motion values for CTA Perspective
+  const ctaMouseX = useMotionValue(0);
+  const ctaMouseY = useMotionValue(0);
+  const ctaRotateX = useSpring(useTransform(ctaMouseY, [-300, 300], [12, -12]), springConfig);
+  const ctaRotateY = useSpring(useTransform(ctaMouseX, [-300, 300], [-12, 12]), springConfig);
+
+  const handleCtaMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    ctaMouseX.set(e.clientX - cx);
+    ctaMouseY.set(e.clientY - cy);
+  };
+
+  const handleCtaMouseLeave = () => {
+    ctaMouseX.set(0);
+    ctaMouseY.set(0);
+  };
+
   // States
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [showreelSrc, setShowreelSrc] = useState<string>("https://youtu.be/-TqO6svV3hY?si=dt-RZpCt3QogsLu0");
@@ -2203,7 +2222,12 @@ export default function HomeView({
 
       {/* 8. STRONG CLOSING CTA */}
       <ParallaxZoom>
-        <section className="py-28 bg-[#000000] text-white border-t border-white/[0.05] px-6 text-center relative z-10 leading-none overflow-hidden">
+        <section 
+          onMouseMove={handleCtaMouseMove}
+          onMouseLeave={handleCtaMouseLeave}
+          style={{ perspective: 1000 }}
+          className="py-28 bg-[#000000] text-white border-t border-white/[0.05] px-6 text-center relative z-10 leading-none overflow-hidden"
+        >
         {/* Subtle glowing red ambient backdrop core */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(233, 38, 42,0.08)_0%,transparent_60%)] pointer-events-none" />
 
@@ -2221,9 +2245,10 @@ export default function HomeView({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-12% 0px" }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex justify-center"
+            style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
+            className="flex justify-center select-none"
           >
-            <GlitchHeading text="LET'S BUILD THE UNEXPECTED" className="text-4xl md:text-7xl font-bold tracking-tight text-white uppercase leading-none text-editorial-headline text-center" />
+            <GlitchHeading text="LET'S BUILD THE UNEXPECTED" className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center text-3d" />
           </motion.div>
           <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
             If you are ready to depart from boilerplate solutions and establish a timeless, custom-pilled legacy design, connect directly with our creative team.
