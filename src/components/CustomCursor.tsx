@@ -636,17 +636,11 @@ export default function CustomCursor() {
         ref={cursorRef}
         className="absolute left-0 top-0 pointer-events-none transition-all duration-300 ease-out will-change-transform z-20 flex items-center justify-center"
         style={{
-          opacity: isVisible && (isHovered || isMagneticActive.current) ? 1 : 0,
+          opacity: 0,
           background: isMagneticActive.current 
             ? "rgba(233, 38, 42, 0.05)" 
-            : isHovered 
-              ? "rgba(255, 255, 255, 0.04)" 
-              : "transparent",
-          border: isMagneticActive.current 
-            ? "1px solid #e9262a" 
-            : isHovered 
-              ? "1px solid rgba(255, 255, 255, 0.85)" 
-              : "1px dashed rgba(233, 38, 42, 0.45)",
+            : "transparent",
+          border: "none",
           boxShadow: isMagneticActive.current 
             ? "0 0 25px rgba(233, 38, 42, 0.35)" 
             : isHovered 
