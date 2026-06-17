@@ -172,6 +172,8 @@ textarea:focus-visible,
 }
 
 /* Custom Cursor global style to hide browser default cursor on desktop */
+html.cursor-none-global,
+html.cursor-none-global *,
 body:not(.touch-device),
 body:not(.touch-device) * {
   cursor: none !important;
