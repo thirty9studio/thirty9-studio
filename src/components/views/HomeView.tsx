@@ -1716,6 +1716,117 @@ export default function HomeView({
   };
 
   const ctaHeadingRef = useRef<HTMLHeadingElement>(null);
+  const heroHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // GSAP 3D Scroll typography animation for Hero banner heading on scroll
+  useEffect(() => {
+    const heading = heroHeadingRef.current;
+    if (!heading) return;
+
+    const words = heading.querySelectorAll(".word-char-wrap");
+    if (words.length === 0) return;
+
+    const section = heading.closest("section");
+    if (!section) return;
+
+    const ticker = section.querySelector(".hero-ticker-container");
+    const ctas = section.querySelector(".hero-cta-container");
+
+    words.forEach((word) => {
+      const parent = word.parentElement;
+      if (parent) {
+        gsap.set(parent, { perspective: 1000 });
+      }
+    });
+
+    // 1. Set initial states
+    gsap.set([ticker, ctas].filter(Boolean), { opacity: 0, y: 20 });
+
+    const intro = gsap.timeline({
+      onComplete: () => {
+        // 2. Initialize ScrollTrigger AFTER the intro animation finishes
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "+=120%", // Pin scroll duration
+            scrub: 1.5,
+            pin: true,
+            pinSpacing: true,
+            invalidateOnRefresh: true,
+          }
+        });
+
+        // Scatter words on scroll down
+        tl.to(
+          words,
+          {
+            z: () => gsap.utils.random(500, 950),
+            opacity: 0,
+            xPercent: () => gsap.utils.random(-100, 100),
+            yPercent: () => gsap.utils.random(-10, 10),
+            rotationX: () => gsap.utils.random(-90, 90),
+            ease: "power1.out",
+            stagger: {
+              each: 0.008,
+              from: "random",
+            },
+          }
+        );
+
+        // Fade out ticker and CTAs on scroll down
+        if (ticker || ctas) {
+          tl.to(
+            [ticker, ctas].filter(Boolean),
+            { opacity: 0, y: -20, ease: "power1.out", duration: 0.3 },
+            "<" // start simultaneously with scattering
+          );
+        }
+      }
+    });
+
+    // Intro: animate words assembling from random 3D space
+    intro.fromTo(
+      words,
+      {
+        z: () => gsap.utils.random(500, 950),
+        opacity: 0,
+        xPercent: () => gsap.utils.random(-100, 100),
+        yPercent: () => gsap.utils.random(-10, 10),
+        rotationX: () => gsap.utils.random(-90, 90),
+      },
+      {
+        opacity: 1,
+        rotationX: 0,
+        rotationY: 0,
+        xPercent: 0,
+        yPercent: 0,
+        z: 0,
+        duration: 1.6,
+        ease: "expo.out",
+        stagger: {
+          each: 0.008,
+          from: "random",
+        },
+      }
+    );
+
+    // Intro: fade in ticker and CTAs
+    if (ticker || ctas) {
+      intro.to(
+        [ticker, ctas].filter(Boolean),
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
+        "-=0.6" // overlap with word assembly completion
+      );
+    }
+
+    return () => {
+      intro.kill();
+      ScrollTrigger.getAll().forEach(trigger => {
+        if (trigger.trigger === section) trigger.kill();
+      });
+    };
+  }, [language]);
 
   // GSAP 3D Scroll typography animation (Tympanus fx27 effect)
   useEffect(() => {
@@ -1946,17 +2057,77 @@ export default function HomeView({
           {/* Headline and subhead layout with 3D rotation parallax spring */}
           <div className="relative w-full max-w-4xl mx-auto group z-20 py-4 flex flex-col items-center">
             <div className="w-full flex flex-col items-center">
-              <motion.h1 
-                variants={heroItemVariants}
+              <h1 
+                ref={heroHeadingRef}
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black leading-[1.08] tracking-tight text-white select-none uppercase text-center py-1 flex flex-col items-center gap-1"
+                style={{ transformStyle: "preserve-3d" }}
               >
-                <GlitchHeading text={language === "HI" ? "जहाँ साहसिक विचार" : "Where bold ideas"} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-white" />
-                <GlitchHeading text={language === "HI" ? "अपनी पहचान पाते हैं।" : "find their identity."} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-white" dotClassName="text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.85)]" />
-              </motion.h1>
+                <span className="flex flex-wrap justify-center w-full gap-x-[0.22em] gap-y-2">
+                  {(language === "HI" ? "जहाँ साहसिक विचार" : "Where bold ideas").split(" ").map((word, wIdx) => (
+                    <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
+                      <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
+                        {word.split("").map((char, cIdx) => (
+                          <motion.span
+                            key={cIdx}
+                            className="inline-block origin-center cursor-pointer text-white will-change-[color,transform]"
+                            style={{ display: "inline-block", transformStyle: "preserve-3d" }}
+                            whileHover={{ 
+                              rotateY: 360,
+                              scale: 1.25,
+                              z: 60,
+                              color: "#e9262a",
+                              textShadow: "0 0 25px rgba(233,38,42,0.95)"
+                            }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 120,
+                              damping: 10
+                            }}
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+                <span className="flex flex-wrap justify-center w-full gap-x-[0.22em] gap-y-2">
+                  {(language === "HI" ? "अपनी पहचान पाते हैं।" : "find their identity.").split(" ").map((word, wIdx) => (
+                    <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
+                      <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
+                        {word.split("").map((char, cIdx) => {
+                          const isPeriod = char === "।" || char === ".";
+                          return (
+                            <motion.span
+                              key={cIdx}
+                              className={`inline-block origin-center cursor-pointer text-white will-change-[color,transform] ${isPeriod ? "text-[#e9262a] drop-shadow-[0_0_12px_rgba(233,38,42,0.85)] font-black" : ""}`}
+                              style={{ display: "inline-block", transformStyle: "preserve-3d" }}
+                              whileHover={{ 
+                                rotateY: 360,
+                                scale: 1.25,
+                                z: 60,
+                                color: "#e9262a",
+                                textShadow: "0 0 25px rgba(233,38,42,0.95)"
+                              }}
+                              transition={{
+                                type: "spring",
+                                stiffness: 120,
+                                damping: 10
+                              }}
+                            >
+                              {char}
+                            </motion.span>
+                          );
+                        })}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              </h1>
               
-              <motion.div 
-                variants={heroItemVariants}
-                className="w-full max-w-lg sm:max-w-2xl mx-auto mt-7 overflow-hidden border-y border-white/[0.05] py-2.5 bg-black/40 backdrop-blur-[1px] select-none rounded-lg relative z-10"
+              <div 
+                className="hero-ticker-container w-full max-w-lg sm:max-w-2xl mx-auto mt-7 overflow-hidden border-y border-white/[0.05] py-2.5 bg-black/40 backdrop-blur-[1px] select-none rounded-lg relative z-10"
+                style={{ opacity: 0 }}
               >
                 {/* Micro outer light side gradients for neat ticker fades */}
                 <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black via-black/40 to-transparent z-10 pointer-events-none" />
@@ -1986,15 +2157,15 @@ export default function HomeView({
                     </span>
                   ))}
                 </motion.div>
-              </motion.div>
+              </div>
             </div>
           </div>
 
 
           {/* Centered CTA Buttons */}
-          <motion.div 
-            variants={heroItemVariants}
-            className="flex flex-wrap items-center justify-center gap-4 mt-8 px-4 relative z-25 pointer-events-auto"
+          <div 
+            className="hero-cta-container flex flex-wrap items-center justify-center gap-4 mt-8 px-4 relative z-25 pointer-events-auto"
+            style={{ opacity: 0 }}
           >
             <button
               id="hero-view-projects"
@@ -2011,7 +2182,7 @@ export default function HomeView({
             >
               <Film className="w-3.5 h-3.5 text-[#e9262a]" /> SHOWREEL 2026
             </button>
-          </motion.div>
+          </div>
 
 
 
