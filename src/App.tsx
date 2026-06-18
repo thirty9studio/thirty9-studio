@@ -478,7 +478,7 @@ export default function App() {
         setTransitionState("done");
         (window as any).THIRTY9_LOADER_DONE = true;
         window.dispatchEvent(new CustomEvent("loaderDone"));
-      }, 700);
+      }, 2200);
       return () => clearTimeout(timeout);
     }
   }, [transitionState]);
@@ -591,13 +591,13 @@ export default function App() {
             : { opacity: 1, scale: 1 }
         }
         transition={{
-          duration: 1.4,
-          ease: [0.16, 1, 0.3, 1],
-          delay: 0.25 // synchronizes precisely as the doors slide apart
+          duration: 1.8,
+          ease: [0.85, 0, 0.15, 1],
+          delay: 0.45 // synchronizes precisely as the doors swing apart
         }}
         style={{
           filter: transitionState === "loading" ? "blur(6px)" : "none",
-          transition: "filter 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s"
+          transition: "filter 1.8s cubic-bezier(0.85, 0, 0.15, 1) 0.45s"
         }}
         className="flex flex-col min-h-screen relative z-10 w-full max-w-full overflow-x-hidden"
       >
@@ -706,22 +706,24 @@ export default function App() {
           <motion.div
             key="door-loader-container"
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.8 }}
+            style={{ perspective: "1500px", transformStyle: "preserve-3d" }}
             className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
           >
             {/* Left Door Panel */}
             <motion.div
-              initial={{ x: "0%" }}
+              initial={{ x: "0%", rotateY: 0, opacity: 1 }}
               animate={
                 transitionState === "portal" 
-                  ? { x: "-100%" } 
-                  : { x: "0%" }
+                  ? { x: "-30%", rotateY: -105, opacity: 0 } 
+                  : { x: "0%", rotateY: 0, opacity: 1 }
               }
               transition={{
-                duration: 0.6,
-                ease: [0.16, 1, 0.3, 1], // fast & smooth ease out curve
-                delay: 0.05
+                duration: 1.8,
+                ease: [0.85, 0, 0.15, 1], // premium heavy cubic ease out curve
+                delay: 0.35
               }}
+              style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
               className="absolute left-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-r border-[#e9262a]/10 overflow-hidden flex items-center justify-end"
             >
               {/* Symmetrical grid backdrop for left door */}
@@ -748,16 +750,16 @@ export default function App() {
 
             {/* Right Door Panel */}
             <motion.div
-              initial={{ x: "0%" }}
+              initial={{ x: "0%", rotateY: 0, opacity: 1 }}
               animate={
                 transitionState === "portal" 
-                  ? { x: "100%" } 
-                  : { x: "0%" }
+                  ? { x: "30%", rotateY: 105, opacity: 0 } 
+                  : { x: "0%", rotateY: 0, opacity: 1 }
               }
               transition={{
-                duration: 0.6,
-                ease: [0.16, 1, 0.3, 1],
-                delay: 0.05
+                duration: 1.8,
+                ease: [0.85, 0, 0.15, 1],
+                delay: 0.35
               }}
               onAnimationComplete={() => {
                 if (transitionState === "portal") {
@@ -765,6 +767,7 @@ export default function App() {
                   setTransitionState("done");
                 }
               }}
+              style={{ transformOrigin: "right center", transformStyle: "preserve-3d" }}
               className="absolute right-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-l border-[#e9262a]/10 overflow-hidden flex items-center justify-start"
             >
               {/* Symmetrical grid backdrop for right door */}
@@ -825,15 +828,23 @@ export default function App() {
             {(transitionState === "portal" || transitionState === "done" || (transitionState === "loading" && loadProgress >= 90)) && (
               <motion.div 
                 initial={{ opacity: 0, scaleY: 0 }}
-                animate={{ 
-                  opacity: [0.7, 1, 0.7], 
-                  scaleY: 1
-                }}
+                animate={
+                  transitionState === "portal" 
+                    ? { opacity: 0, scaleY: 0 } 
+                    : { 
+                        opacity: [0.7, 1, 0.7], 
+                        scaleY: 1
+                      }
+                }
                 exit={{ opacity: 0 }}
-                transition={{ 
-                  opacity: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
-                  scaleY: { duration: 0.4, ease: "easeOut" }
-                }}
+                transition={
+                  transitionState === "portal"
+                    ? { duration: 0.4, ease: "easeOut", delay: 0.35 }
+                    : { 
+                        opacity: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
+                        scaleY: { duration: 0.4, ease: "easeOut" }
+                      }
+                }
                 style={{
                   boxShadow: "0 0 15px #e9262a, 0 0 30px rgba(233,38,42,0.8)"
                 }}
