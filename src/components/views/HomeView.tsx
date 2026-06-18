@@ -1836,6 +1836,12 @@ export default function HomeView({
     const words = heading.querySelectorAll(".word-char-wrap");
     if (words.length === 0) return;
 
+    const section = heading.closest("section");
+    if (!section) return;
+
+    const description = section.querySelector(".cta-description");
+    const buttonDiv = section.querySelector(".cta-button-container");
+
     words.forEach((word) => {
       const parent = word.parentElement;
       if (parent) {
@@ -1843,7 +1849,23 @@ export default function HomeView({
       }
     });
 
-    const anim = gsap.fromTo(
+    // 1. Set initial states
+    gsap.set([description, buttonDiv].filter(Boolean), { opacity: 0, y: 20 });
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=120%", // Pin scroll duration
+        scrub: 1.5,
+        pin: true,
+        pinSpacing: true,
+        invalidateOnRefresh: true,
+      }
+    });
+
+    // 2. Animate words assembling from scattered to normal
+    tl.fromTo(
       words,
       {
         z: () => gsap.utils.random(500, 950),
@@ -1853,30 +1875,34 @@ export default function HomeView({
         rotationX: () => gsap.utils.random(-90, 90),
       },
       {
-        ease: "expo.out",
         opacity: 1,
         rotationX: 0,
         rotationY: 0,
         xPercent: 0,
         yPercent: 0,
         z: 0,
+        ease: "power1.out",
         stagger: {
-          each: 0.006,
+          each: 0.008,
           from: "random",
-        },
-        scrollTrigger: {
-          trigger: heading,
-          start: "top bottom-=10%",
-          end: "bottom center+=10%",
-          scrub: 2.5,
         },
       }
     );
 
+    // 3. Animate description and button fading in
+    if (description || buttonDiv) {
+      tl.fromTo(
+        [description, buttonDiv].filter(Boolean),
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, ease: "power1.out", duration: 0.35 },
+        "-=0.15" // slightly overlap with letter assembly completion
+      );
+    }
+
     return () => {
-      anim.kill();
-      if (anim.scrollTrigger) {
-        anim.scrollTrigger.kill();
+      tl.kill();
+      if (tl.scrollTrigger) {
+        tl.scrollTrigger.kill();
       }
     };
   }, []);
@@ -2522,11 +2548,7 @@ export default function HomeView({
         <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
           <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
           
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-12% 0px" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          <div 
             style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
             className="flex justify-center select-none"
           >
@@ -2562,11 +2584,11 @@ export default function HomeView({
                 </span>
               ))}
             </h2>
-          </motion.div>
-          <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
+          </div>
+          <p className="cta-description text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
             If you are ready to depart from boilerplate solutions and establish a timeless, custom-pilled legacy design, connect directly with our creative team.
           </p>
-          <div className="pt-4">
+          <div className="cta-button-container pt-4">
             <button
               onClick={() => setCurrentTab("contact")}
               className="px-8 py-4 bg-[#e9262a] hover:bg-[#e9262a] text-white font-mono text-[10px] tracking-[0.25em] uppercase rounded-full transition-all duration-300 cursor-pointer shadow-lg hover:shadow-xl hover:scale-105"
