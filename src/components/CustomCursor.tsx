@@ -41,8 +41,7 @@ export default function CustomCursor() {
   const backlightRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const coordsRef = useRef<HTMLDivElement | null>(null);
-  
+
   const mouseX = useRef(-100);
   const mouseY = useRef(-100);
   const lastMouseX = useRef(-100);
@@ -582,10 +581,7 @@ export default function CustomCursor() {
         tooltipRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0)`;
       }
 
-      if (coordsRef.current) {
-        coordsRef.current.style.transform = `translate3d(${mouseX.current + 18}px, ${mouseY.current + 18}px, 0)`;
-        coordsRef.current.innerText = `X:${Math.round(mouseX.current)} Y:${Math.round(mouseY.current)}`;
-      }
+
 
       animationId = requestAnimationFrame(tick);
     };
@@ -711,15 +707,7 @@ export default function CustomCursor() {
         </AnimatePresence>
       </div>
 
-      {/* Premium minimal coordinate tracking */}
-      <div
-        ref={coordsRef}
-        className="absolute left-0 top-0 pointer-events-none font-mono text-[6.5px] text-zinc-500/40 uppercase tracking-[0.15em] will-change-transform z-35"
-        style={{
-          opacity: isVisible && !isHovered ? 1 : 0,
-          transition: "opacity 0.25s ease",
-        }}
-      />
+
     </div>
   );
 }
