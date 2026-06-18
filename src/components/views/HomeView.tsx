@@ -1577,6 +1577,7 @@ export default function HomeView({
 }: HomeViewProps) {
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
   const heroMouseRef = useRef({ x: 0, y: 0, active: false });
   const servicesScrollRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -1715,11 +1716,11 @@ export default function HomeView({
     ctaMouseY.set(0);
   };
 
-  const ctaHeadingRef = useRef<HTMLHeadingElement>(null);
+  const heroHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  // GSAP 3D Scroll typography animation (Tympanus fx27 effect)
+  // GSAP 3D Scroll typography animation for Hero Banner Heading (with Load intro and Scroll-out reverse)
   useEffect(() => {
-    const heading = ctaHeadingRef.current;
+    const heading = heroHeadingRef.current;
     if (!heading) return;
 
     const words = heading.querySelectorAll(".word-char-wrap");
@@ -1728,11 +1729,13 @@ export default function HomeView({
     words.forEach((word) => {
       const parent = word.parentElement;
       if (parent) {
-        gsap.set(parent, { perspective: 1000 });
+        gsap.set(parent, { perspective: 1200 });
       }
     });
 
-    const anim = gsap.fromTo(
+    // We do a proper intro animation on page load/mount
+    // This animates from scattered 3D space to fully assembled (0 position)
+    const introAnim = gsap.fromTo(
       words,
       {
         z: () => gsap.utils.random(500, 950),
@@ -1749,24 +1752,96 @@ export default function HomeView({
         xPercent: 0,
         yPercent: 0,
         z: 0,
+        duration: 1.8,
         stagger: {
-          each: 0.006,
+          each: 0.008,
           from: "random",
-        },
+        }
+      }
+    );
+
+    // And we set up a ScrollTrigger to reverse (scatter) it as the user scrolls down
+    const scrollAnim = gsap.to(words, {
+      z: () => gsap.utils.random(500, 950),
+      opacity: 0,
+      xPercent: () => gsap.utils.random(-100, 100),
+      yPercent: () => gsap.utils.random(-10, 10),
+      rotationX: () => gsap.utils.random(-90, 90),
+      ease: "expo.out",
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: heroSectionRef.current,
+        start: "top+=10 top",
+        end: "bottom top",
+        scrub: 2.5,
+      },
+    });
+
+    return () => {
+      introAnim.kill();
+      scrollAnim.kill();
+      if (scrollAnim.scrollTrigger) {
+        scrollAnim.scrollTrigger.kill();
+      }
+    };
+  }, [language]);
+
+  const ctaHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // GSAP Wiltord-style coordinated 3D entrance animation for CTA Heading
+  useEffect(() => {
+    const heading = ctaHeadingRef.current;
+    if (!heading) return;
+
+    const chars = heading.querySelectorAll(".cta-char");
+    if (chars.length === 0) return;
+
+    // 1. Line level horizontal slide
+    const lineAnim = gsap.fromTo(
+      heading,
+      {
+        x: 400,
+        opacity: 0,
+      },
+      {
+        x: 0,
+        opacity: 1,
+        duration: 1.8,
+        ease: "power4.out",
         scrollTrigger: {
-          trigger: heading,
+          trigger: heading.closest("section"),
           start: "top bottom-=10%",
-          end: "bottom center+=10%",
-          scrub: 2.5,
+          toggleActions: "play reverse play reverse",
+        },
+      }
+    );
+
+    // 2. Character level alternating vertical slide and fade-in (zipper/weave effect)
+    const charsAnim = gsap.fromTo(
+      chars,
+      {
+        y: (i) => (i % 2 === 0 ? -250 : 250),
+        opacity: 0,
+      },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.85,
+        ease: "power3.out",
+        stagger: 0.03, // elegant rapid stagger
+        scrollTrigger: {
+          trigger: heading.closest("section"),
+          start: "top bottom-=10%",
+          toggleActions: "play reverse play reverse",
         },
       }
     );
 
     return () => {
-      anim.kill();
-      if (anim.scrollTrigger) {
-        anim.scrollTrigger.kill();
-      }
+      lineAnim.kill();
+      charsAnim.kill();
+      if (lineAnim.scrollTrigger) lineAnim.scrollTrigger.kill();
+      if (charsAnim.scrollTrigger) charsAnim.scrollTrigger.kill();
     };
   }, []);
 
@@ -1890,6 +1965,7 @@ export default function HomeView({
       
       {/* 1. HERO BANNER — EDITORIAL DESIGN COMPOSITION */}
         <section 
+          ref={heroSectionRef}
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={handleHeroMouseLeave}
           style={{ perspective: 1200 }}
@@ -1947,11 +2023,62 @@ export default function HomeView({
           <div className="relative w-full max-w-4xl mx-auto group z-20 py-4 flex flex-col items-center">
             <div className="w-full flex flex-col items-center">
               <motion.h1 
+                ref={heroHeadingRef}
                 variants={heroItemVariants}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black leading-[1.08] tracking-tight text-white select-none uppercase text-center py-1 flex flex-col items-center gap-1"
+                className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center flex flex-wrap justify-center gap-x-[0.22em] gap-y-2 z-20 relative max-w-4xl mx-auto"
+                style={{ perspective: 1200, transformStyle: "preserve-3d" }}
               >
-                <GlitchHeading text={language === "HI" ? "जहाँ साहसिक विचार" : "Where bold ideas"} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-white" />
-                <GlitchHeading text={language === "HI" ? "अपनी पहचान पाते हैं।" : "find their identity."} as="span" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-black text-white" dotClassName="text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.85)]" />
+                {(language === "HI" ? "जहाँ साहसिक विचार अपनी पहचान पाते हैं।" : "Where bold ideas find their identity.").split(" ").map((word, wIdx) => {
+                  const hasPeriod = word.endsWith(".");
+                  const displayWord = hasPeriod ? word.slice(0, -1) : word;
+                  return (
+                    <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
+                      <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
+                        {displayWord.split("").map((char, cIdx) => (
+                          <motion.span
+                            key={cIdx}
+                            className="inline-block origin-center cursor-pointer text-white will-change-[color,transform]"
+                            style={{ display: "inline-block", transformStyle: "preserve-3d" }}
+                            whileHover={{ 
+                              rotateY: 360,
+                              scale: 1.25,
+                              z: 60,
+                              color: "#e9262a",
+                              textShadow: "0 0 25px rgba(233,38,42,0.95)"
+                            }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 120,
+                              damping: 10
+                            }}
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                        {hasPeriod && (
+                          <motion.span
+                            className="inline-block origin-center cursor-pointer text-[#e9262a] drop-shadow-[0_0_12px_rgba(233,38,42,0.85)] font-black will-change-[color,transform]"
+                            style={{ display: "inline-block", transformStyle: "preserve-3d" }}
+                            whileHover={{ 
+                              rotateY: 360,
+                              scale: 1.25,
+                              z: 60,
+                              color: "#ffffff",
+                              textShadow: "0 0 25px rgba(255,255,255,0.95)"
+                            }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 120,
+                              damping: 10
+                            }}
+                          >
+                            .
+                          </motion.span>
+                        )}
+                      </span>
+                    </span>
+                  );
+                })}
               </motion.h1>
               
               <motion.div 
@@ -2351,11 +2478,7 @@ export default function HomeView({
         <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
           <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
           
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-12% 0px" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          <div 
             style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
             className="flex justify-center select-none"
           >
@@ -2369,7 +2492,7 @@ export default function HomeView({
                     {word.split("").map((char, cIdx) => (
                       <motion.span
                         key={cIdx}
-                        className="inline-block origin-center cursor-pointer text-white will-change-[color,transform]"
+                        className="inline-block origin-center cursor-pointer text-white will-change-[color,transform] cta-char"
                         style={{ display: "inline-block", transformStyle: "preserve-3d" }}
                         whileHover={{ 
                           rotateY: 360,
@@ -2391,7 +2514,7 @@ export default function HomeView({
                 </span>
               ))}
             </h2>
-          </motion.div>
+          </div>
           <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
             If you are ready to depart from boilerplate solutions and establish a timeless, custom-pilled legacy design, connect directly with our creative team.
           </p>
