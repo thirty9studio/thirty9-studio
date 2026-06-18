@@ -478,7 +478,7 @@ export default function App() {
         setTransitionState("done");
         (window as any).THIRTY9_LOADER_DONE = true;
         window.dispatchEvent(new CustomEvent("loaderDone"));
-      }, 700);
+      }, 2000);
       return () => clearTimeout(timeout);
     }
   }, [transitionState]);
@@ -706,22 +706,24 @@ export default function App() {
           <motion.div
             key="door-loader-container"
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.45 }}
+            style={{ perspective: "1600px", transformStyle: "preserve-3d" }}
             className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
           >
             {/* Left Door Panel */}
             <motion.div
-              initial={{ x: "0%" }}
+              initial={{ rotateY: 0 }}
               animate={
                 transitionState === "portal" 
-                  ? { x: "-100%" } 
-                  : { x: "0%" }
+                  ? { rotateY: -90, opacity: 0 } 
+                  : { rotateY: 0, opacity: 1 }
               }
               transition={{
-                duration: 0.6,
-                ease: [0.16, 1, 0.3, 1], // fast & smooth ease out curve
+                duration: 1.8,
+                ease: [0.22, 1, 0.36, 1], // premium custom luxury ease
                 delay: 0.05
               }}
+              style={{ transformOrigin: "left center" }}
               className="absolute left-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-r border-[#e9262a]/10 overflow-hidden flex items-center justify-end"
             >
               {/* Symmetrical grid backdrop for left door */}
@@ -748,17 +750,18 @@ export default function App() {
 
             {/* Right Door Panel */}
             <motion.div
-              initial={{ x: "0%" }}
+              initial={{ rotateY: 0 }}
               animate={
                 transitionState === "portal" 
-                  ? { x: "100%" } 
-                  : { x: "0%" }
+                  ? { rotateY: 90, opacity: 0 } 
+                  : { rotateY: 0, opacity: 1 }
               }
               transition={{
-                duration: 0.6,
-                ease: [0.16, 1, 0.3, 1],
+                duration: 1.8,
+                ease: [0.22, 1, 0.36, 1], // premium custom luxury ease
                 delay: 0.05
               }}
+              style={{ transformOrigin: "right center" }}
               onAnimationComplete={() => {
                 if (transitionState === "portal") {
                   setLoading(false);
@@ -820,26 +823,6 @@ export default function App() {
                 </motion.div>
               )}
             </AnimatePresence>
-
-            {/* Seamless glowing red centerline seam right before and during opening */}
-            {(transitionState === "portal" || transitionState === "done" || (transitionState === "loading" && loadProgress >= 90)) && (
-              <motion.div 
-                initial={{ opacity: 0, scaleY: 0 }}
-                animate={{ 
-                  opacity: [0.7, 1, 0.7], 
-                  scaleY: 1
-                }}
-                exit={{ opacity: 0 }}
-                transition={{ 
-                  opacity: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
-                  scaleY: { duration: 0.4, ease: "easeOut" }
-                }}
-                style={{
-                  boxShadow: "0 0 15px #e9262a, 0 0 30px rgba(233,38,42,0.8)"
-                }}
-                className="absolute left-1/2 top-0 -translate-x-1/2 w-[2px] h-full bg-[#e9262a] z-10 origin-center pointer-events-none"
-              />
-            )}
           </motion.div>
         )}
       </AnimatePresence>
