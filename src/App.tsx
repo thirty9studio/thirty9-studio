@@ -478,7 +478,7 @@ export default function App() {
         setTransitionState("done");
         (window as any).THIRTY9_LOADER_DONE = true;
         window.dispatchEvent(new CustomEvent("loaderDone"));
-      }, 2000);
+      }, 3500);
       return () => clearTimeout(timeout);
     }
   }, [transitionState]);
@@ -584,20 +584,20 @@ export default function App() {
       {/* 2. CORE STUDIO EXPERIENCE VIEW FRAMEWORK (Always mounted, beautifully fades and scales in behind the doors) */}
       <motion.div
         key="experience"
-        initial={{ opacity: 0, scale: 0.98 }}
+        initial={{ opacity: 0, scale: 0.96 }}
         animate={
           transitionState === "loading"
-            ? { opacity: 0, scale: 0.98 }
+            ? { opacity: 0, scale: 0.96 }
             : { opacity: 1, scale: 1 }
         }
         transition={{
-          duration: 1.4,
+          duration: 2.2,
           ease: [0.16, 1, 0.3, 1],
-          delay: 0.25 // synchronizes precisely as the doors slide apart
+          delay: 0.8 // synchronizes precisely as the doors swing open
         }}
         style={{
           filter: transitionState === "loading" ? "blur(6px)" : "none",
-          transition: "filter 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s"
+          transition: "filter 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.8s"
         }}
         className="flex flex-col min-h-screen relative z-10 w-full max-w-full overflow-x-hidden"
       >
@@ -715,17 +715,21 @@ export default function App() {
               initial={{ rotateY: 0 }}
               animate={
                 transitionState === "portal" 
-                  ? { rotateY: -90, opacity: 0 } 
+                  ? { rotateY: -105, opacity: [1, 1, 0.9, 0] } 
                   : { rotateY: 0, opacity: 1 }
               }
               transition={{
-                duration: 1.8,
-                ease: [0.22, 1, 0.36, 1], // premium custom luxury ease
-                delay: 0.05
+                rotateY: { duration: 3.2, ease: [0.3, 0.05, 0.1, 1.0] },
+                opacity: { duration: 3.2, times: [0, 0.7, 0.9, 1], ease: "linear" },
+                delay: 0.1
               }}
               style={{ transformOrigin: "left center" }}
-              className="absolute left-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-r border-[#e9262a]/10 overflow-hidden flex items-center justify-end"
+              className="absolute left-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-r border-[#e9262a]/25 overflow-hidden flex items-center justify-end shadow-[25px_0_60px_rgba(0,0,0,0.9)]"
             >
+              {/* Luxury Inset Panel Border for tactile physical look */}
+              <div className="absolute inset-8 sm:inset-12 border border-white/[0.02] pointer-events-none rounded-lg" />
+              <div className="absolute inset-16 sm:inset-24 border border-white/[0.01] pointer-events-none rounded" />
+              
               {/* Symmetrical grid backdrop for left door */}
               <div 
                 className="absolute inset-0 opacity-[0.03] pointer-events-none"
@@ -745,7 +749,7 @@ export default function App() {
               </div>
               
               {/* Vertical blueprint divider light bleed detail */}
-              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/20 to-transparent absolute right-0 top-1/6" />
+              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/30 to-transparent absolute right-0 top-1/6" />
             </motion.div>
 
             {/* Right Door Panel */}
@@ -753,13 +757,13 @@ export default function App() {
               initial={{ rotateY: 0 }}
               animate={
                 transitionState === "portal" 
-                  ? { rotateY: 90, opacity: 0 } 
+                  ? { rotateY: 105, opacity: [1, 1, 0.9, 0] } 
                   : { rotateY: 0, opacity: 1 }
               }
               transition={{
-                duration: 1.8,
-                ease: [0.22, 1, 0.36, 1], // premium custom luxury ease
-                delay: 0.05
+                rotateY: { duration: 3.2, ease: [0.3, 0.05, 0.1, 1.0] },
+                opacity: { duration: 3.2, times: [0, 0.7, 0.9, 1], ease: "linear" },
+                delay: 0.1
               }}
               style={{ transformOrigin: "right center" }}
               onAnimationComplete={() => {
@@ -768,8 +772,12 @@ export default function App() {
                   setTransitionState("done");
                 }
               }}
-              className="absolute right-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-l border-[#e9262a]/10 overflow-hidden flex items-center justify-start"
+              className="absolute right-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-l border-[#e9262a]/25 overflow-hidden flex items-center justify-start shadow-[-25px_0_60px_rgba(0,0,0,0.9)]"
             >
+              {/* Luxury Inset Panel Border for tactile physical look */}
+              <div className="absolute inset-8 sm:inset-12 border border-white/[0.02] pointer-events-none rounded-lg" />
+              <div className="absolute inset-16 sm:inset-24 border border-white/[0.01] pointer-events-none rounded" />
+              
               {/* Symmetrical grid backdrop for right door */}
               <div 
                 className="absolute inset-0 opacity-[0.03] pointer-events-none"
@@ -784,7 +792,7 @@ export default function App() {
               </div>
               
               {/* Vertical blueprint divider light bleed detail */}
-              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/20 to-transparent absolute left-0 top-1/6" />
+              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/30 to-transparent absolute left-0 top-1/6" />
             </motion.div>
 
             {/* Centerpiece Floating Loader Card */}
