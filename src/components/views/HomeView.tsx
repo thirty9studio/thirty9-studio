@@ -1733,56 +1733,56 @@ export default function HomeView({
       }
     });
 
-    // We do a proper intro animation on page load/mount
-    // This animates from scattered 3D space to fully assembled (0 position)
-    const introAnim = gsap.fromTo(
-      words,
-      {
-        z: () => gsap.utils.random(500, 950),
-        opacity: 0,
-        xPercent: () => gsap.utils.random(-100, 100),
-        yPercent: () => gsap.utils.random(-10, 10),
-        rotationX: () => gsap.utils.random(-90, 90),
-      },
-      {
-        ease: "expo.out",
-        opacity: 1,
-        rotationX: 0,
-        rotationY: 0,
-        xPercent: 0,
-        yPercent: 0,
-        z: 0,
-        duration: 1.8,
-        stagger: {
-          each: 0.008,
-          from: "random",
-        }
-      }
-    );
+    let activeTween: gsap.core.Timeline | gsap.core.Tween | null = null;
 
-    // And we set up a ScrollTrigger to reverse (scatter) it as the user scrolls down
-    const scrollAnim = gsap.to(words, {
-      z: () => gsap.utils.random(500, 950),
-      opacity: 0,
-      xPercent: () => gsap.utils.random(-100, 100),
-      yPercent: () => gsap.utils.random(-10, 10),
-      rotationX: () => gsap.utils.random(-90, 90),
-      ease: "expo.out",
-      immediateRender: false,
-      scrollTrigger: {
-        trigger: heroSectionRef.current,
-        start: "top+=10 top",
-        end: "bottom top",
-        scrub: 2.5,
-      },
+    const playIntro = () => {
+      if (activeTween) {
+        activeTween.kill();
+      }
+      activeTween = gsap.fromTo(
+        words,
+        {
+          z: () => gsap.utils.random(500, 950),
+          opacity: 0,
+          xPercent: () => gsap.utils.random(-100, 100),
+          yPercent: () => gsap.utils.random(-10, 10),
+          rotationX: () => gsap.utils.random(-90, 90),
+        },
+        {
+          ease: "expo.out",
+          opacity: 1,
+          rotationX: 0,
+          rotationY: 0,
+          xPercent: 0,
+          yPercent: 0,
+          z: 0,
+          duration: 3.2,
+          stagger: {
+            each: 0.02,
+            from: "random",
+          }
+        }
+      );
+    };
+
+    // Play on load
+    playIntro();
+
+    // Play when scrolling back up into the hero section
+    const scrollTrigger = ScrollTrigger.create({
+      trigger: heroSectionRef.current,
+      start: "top top",
+      end: "bottom top",
+      onEnterBack: () => {
+        playIntro();
+      }
     });
 
     return () => {
-      introAnim.kill();
-      scrollAnim.kill();
-      if (scrollAnim.scrollTrigger) {
-        scrollAnim.scrollTrigger.kill();
+      if (activeTween) {
+        activeTween.kill();
       }
+      scrollTrigger.kill();
     };
   }, [language]);
 
