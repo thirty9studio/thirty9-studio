@@ -1718,7 +1718,7 @@ export default function HomeView({
 
   const heroHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  // GSAP 3D Scroll typography animation for Hero Banner Heading (with Load intro and Scroll-out reverse)
+  // GSAP 3D Scroll typography animation for Hero Banner Heading (Static on load, disperses on scroll with section lock)
   useEffect(() => {
     const heading = heroHeadingRef.current;
     if (!heading) return;
@@ -1733,56 +1733,42 @@ export default function HomeView({
       }
     });
 
-    let activeTween: gsap.core.Timeline | gsap.core.Tween | null = null;
-
-    const playIntro = () => {
-      if (activeTween) {
-        activeTween.kill();
-      }
-      activeTween = gsap.fromTo(
-        words,
-        {
-          z: () => gsap.utils.random(500, 950),
-          opacity: 0,
-          xPercent: () => gsap.utils.random(-100, 100),
-          yPercent: () => gsap.utils.random(-10, 10),
-          rotationX: () => gsap.utils.random(-90, 90),
+    // Animate from static fully assembled state on load, dispersing as the user scrolls down
+    // The heading is pinned (locked in place) in the same viewport position during the animation scrub
+    const scrollTween = gsap.fromTo(
+      words,
+      {
+        opacity: 1,
+        z: 0,
+        xPercent: 0,
+        yPercent: 0,
+        rotationX: 0,
+        rotationY: 0,
+      },
+      {
+        ease: "power1.out",
+        opacity: 0,
+        z: () => gsap.utils.random(500, 950),
+        xPercent: () => gsap.utils.random(-100, 100),
+        yPercent: () => gsap.utils.random(-10, 10),
+        rotationX: () => gsap.utils.random(-90, 90),
+        scrollTrigger: {
+          trigger: heading,
+          start: "center center",
+          end: "+=100%", // scroll distance to complete animation while pinned
+          scrub: true,
+          pin: true,
         },
-        {
-          ease: "expo.out",
-          opacity: 1,
-          rotationX: 0,
-          rotationY: 0,
-          xPercent: 0,
-          yPercent: 0,
-          z: 0,
-          duration: 3.2,
-          stagger: {
-            each: 0.02,
-            from: "random",
-          }
+        stagger: {
+          each: 0.006,
+          from: "random",
         }
-      );
-    };
-
-    // Play on load
-    playIntro();
-
-    // Play when scrolling back up into the hero section
-    const scrollTrigger = ScrollTrigger.create({
-      trigger: heroSectionRef.current,
-      start: "top top",
-      end: "bottom top",
-      onEnterBack: () => {
-        playIntro();
       }
-    });
+    );
 
     return () => {
-      if (activeTween) {
-        activeTween.kill();
-      }
-      scrollTrigger.kill();
+      scrollTween.scrollTrigger?.kill();
+      scrollTween.kill();
     };
   }, [language]);
 
