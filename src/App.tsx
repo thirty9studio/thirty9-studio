@@ -460,10 +460,8 @@ export default function App() {
 
       if (pct >= 100) {
         clearInterval(interval);
-        // Trigger the iris reveal after a very short snappy beat
-        setTimeout(() => {
-          setTransitionState("portal");
-        }, 150);
+        // Trigger the iris reveal immediately
+        setTransitionState("portal");
       }
     }, 40);
 
@@ -748,8 +746,8 @@ export default function App() {
                 </span>
               </div>
               
-              {/* Vertical blueprint divider light bleed detail */}
-              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/30 to-transparent absolute right-0 top-1/6" />
+              {/* Vertical blueprint divider light bleed detail with glow */}
+              <div className="h-full w-[2px] bg-gradient-to-b from-transparent via-[#e9262a] to-transparent absolute right-0 top-0 shadow-[0_0_15px_rgba(233,38,42,0.95),_0_0_5px_rgba(233,38,42,0.8)]" />
             </motion.div>
 
             {/* Right Door Panel */}
@@ -791,8 +789,8 @@ export default function App() {
                 WELCOME // EXPLORE
               </div>
               
-              {/* Vertical blueprint divider light bleed detail */}
-              <div className="h-2/3 w-[1px] bg-gradient-to-b from-transparent via-[#e9262a]/30 to-transparent absolute left-0 top-1/6" />
+              {/* Vertical blueprint divider light bleed detail with glow */}
+              <div className="h-full w-[2px] bg-gradient-to-b from-transparent via-[#e9262a] to-transparent absolute left-0 top-0 shadow-[0_0_15px_rgba(233,38,42,0.95),_0_0_5px_rgba(233,38,42,0.8)]" />
             </motion.div>
 
             {/* Centerpiece Floating Loader Card */}
