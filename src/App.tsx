@@ -629,6 +629,7 @@ export default function App() {
                     uiuxImg={uxMockup}
                     motionImg={motionMockup}
                     language={language}
+                    isLoaderDone={transitionState !== "loading"}
                   />
                 )}
                 {currentTab === "about-us" && (

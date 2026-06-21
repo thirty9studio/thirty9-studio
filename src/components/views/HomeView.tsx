@@ -1560,6 +1560,7 @@ interface HomeViewProps {
   uiuxImg: string;
   motionImg: string;
   language?: "EN" | "HI";
+  isLoaderDone?: boolean;
 }
 
 export default function HomeView({
@@ -1573,7 +1574,8 @@ export default function HomeView({
   brandingImg,
   uiuxImg,
   motionImg,
-  language = "EN"
+  language = "EN",
+  isLoaderDone = false
 }: HomeViewProps) {
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1581,6 +1583,7 @@ export default function HomeView({
   const heroMouseRef = useRef({ x: 0, y: 0, active: false });
   const servicesScrollRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   const boldIdeasReveal = useTextReveal(
     language === "HI" ? "जहाँ साहसिक विचार" : "Where bold ideas", 
@@ -1716,61 +1719,7 @@ export default function HomeView({
     ctaMouseY.set(0);
   };
 
-  const heroHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  // GSAP 3D Scroll typography animation for Hero Banner Heading (Static on load, disperses on scroll with section lock)
-  useEffect(() => {
-    const heading = heroHeadingRef.current;
-    if (!heading) return;
-
-    const words = heading.querySelectorAll(".word-char-wrap");
-    if (words.length === 0) return;
-
-    words.forEach((word) => {
-      const parent = word.parentElement;
-      if (parent) {
-        gsap.set(parent, { perspective: 1200 });
-      }
-    });
-
-    // Animate from static fully assembled state on load, dispersing as the user scrolls down
-    // The heading is pinned (locked in place) in the same viewport position during the animation scrub
-    const scrollTween = gsap.fromTo(
-      words,
-      {
-        opacity: 1,
-        z: 0,
-        xPercent: 0,
-        yPercent: 0,
-        rotationX: 0,
-        rotationY: 0,
-      },
-      {
-        ease: "power1.out",
-        opacity: 0,
-        z: () => gsap.utils.random(500, 950),
-        xPercent: () => gsap.utils.random(-100, 100),
-        yPercent: () => gsap.utils.random(-10, 10),
-        rotationX: () => gsap.utils.random(-90, 90),
-        scrollTrigger: {
-          trigger: heading,
-          start: "center center",
-          end: "+=100%", // scroll distance to complete animation while pinned
-          scrub: true,
-          pin: true,
-        },
-        stagger: {
-          each: 0.006,
-          from: "random",
-        }
-      }
-    );
-
-    return () => {
-      scrollTween.scrollTrigger?.kill();
-      scrollTween.kill();
-    };
-  }, [language]);
 
   const ctaHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -1848,6 +1797,70 @@ export default function HomeView({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [showreelOpen]);
+
+  // On-Load 3D Typography Entrance Animation (starts slowly 1 second after the loader reaches 100% complete)
+  useEffect(() => {
+    const heading = headingRef.current;
+    if (!heading) return;
+
+    const words = [...heading.querySelectorAll(".word")];
+    if (words.length === 0) return;
+
+    // Set perspective on the parent of the words to allow 3D rotations
+    words.forEach(word => {
+      if (word.parentNode) {
+        gsap.set(word.parentNode, { perspective: 1000 });
+      }
+    });
+
+    // Set initial scattered state (so it is hidden behind the loader doors)
+    gsap.set(words, {
+      'will-change': 'opacity, transform',
+      z: () => gsap.utils.random(500, 950), // Random starting depth
+      opacity: 0,
+      xPercent: () => gsap.utils.random(-100, 100), // Random horizontal shift
+      yPercent: () => gsap.utils.random(-10, 10), // Random vertical shift
+      rotationX: () => gsap.utils.random(-90, 90) // Random X-axis rotation
+    });
+
+    // Only start the entrance animation if the loader is complete!
+    if (!isLoaderDone) return;
+
+    let anim: gsap.core.Tween | null = null;
+
+    const startAnimation = () => {
+      // Animate to assembled state slowly
+      anim = gsap.to(words, {
+        duration: 3.2,
+        ease: 'expo.out',
+        opacity: 1,
+        rotationX: 0,
+        rotationY: 0,
+        xPercent: 0,
+        yPercent: 0,
+        z: 0,
+        stagger: {
+          each: 0.08, // Slower stagger
+          from: "random" // Stagger from random order
+        }
+      });
+    };
+
+    // If loader was already complete previously (tab switching), start immediately.
+    // Otherwise (initial loader completion), start 1 second after loader hits 100% (transitionState !== "loading").
+    const isAlreadyLoaded = typeof window !== "undefined" && (window as any).THIRTY9_LOADER_DONE;
+    const delayTime = isAlreadyLoaded ? 0 : 1000;
+
+    const timeoutId = setTimeout(() => {
+      startAnimation();
+    }, delayTime);
+
+    return () => {
+      clearTimeout(timeoutId);
+      if (anim) anim.kill();
+    };
+  }, [isLoaderDone, language]);
+
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
@@ -1952,9 +1965,6 @@ export default function HomeView({
       {/* 1. HERO BANNER — EDITORIAL DESIGN COMPOSITION */}
         <section 
           ref={heroSectionRef}
-          onMouseMove={handleHeroMouseMove}
-          onMouseLeave={handleHeroMouseLeave}
-          style={{ perspective: 1200 }}
           className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-6 overflow-hidden bg-black select-none"
         >
         {/* Precision Layout Indicators (+) */}
@@ -1971,142 +1981,63 @@ export default function HomeView({
         {/* Cinematic Intelligent Architectural Environment (glowing monumental circle, symmetric staircases, reflective surfaces, atmospheric fog) */}
         <HeroVideoBackground />
 
-        {/* Massive Background Typographic Backdrop Statement Covering the Entire Page */}
-        {/* <Parallax speed={-3} className="absolute inset-0 flex flex-col justify-between py-6 pointer-events-none select-none overflow-hidden z-[1] opacity-60">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div 
-              key={index} 
-              className="w-full max-w-full overflow-hidden flex whitespace-nowrap font-sans font-editorial-headline"
-              style={{
-                transform: `translateX(${(index % 2 === 0 ? -8 : -35) + (index * 1.5)}%)`
-              }}
-            >
-              <h2 
-                className="text-[12.5vw] font-black uppercase tracking-tighter leading-none select-none font-sans whitespace-nowrap text-transparent transition-all duration-700 hover:opacity-100"
-                style={{
-                  WebkitTextStroke: index % 2 === 0 
-                    ? "1px rgba(255, 255, 255, 0.025)" 
-                    : "1.2px rgba(233, 38, 42, 0.035)"
-                }}
-              >
-                Designing <span className="font-editorial-headline" style={{ WebkitTextStroke: index % 2 === 0 ? "1px rgba(233, 38, 42, 0.04)" : "1.2px rgba(255, 255, 255, 0.025)" }}>Tomorrow's</span> Identity &bull;{' '}
-                Designing <span className="font-editorial-headline" style={{ WebkitTextStroke: index % 2 === 0 ? "1px rgba(233, 38, 42, 0.04)" : "1.2px rgba(255, 255, 255, 0.025)" }}>Tomorrow's</span> Identity &bull;{' '}
-                Designing <span className="font-editorial-headline" style={{ WebkitTextStroke: index % 2 === 0 ? "1px rgba(233, 38, 42, 0.04)" : "1.2px rgba(255, 255, 255, 0.025)" }}>Tomorrow's</span> Identity
-              </h2>
-            </div>
-          ))}
-        </Parallax> */}
-
-        <motion.div 
-          variants={heroContainerVariants}
-          initial="hidden"
-          animate="visible"
+        <div 
           className="max-w-4xl mx-auto w-full flex flex-col items-center justify-center text-center relative z-10 font-sans px-6 pt-24 pb-24"
         >
           {/* CENTER TEXT BLOCK */}
           
-          {/* Headline and subhead layout with 3D rotation parallax spring */}
+          {/* Headline and subhead layout with static editorial layout */}
           <div className="relative w-full max-w-4xl mx-auto group z-20 py-4 flex flex-col items-center">
             <div className="w-full flex flex-col items-center">
-              <motion.h1 
-                ref={heroHeadingRef}
-                variants={heroItemVariants}
-                className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center flex flex-wrap justify-center gap-x-[0.22em] gap-y-2 z-20 relative max-w-4xl mx-auto"
-                style={{ perspective: 1200, transformStyle: "preserve-3d" }}
+              <h1 
+                ref={headingRef}
+                className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center z-20 relative max-w-4xl mx-auto"
+                style={{ perspective: 1000, transformStyle: "preserve-3d" }}
               >
-                {(language === "HI" ? "जहाँ साहसिक विचार अपनी पहचान पाते हैं।" : "Where bold ideas find their identity.").split(" ").map((word, wIdx) => {
-                  const hasPeriod = word.endsWith(".");
-                  const displayWord = hasPeriod ? word.slice(0, -1) : word;
-                  return (
-                    <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
-                      <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
-                        {displayWord.split("").map((char, cIdx) => (
-                          <motion.span
-                            key={cIdx}
-                            className="inline-block origin-center cursor-pointer text-white will-change-[color,transform]"
-                            style={{ display: "inline-block", transformStyle: "preserve-3d" }}
-                            whileHover={{ 
-                              rotateY: 360,
-                              scale: 1.25,
-                              z: 60,
-                              color: "#e9262a",
-                              textShadow: "0 0 25px rgba(233,38,42,0.95)"
-                            }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 120,
-                              damping: 10
-                            }}
-                          >
-                            {char}
-                          </motion.span>
-                        ))}
-                        {hasPeriod && (
-                          <motion.span
-                            className="inline-block origin-center cursor-pointer text-[#e9262a] drop-shadow-[0_0_12px_rgba(233,38,42,0.85)] font-black will-change-[color,transform]"
-                            style={{ display: "inline-block", transformStyle: "preserve-3d" }}
-                            whileHover={{ 
-                              rotateY: 360,
-                              scale: 1.25,
-                              z: 60,
-                              color: "#ffffff",
-                              textShadow: "0 0 25px rgba(255,255,255,0.95)"
-                            }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 120,
-                              damping: 10
-                            }}
-                          >
-                            .
-                          </motion.span>
-                        )}
+                {(language === "HI" 
+                  ? ["जहाँ", "साहसिक", "विचार", "अपनी", "पहचान", "पाते", "हैं"]
+                  : ["Where", "bold", "ideas", "find", "their", "identity"]
+                ).map((word, idx, arr) => (
+                  <span key={idx} className="word inline-block will-change-transform mr-[0.25em] last:mr-0">
+                    {word}
+                    {idx === arr.length - 1 && (
+                      <span className="text-[#e9262a] drop-shadow-[0_0_12px_rgba(233,38,42,0.85)] font-black">
+                        {language === "HI" ? "।" : "."}
                       </span>
-                    </span>
-                  );
-                })}
-              </motion.h1>
+                    )}
+                  </span>
+                ))}
+              </h1>
               
-              <motion.div 
-                variants={heroItemVariants}
+              <div 
                 className="w-full max-w-lg sm:max-w-2xl mx-auto mt-7 overflow-hidden border-y border-white/[0.05] py-2.5 bg-black/40 backdrop-blur-[1px] select-none rounded-lg relative z-10"
               >
                 {/* Micro outer light side gradients for neat ticker fades */}
                 <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black via-black/40 to-transparent z-10 pointer-events-none" />
                 <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black via-black/40 to-transparent z-10 pointer-events-none" />
                 
-                <motion.div
-                  animate={{ x: ["0%", "-50%"] }}
-                  transition={{
-                    ease: "linear",
-                    duration: 18,
-                    repeat: Infinity,
-                  }}
-                  className="flex items-center gap-6 whitespace-nowrap text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold"
-                  style={{ width: "200%" }}
+                <div
+                  className="flex items-center justify-center gap-6 whitespace-nowrap text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold"
                 >
-                  {Array.from({ length: 2 }).map((_, i) => (
-                    <span key={i} className="flex items-center gap-6">
-                      <span>BRANDING</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>GRAPHIC DESIGN</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>MOTION GRAPHIC DESIGN</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>UI/UX</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>WEB DEVELOPMENT</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>MARKETING</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>EVENTS</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>CONTENT WRITING</span> <span className="text-zinc-600 font-light">&bull;</span>
-                      <span>PAID MEDIA</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    </span>
-                  ))}
-                </motion.div>
-              </motion.div>
+                  <span className="flex items-center gap-6">
+                    <span>BRANDING</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>GRAPHIC DESIGN</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>MOTION GRAPHIC DESIGN</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>UI/UX</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>WEB DEVELOPMENT</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>MARKETING</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>EVENTS</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>CONTENT WRITING</span> <span className="text-zinc-600 font-light">&bull;</span>
+                    <span>PAID MEDIA</span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
 
           {/* Centered CTA Buttons */}
-          <motion.div 
-            variants={heroItemVariants}
+          <div 
             className="flex flex-wrap items-center justify-center gap-4 mt-8 px-4 relative z-25 pointer-events-auto"
           >
             <button
@@ -2124,18 +2055,13 @@ export default function HomeView({
             >
               <Film className="w-3.5 h-3.5 text-[#e9262a]" /> SHOWREEL 2026
             </button>
-          </motion.div>
+          </div>
 
-
-
-        </motion.div>
+        </div>
 
         {/* Premium Scroll Indicator */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer z-30 group"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.6, duration: 0.8 }}
+        <div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer z-30 group opacity-60 hover:opacity-100 transition-opacity duration-300"
           onClick={() => window.scrollBy({ top: window.innerHeight, behavior: "smooth" })}
         >
           {/* Label */}
@@ -2146,11 +2072,9 @@ export default function HomeView({
           {/* Mouse scroll pill */}
           <div className="relative flex items-center justify-center">
             {/* Rotating dashed ring */}
-            <motion.svg
+            <svg
               width="48" height="48" viewBox="0 0 48 48"
               className="absolute"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
             >
               <circle
                 cx="24" cy="24" r="22"
@@ -2161,29 +2085,25 @@ export default function HomeView({
                 strokeLinecap="round"
                 opacity="0.5"
               />
-            </motion.svg>
+            </svg>
 
             {/* Static outer ring */}
             <div className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center group-hover:border-[#e9262a]/40 transition-colors duration-500">
               {/* Mouse body */}
               <div className="w-4 h-6 rounded-full border border-white/30 flex justify-center pt-1.5 group-hover:border-white/50 transition-colors duration-300">
-                {/* Animated scroll dot */}
-                <motion.div
-                  className="w-[3px] h-[3px] rounded-full bg-[#e9262a]"
-                  animate={{ y: [0, 6, 0], opacity: [1, 0.2, 1] }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                {/* Static scroll dot */}
+                <div
+                  className="w-[3px] h-[3px] rounded-full bg-[#e9262a] mt-1"
                 />
               </div>
             </div>
           </div>
 
           {/* Short vertical line */}
-          <motion.div
-            className="w-px bg-gradient-to-b from-[#e9262a]/60 to-transparent"
-            animate={{ height: [16, 28, 16], opacity: [0.6, 1, 0.6] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          <div
+            className="w-px h-5 bg-gradient-to-b from-[#e9262a]/60 to-transparent opacity-60"
           />
-        </motion.div>
+        </div>
 
       </section>
       {/* 2. VISIONARY MANIFESTO INTRODUCTION */}

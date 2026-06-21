@@ -27,7 +27,7 @@ export default function HeroVideoBackground() {
 
     // 1. Scene & Camera Setup
     const scene = new THREE.Scene();
-    
+
     let w = window.innerWidth;
     let h = window.innerHeight;
     const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
@@ -53,10 +53,10 @@ export default function HeroVideoBackground() {
     const adjustTextureMapping = (texture: THREE.Texture) => {
       const screenAspect = window.innerWidth / window.innerHeight;
       const imageAspect = 1920 / 1080; // 16:9 base images
-      
+
       texture.wrapS = THREE.ClampToEdgeWrapping;
       texture.wrapT = THREE.ClampToEdgeWrapping;
-      
+
       if (screenAspect > imageAspect) {
         texture.repeat.set(1, imageAspect / screenAspect);
         texture.offset.set(0, (1 - imageAspect / screenAspect) / 2);
@@ -164,7 +164,7 @@ export default function HeroVideoBackground() {
     // 5. Scroll Frame-Scrubbing tracking state variables
     let lastFrame = 1;
     let animFrameId: number;
-    
+
     // 6. High-Performance Frame Loop (Uses direct native window scroll reads to bypass React redraw overhead)
     const tick = () => {
       if (document.hidden) {
@@ -252,7 +252,7 @@ export default function HeroVideoBackground() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("resize", handleResize);
-      
+
       geometry.dispose();
       material.dispose();
       textureCache.forEach((t) => t.dispose());
@@ -278,15 +278,15 @@ export default function HeroVideoBackground() {
       </video>
 
       {/* Desktop: Three.js scroll-scrubbed canvas animation */}
-      <canvas 
+      <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full opacity-100 hidden md:block"
       />
-      
+
       {/* Dark overlays for text readability contrast */}
       <div className="absolute inset-0 bg-black/40 pointer-events-none z-[1]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.6)_100%)] pointer-events-none z-[1]" />
-      
+
       {/* Sealed shadow fade-out onto bottom boundaries */}
       <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none z-[2]" />
     </div>
