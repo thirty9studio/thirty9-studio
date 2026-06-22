@@ -110,16 +110,16 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
     icon: "Monitor",
     services: [
       {
-        id: "uiux",
-        title: "UI/UX",
-        description: "Drafting user journeys, modular wireframes, sleek high-fidelity application screens, and custom component sets designed for responsiveness.",
-        deliverables: ["Deep User Journey Mapping", "Interactive UX Workspace Prototyping", "Design System UI Kits", "Developer Hand-off Specifications"]
+        id: "content-strategy",
+        title: "Content Strategy",
+        description: "Meticulous content planning, platform voice guidelines, narrative structures, and search audience alignment strategy.",
+        deliverables: ["Content Mapping Frameworks", "Brand Tone Guidelines", "Message Auditing", "AEO / SEO Mapping"]
       },
       {
-        id: "content-writing",
-        title: "Content Writing",
-        description: "Crafting editorial-grade copywriting, brand statements, technical analyses, targeted newsletter content, and pristine copy guidelines.",
-        deliverables: ["Luxury Brand Copy Guides", "Editorial Strategic Articles", "Structured Email Copy Suites", "High-Converting Landers Copy"]
+        id: "content-creation",
+        title: "Content Creation",
+        description: "High-end copywriting, narrative storytelling, editorial-grade articles, and copy platforms for sovereign brand authority.",
+        deliverables: ["Luxury Brand Copy Guides", "Editorial Strategic Articles", "Newsletter Suites", "High-Converting Landers Copy"]
       }
     ]
   },
@@ -130,16 +130,16 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
     icon: "Cpu",
     services: [
       {
-        id: "web-development",
-        title: "Web Development",
-        description: "Building fluid, responsive web portals using modern React and clean, human-readable layout structures.",
-        deliverables: ["Production-Ready React Codebases", "Optimized Web Integration", "Client-Side App Architecture", "Speed & Responsive Layout Auditing"]
+        id: "uiux-design",
+        title: "UI/UX Design",
+        description: "Drafting user journeys, modular wireframes, sleek high-fidelity application screens, and custom component sets designed for responsiveness.",
+        deliverables: ["Deep User Journey Mapping", "Interactive UX Workspace Prototyping", "Design System UI Kits", "Developer Hand-off Specifications"]
       },
       {
-        id: "app-development",
-        title: "App Development",
-        description: "Designing responsive layouts, native platform utilities, fast data-sync, and offline-first functionalities.",
-        deliverables: ["Native Mobile Application Ports", "Secure API Connection Pipelines", "Responsive Store Page Configurations", "Offline Data Persistence Layers"]
+        id: "web-development-sub",
+        title: "Website Development",
+        description: "Building fluid, responsive web portals using modern React, clean Tailwind/CSS layouts, and custom code architecture.",
+        deliverables: ["Production-Ready React Codebases", "Optimized Web Integration", "Client-Side App Architecture", "Speed & Performance Audits"]
       }
     ]
   },
@@ -150,10 +150,16 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
     icon: "TrendingUp",
     services: [
       {
-        id: "motion-graphic-design",
-        title: "Motion Graphic Design",
+        id: "motion-graphics-sub",
+        title: "Motion Graphics",
         description: "Exquisite high-definition video assets, cinematic ribbons, liquid-physics transitions, and kinetic typeface animations for keynotes.",
         deliverables: ["Creative Keynote Sequences", "Typographical Motion Toolkits", "Procedural 3D Simulating Assets", "Interactive Screen Defocus Kinetics"]
+      },
+      {
+        id: "video-creation",
+        title: "Video Creation",
+        description: "High-concept video production, visual editing, color grading, and dynamic reels showing brand philosophy.",
+        deliverables: ["Promotional Showreel Cuts", "Social Media Videography", "Pristine Audio Integration", "High-End Corporate Overviews"]
       }
     ]
   },
@@ -164,10 +170,16 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
     icon: "Sparkles",
     services: [
       {
-        id: "events",
-        title: "Events",
+        id: "event-design",
+        title: "Event Design",
         description: "Designing corporate launch settings, immersive volumetric displays, physical-virtual hybrid meets, and custom exhibit displays.",
         deliverables: ["Interactive Venue Blueprints", "Volumetric Experience Projections", "Material & Lighting Guidelines", "Event Flow Orchestration Plans"]
+      },
+      {
+        id: "on-ground-activations",
+        title: "On-Ground Activations",
+        description: "Tactile experiential setups, laser light installations, spatial interactive sensors, and physical brand experiences.",
+        deliverables: ["Laser Installation Scaffolding", "Sensor Integration Scripts", "Exhibition Floor Management", "Premium VIP Activation Collateral"]
       }
     ]
   }

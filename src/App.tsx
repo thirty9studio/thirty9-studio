@@ -15,6 +15,7 @@ import AmbientLightBleed from "./components/AmbientLightBleed";
 // Views
 import HomeView from "./components/views/HomeView";
 import AboutView from "./components/views/AboutView";
+import ServicesView from "./components/views/ServicesView";
 import ProjectsView from "./components/views/ProjectsView";
 import CareersView from "./components/views/CareersView";
 import BlogView from "./components/views/BlogView";
@@ -48,7 +49,7 @@ export default function App() {
   // Derive initial tab from URL path so refresh / deep links work
   const getTabFromPath = (path: string): string => {
     const segment = path.replace(/^\//, "").split("/")[0];
-    const valid = ["home", "about-us", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
+    const valid = ["home", "services", "about-us", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
     return valid.includes(segment) ? segment : "home";
   };
 
@@ -495,6 +496,10 @@ export default function App() {
         title: "Thirty9 Studio // Designing Tomorrow's Identity",
         desc: "Thirty9 Studio is a premium creative agency based in Mumbai. We build luxury brand identities, high-fidelity UI/UX, and cinematic motion graphics."
       },
+      "services": {
+        title: "Services // Studio Capabilities & Creative Expertise",
+        desc: "Explore our full suite of creative services — branding, graphic design, UI/UX, web development, motion graphics, content strategy, and event design."
+      },
       "about-us": {
         title: "About Us // Thirty9 Studio Genesis Story",
         desc: "Discover the philosophy and creative minds behind Thirty9 Studio. Learn how our strategy and execution engine designs sovereign brand authority."
@@ -597,7 +602,7 @@ export default function App() {
           filter: transitionState === "loading" ? "blur(6px)" : "none",
           transition: "filter 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.8s"
         }}
-        className="flex flex-col min-h-screen relative z-10 w-full max-w-full overflow-x-hidden"
+        className="flex flex-col min-h-screen relative z-10 w-full max-w-full"
       >
         {/* Smooth animated scroll indicator */}
         <ScrollProgress />
@@ -605,7 +610,7 @@ export default function App() {
         {/* Exclusive Global Head Navigation */}
         <Navbar currentTab={currentTab} setCurrentTab={setCurrentTab} language={language} setLanguage={setLanguage} />
 
-        <main className="flex-1 relative w-full max-w-full overflow-x-hidden min-h-[75vh]">
+        <main className="flex-1 relative w-full max-w-full min-h-[75vh]">
           <AnimatePresence mode="popLayout">
             {transitionState !== "loading" && (
               <motion.div
@@ -630,6 +635,12 @@ export default function App() {
                     motionImg={motionMockup}
                     language={language}
                     isLoaderDone={transitionState !== "loading"}
+                  />
+                )}
+                {currentTab === "services" && (
+                  <ServicesView
+                    services={SERVICE_CATEGORIES_DATA}
+                    setCurrentTab={setCurrentTab}
                   />
                 )}
                 {currentTab === "about-us" && (
