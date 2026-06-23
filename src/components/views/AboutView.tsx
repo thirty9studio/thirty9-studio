@@ -98,7 +98,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   : "After 15+ years in branding and marketing, we still haven't agreed on who's who."}
               </p>
               <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
-                &bull; {language === "HI" 
+                {language === "HI" 
                   ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं।" 
                   : "Fortunately for our clients, the arguments usually lead to better ideas."}
               </p>
@@ -200,7 +200,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
               </p>
               <div className="pt-6 border-t border-zinc-900/50">
                 <p className="text-xs sm:text-sm font-mono text-[#e9262a] uppercase tracking-wider font-bold">
-                  &bull; Thankfully, they're much better at introducing themselves than we are.
+                  Thankfully, they're much better at introducing themselves than we are.
                 </p>
               </div>
             </div>
@@ -352,9 +352,6 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
               as="h2" 
               className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
             />
-            <p className="text-zinc-400 text-sm sm:text-base leading-relaxed font-light max-w-2xl">
-              We’re always searching for thinkers, makers, and perfectionists who are ready to push past standard visual templates and construct something that commands true digital reverence.
-            </p>
             <div className="pt-4">
               <button
                 onClick={() => setCurrentTab("careers")}
