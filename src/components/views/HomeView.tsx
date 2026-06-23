@@ -2016,21 +2016,27 @@ export default function HomeView({
                 <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black via-black/40 to-transparent z-10 pointer-events-none" />
                 <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black via-black/40 to-transparent z-10 pointer-events-none" />
                 
-                <div
-                  className="flex items-center justify-center gap-6 whitespace-nowrap text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold"
+                <motion.div
+                  animate={{ x: ["0%", "-50%"] }}
+                  transition={{
+                    ease: "linear",
+                    duration: 25,
+                    repeat: Infinity,
+                  }}
+                  className="flex items-center gap-6 whitespace-nowrap text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold w-max"
                 >
-                  <span className="flex items-center gap-6">
-                    <span>BRANDING</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>GRAPHIC DESIGN</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>MOTION GRAPHIC DESIGN</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>UI/UX</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>WEB DEVELOPMENT</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>MARKETING</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>EVENTS</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>CONTENT WRITING</span> <span className="text-zinc-600 font-light">&bull;</span>
-                    <span>PAID MEDIA</span>
-                  </span>
-                </div>
+                  {[
+                    "BRANDING", "GRAPHIC DESIGN", "MOTION GRAPHIC DESIGN", "UI/UX", 
+                    "WEB DEVELOPMENT", "MARKETING", "EVENTS", "CONTENT WRITING", "PAID MEDIA",
+                    "BRANDING", "GRAPHIC DESIGN", "MOTION GRAPHIC DESIGN", "UI/UX", 
+                    "WEB DEVELOPMENT", "MARKETING", "EVENTS", "CONTENT WRITING", "PAID MEDIA"
+                  ].map((item, idx) => (
+                    <React.Fragment key={idx}>
+                      <span>{item}</span>
+                      <span className="text-zinc-600 font-light">&bull;</span>
+                    </React.Fragment>
+                  ))}
+                </motion.div>
               </div>
             </div>
           </div>
