@@ -167,14 +167,12 @@ export default function ServicesView({
     return centerOffset - p * dimensions.itemHeight;
   });
 
-  // Initialize and Lock scroll on mount only for desktop viewports
+  // Initialize scroll states on mount
   useEffect(() => {
-    const isDesktop = window.innerWidth >= 1024;
-    setIsLocked(isDesktop);
-
     const lenis = (window as any).lenis;
-    if (lenis && isDesktop) {
-      lenis.stop();
+    setIsLocked(false);
+    if (lenis) {
+      lenis.start();
     }
     return () => {
       if (lenis) {
@@ -218,6 +216,11 @@ export default function ServicesView({
           if (activeIndex > 0) {
             setActiveIndex((prev) => prev - 1);
             lastScrollTime.current = now;
+          } else {
+            // Unlock scroll to scroll up to header section
+            setIsLocked(false);
+            const lenis = (window as any).lenis;
+            if (lenis) lenis.start();
           }
         }
         deltaAccumulator.current = 0;
@@ -269,6 +272,11 @@ export default function ServicesView({
           if (activeIndex > 0) {
             setActiveIndex((prev) => prev - 1);
             lastScrollTime.current = now;
+          } else {
+            // Unlock page scroll to scroll up to header section
+            setIsLocked(false);
+            const lenis = (window as any).lenis;
+            if (lenis) lenis.start();
           }
         }
         touchStartY.current = touchY;
@@ -284,15 +292,35 @@ export default function ServicesView({
     };
   }, [activeIndex, isLocked, services.length]);
 
-  // Re-lock scrolling when scrolling back to the top (desktop only)
+  // Listen for scroll events to lock when the cylinder section is scrolled into top of viewport
   useEffect(() => {
     const handleScroll = () => {
       const isDesktop = window.innerWidth >= 1024;
-      if (isDesktop && window.scrollY <= 5 && !isLocked) {
-        setIsLocked(true);
-        setActiveIndex(services.length - 1);
-        const lenis = (window as any).lenis;
-        if (lenis) lenis.stop();
+      if (!isDesktop) return;
+
+      const container = containerRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      const lenis = (window as any).lenis;
+      if (!lenis) return;
+
+      // If we are currently unlocked
+      if (!isLocked) {
+        // If scrolling down and the cylinder container's top reaches the top of the viewport
+        if (rect.top <= 8 && rect.top > -45 && lenis.direction === 1) {
+          setIsLocked(true);
+          setActiveIndex(0);
+          lenis.stop();
+          lenis.scrollTo(container, { immediate: true });
+        }
+        // If scrolling up and the cylinder container's top reaches the top of the viewport
+        else if (rect.top <= 8 && rect.top > -45 && lenis.direction === -1 && window.scrollY > 200) {
+          setIsLocked(true);
+          setActiveIndex(services.length - 1);
+          lenis.stop();
+          lenis.scrollTo(container, { immediate: true });
+        }
       }
     };
 
@@ -307,6 +335,41 @@ export default function ServicesView({
   return (
     <div className="w-full relative z-10 bg-transparent text-zinc-300">
       
+      {/* Editorial Intro Header Section */}
+      <section className="relative w-full overflow-hidden bg-black border-b border-white/[0.03]">
+        {/* Subtle background grid pattern */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:40px_40px] opacity-30 pointer-events-none" />
+        <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(233,38,42,0.025)_0%,transparent_70%)] pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-6 pt-32 pb-16 relative z-10 text-center flex flex-col items-center justify-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none text-[8.5px] font-mono tracking-widest text-[#e9262a] uppercase font-black">
+            <Sparkles className="w-3 h-3 text-[#e9262a]" />
+            STUDIO CAPABILITIES // CORE SERVICE DEPLOYMENT
+          </div>
+
+          <div className="space-y-4 w-full flex flex-col items-center justify-center">
+            <GlitchHeading 
+              text="Our Capabilities // We merge creative vision with technical execution." 
+              as="h1" 
+              className="text-4xl sm:text-6xl md:text-7xl font-black text-white uppercase tracking-tight max-w-5xl leading-[1.05] text-center"
+            />
+            <p className="text-[#e9262a] text-sm sm:text-base font-mono uppercase tracking-wider font-bold max-w-3xl text-center mx-auto">
+              Designing tomorrow's sovereign brand identity through deep creative strategy, high-fidelity UI/UX, and cinematic motion graphics.
+            </p>
+          </div>
+
+          <p className="text-zinc-400 text-base sm:text-lg font-light leading-relaxed max-w-4xl pt-2 text-center mx-auto">
+            Thirty9 Studio operates as a premium creative and technical execution engine. We construct digital products, luxury brand identities, cybernetic motion visuals, and high-performance acquisition pathways that command market presence. Below is a structured blueprint of our capabilities.
+          </p>
+
+          <div className="flex items-center justify-center gap-3 pt-6 text-zinc-500 font-mono text-[9px] uppercase tracking-widest select-none mx-auto">
+            <span className="w-2 h-2 rounded-full bg-[#e9262a] animate-pulse" />
+            <span>Scroll to explore interactive modules</span>
+            <ChevronDown className="w-4 h-4 animate-bounce text-[#e9262a] mt-0.5" />
+          </div>
+        </div>
+      </section>
+
       {/* ================================================================ */}
       {/* 1. STICKY CYLINDER SELECTOR SECTION */}
       {/* ================================================================ */}

@@ -23,6 +23,7 @@ import ContactView from "./components/views/ContactView";
 import PrivacyPolicyView from "./components/views/PrivacyPolicyView";
 import TermsOfServiceView from "./components/views/TermsOfServiceView";
 import SitemapView from "./components/views/SitemapView";
+import NotFoundView from "./components/views/NotFoundView";
 
 // Data
 import {
@@ -49,8 +50,9 @@ export default function App() {
   // Derive initial tab from URL path so refresh / deep links work
   const getTabFromPath = (path: string): string => {
     const segment = path.replace(/^\//, "").split("/")[0];
+    if (segment === "") return "home";
     const valid = ["home", "services", "about-us", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
-    return valid.includes(segment) ? segment : "home";
+    return valid.includes(segment) ? segment : "not-found";
   };
 
   // Extract project slug from /projects/:id URLs
@@ -531,6 +533,10 @@ export default function App() {
       "sitemap": {
         title: "HTML Sitemap // Directory Coordinates Map",
         desc: "Portal directory map index of all active systems, index files, and navigation channels across the studio."
+      },
+      "not-found": {
+        title: "404 // Coordinate Out of Boundaries",
+        desc: "The requested directory coordinate does not exist. Return to the Thirty9 Studio creative portal."
       }
     };
 
@@ -679,6 +685,9 @@ export default function App() {
                 {currentTab === "sitemap" && (
                   <SitemapView setCurrentTab={setCurrentTab} />
                 )}
+                {currentTab === "not-found" && (
+                  <NotFoundView setCurrentTab={setCurrentTab} />
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -820,7 +829,7 @@ export default function App() {
                     <div className="absolute -inset-4 bg-[#e9262a]/15 rounded-full blur-[40px] pointer-events-none" />
                     
                     <div className="relative z-10 text-white font-sans text-base sm:text-lg md:text-xl lg:text-2xl tracking-[0.05em] font-black uppercase leading-tight select-none">
-                      Oh!, So you are <br />
+                      Oh! So you are <br />
                       <span className="text-[#e9262a]">finally here.</span>
                     </div>
 
