@@ -1882,7 +1882,7 @@ export default function HomeView({
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=100%", // Pin for one full viewport height of scroll
+            end: "+=130%", // Pin for longer to allow ultra-smooth gradual exit zoom
             scrub: true,
             pin: true,
             pinSpacing: false, // Allows subsequent sections to slide over (parallax overlay)
@@ -1890,16 +1890,16 @@ export default function HomeView({
           }
         });
 
-        // Zoom and fade out heading quickly in the first 40% of scroll
+        // Zoom and fade out heading smoothly over 75% of the scroll
         tl.to(heading, {
-          scale: 9,
+          scale: 7.5, // High final scale for complete screen-exit, but scaled smoothly
           opacity: 0,
-          duration: 0.4,
-          ease: "power1.out"
+          duration: 0.75,
+          ease: "power2.in" // Ease-in curve starts slow and accelerates, preventing initial scrolling jumps
         });
 
-        // Keep pinned and empty for the remaining 60% of scroll while next section slides up
-        tl.to({}, { duration: 0.6 });
+        // Keep pinned and empty for the remaining 25% of scroll while next section slides up
+        tl.to({}, { duration: 0.25 });
 
         return () => {
           tl.kill();
@@ -1912,7 +1912,7 @@ export default function HomeView({
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=70%", // Shorter pin for mobile touch screens
+            end: "+=110%", // Extended pin for mobile touch screens to smooth momentum scrolls
             scrub: true,
             pin: true,
             pinSpacing: false, // Parallax slide-over on mobile too
@@ -1920,15 +1920,15 @@ export default function HomeView({
           }
         });
 
-        // Zoom and fade out heading quickly on mobile
+        // Zoom and fade out heading smoothly over 75% of mobile scroll
         tl.to(heading, {
-          scale: 3.2,
+          scale: 2.8, // Slightly lower final scale for fluid mobile momentum scroll
           opacity: 0,
-          duration: 0.45,
-          ease: "power1.out"
+          duration: 0.75,
+          ease: "power2.in" // Ease-in curve for smooth initial scroll transition
         });
 
-        tl.to({}, { duration: 0.55 });
+        tl.to({}, { duration: 0.25 });
 
         return () => {
           tl.kill();
