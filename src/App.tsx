@@ -151,6 +151,15 @@ export default function App() {
     const canvas = globalCanvasRef.current;
     if (!canvas) return;
 
+    // Skip WebGL and 2D canvas animation loops entirely on mobile/touch screens to avoid scroll lag and battery drain
+    const isMobile = window.innerWidth < 768 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    if (isMobile) {
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas.style.display = "none";
+      return;
+    }
+
     let gl: WebGLRenderingContext | null = null;
     try {
       gl = canvas.getContext("webgl", { alpha: false, depth: false, antialias: true, stencil: false }) as WebGLRenderingContext | null;

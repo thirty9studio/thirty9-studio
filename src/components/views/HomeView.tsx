@@ -2203,7 +2203,7 @@ export default function HomeView({
       {/* 2. VISIONARY MANIFESTO INTRODUCTION */}
       <div className="w-full bg-black relative z-10">
         <ParallaxZoom>
-          <section className="py-24 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center border-t border-white/[0.05] relative z-10">
+          <section className="pt-16 pb-8 md:pt-20 md:pb-10 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center border-t border-white/[0.05] relative z-10">
             <Parallax speed={-1.5} className="md:col-span-7">
               <div className="text-left">
                 <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block mb-2">// STATEMENT OF CRITERION</span>
@@ -2240,7 +2240,7 @@ export default function HomeView({
         <section 
           ref={sectionRef}
           onMouseMove={handleSectionMouseMove}
-          className="py-32 bg-[#050505] border-y border-zinc-900 px-6 relative z-10 overflow-hidden"
+          className="pt-12 pb-24 md:pt-16 md:pb-28 bg-[#050505] border-y border-zinc-900 px-6 relative z-10 overflow-hidden"
         >
         
         {/* Massive Centerpiece Watermark in background behind cards */}

@@ -35,7 +35,12 @@ export default function CustomCursor() {
   const [isHovered, setIsHovered] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
   const [cursorType, setCursorType] = useState<"default" | "pointer" | "text" | "view" | "drag" | "interact">("default");
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.innerWidth < 768 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    }
+    return false;
+  });
 
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const backlightRef = useRef<HTMLDivElement | null>(null);

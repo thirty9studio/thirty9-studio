@@ -38,10 +38,22 @@ export default function ParallaxZoom({ children, className = "" }: ParallaxZoomP
     restDelta: 0.001,
   });
 
-  // Calculate high-fidelity parallax transformations
-  const y = useTransform(smoothProgress, [0, 1], [50, 0]);
-  const opacity = useTransform(smoothProgress, [0, 0.85], [0, 1]);
-  const scale = useTransform(smoothProgress, [0, 1], [0.975, 1]);
+  // Calculate high-fidelity parallax transformations with subtle, safe bounds to prevent scroll gaps
+  const y = useTransform(smoothProgress, (p) => {
+    if (typeof window === "undefined") return 0;
+    const offset = window.innerWidth < 768 ? 10 : 25;
+    return (1 - p) * offset;
+  });
+
+  const opacity = useTransform(smoothProgress, (p) => {
+    // Start at 0.75 opacity to prevent empty black layout gaps during viewport entrance, fade to 1
+    return 0.75 + p * 0.25;
+  });
+
+  const scale = useTransform(smoothProgress, (p) => {
+    // Subtle scale from 0.99 to 1.0 to prevent layout bounds jumping
+    return 0.99 + p * 0.01;
+  });
 
   return (
     <motion.div
