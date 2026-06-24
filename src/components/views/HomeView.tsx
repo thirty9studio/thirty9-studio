@@ -1861,36 +1861,91 @@ export default function HomeView({
     };
   }, [isLoaderDone, language]);
 
-  // ScrollTrigger Exit Animation: Zoom heading and fade it out on scroll
+  // ScrollTrigger Exit Animation: Lock/pin on scroll with exit zoom animation, split by viewport
   useEffect(() => {
     if (!isLoaderDone) return;
 
-    const hero = heroSectionRef.current;
-    const heading = headingRef.current;
-    if (!hero || !heading) return;
+    let mm: any = null;
+    let refreshTimer: NodeJS.Timeout | null = null;
 
-    // Pin the hero section while scaling the heading (without pinSpacing to allow parallax overlay)
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: hero,
-        start: "top top",
-        end: "+=100%", // pin for one full viewport height of scroll
-        scrub: true,
-        pin: true,
-        pinSpacing: false,
-        anticipatePin: 1,
-      }
-    });
+    // Delay initialization slightly to let page transitions settle and avoid layout jumps on page load
+    const initTimer = setTimeout(() => {
+      const hero = heroSectionRef.current;
+      const heading = headingRef.current;
+      if (!hero || !heading) return;
 
-    tl.to(heading, {
-      scale: 12,
-      opacity: 0,
-      ease: "power1.inOut"
-    });
+      mm = gsap.matchMedia();
+
+      // Desktop/Tablet: Pin the section and zoom/fade heading with pinSpacing: false for parallax slide-over
+      mm.add("(min-width: 768px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "+=100%", // Pin for one full viewport height of scroll
+            scrub: true,
+            pin: true,
+            pinSpacing: false, // Allows subsequent sections to slide over (parallax overlay)
+            anticipatePin: 1,
+          }
+        });
+
+        // Zoom and fade out heading quickly in the first 40% of scroll
+        tl.to(heading, {
+          scale: 9,
+          opacity: 0,
+          duration: 0.4,
+          ease: "power1.out"
+        });
+
+        // Keep pinned and empty for the remaining 60% of scroll while next section slides up
+        tl.to({}, { duration: 0.6 });
+
+        return () => {
+          tl.kill();
+        };
+      });
+
+      // Mobile: Pin the section but with a lower zoom scale and shorter trigger for fluid touch scroll
+      mm.add("(max-width: 767px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "+=70%", // Shorter pin for mobile touch screens
+            scrub: true,
+            pin: true,
+            pinSpacing: false, // Parallax slide-over on mobile too
+            anticipatePin: 1,
+          }
+        });
+
+        // Zoom and fade out heading quickly on mobile
+        tl.to(heading, {
+          scale: 3.2,
+          opacity: 0,
+          duration: 0.45,
+          ease: "power1.out"
+        });
+
+        tl.to({}, { duration: 0.55 });
+
+        return () => {
+          tl.kill();
+        };
+      });
+
+      // Refresh ScrollTrigger to ensure correct height mapping after layout settling
+      refreshTimer = setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 300);
+
+    }, 150);
 
     return () => {
-      if (tl.scrollTrigger) tl.scrollTrigger.kill();
-      tl.kill();
+      clearTimeout(initTimer);
+      if (refreshTimer) clearTimeout(refreshTimer);
+      if (mm) mm.revert();
     };
   }, [isLoaderDone]);
 

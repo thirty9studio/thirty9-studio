@@ -62,7 +62,7 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight, onCl
     const absD = Math.abs(d);
     if (absD < 0.15) return 1.0;
     if (absD > 0.4) return -1.0;
-    
+
     // Smooth transition from 1 to -1 as it crosses the threshold
     const t = (absD - 0.15) / 0.25;
     return 1.0 - t * 2.0;
@@ -140,7 +140,7 @@ export default function ServicesView({
     const handleResize = () => {
       const h = window.innerHeight;
       const w = window.innerWidth;
-      
+
       if (w < 768) {
         if (h < 650) {
           setDimensions({ itemHeight: 45, viewportHeight: 180 });
@@ -355,23 +355,20 @@ export default function ServicesView({
 
   return (
     <div className="w-full relative z-10 bg-transparent text-zinc-300">
-      
+
       {/* Editorial Intro Header Section */}
-      <section className="relative w-full overflow-hidden bg-black border-b border-white/[0.03]">
-        {/* Subtle background grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:40px_40px] opacity-30 pointer-events-none" />
-        <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(233,38,42,0.025)_0%,transparent_70%)] pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-6 pt-32 pb-16 relative z-10 text-center flex flex-col items-center justify-center space-y-6">
+      <section className="relative w-full overflow-hidden bg-transparent">
+
+        <div className="max-w-7xl mx-auto px-6 pt-20 pb-10 relative z-10 text-center flex flex-col items-center justify-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none text-[8.5px] font-mono tracking-widest text-[#e9262a] uppercase font-black">
             <Sparkles className="w-3 h-3 text-[#e9262a]" />
             STUDIO CAPABILITIES // CORE SERVICE DEPLOYMENT
           </div>
 
           <div className="space-y-4 w-full flex flex-col items-center justify-center">
-            <GlitchHeading 
-              text="Our Capabilities // We merge creative vision with technical execution." 
-              as="h1" 
+            <GlitchHeading
+              text="Our Capabilities // We merge creative vision with technical execution."
+              as="h1"
               className="text-4xl sm:text-6xl md:text-7xl font-black text-white uppercase tracking-tight max-w-5xl leading-[1.05] text-center"
             />
             <p className="text-[#e9262a] text-sm sm:text-base font-mono uppercase tracking-wider font-bold max-w-3xl text-center mx-auto">
@@ -395,12 +392,12 @@ export default function ServicesView({
       {/* 1. STICKY CYLINDER SELECTOR SECTION */}
       {/* ================================================================ */}
       <section className="relative w-full bg-black">
-        <div ref={containerRef} className="relative h-screen min-h-[600px] w-full overflow-hidden flex items-center justify-center pt-16 md:pt-20 bg-black">
-          
+        <div ref={containerRef} className="relative h-[70vh] min-h-[550px] w-full overflow-hidden flex items-center justify-center bg-black">
+
           {/* Background design grid */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(233,38,42,0.012)_1px,transparent_1px),linear-gradient(to_bottom,rgba(233,38,42,0.012)_1px,transparent_1px)] bg-[size:60px_60px] opacity-40 pointer-events-none" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(233,38,42,0.04)_0%,transparent_70%)] pointer-events-none" />
-          
+
           {/* Large centerpiece watermark */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
             <h2 className="text-[14vw] font-black uppercase tracking-tighter text-[#e9262a]/[0.025] select-none font-sans leading-none">
@@ -410,7 +407,7 @@ export default function ServicesView({
 
           {/* Cylinder section — full width, centered */}
           <div className="relative z-10 w-full max-w-5xl mx-auto px-6 md:px-12 flex flex-col items-center">
-            
+
             {/* Badge header */}
             <div className="mb-6">
               <span className="text-[9px] font-mono tracking-[0.35em] text-[#e9262a] uppercase font-bold bg-[#e9262a]/[0.06] border border-[#e9262a]/15 px-3 py-1.5 rounded-full inline-flex items-center gap-2 select-none backdrop-blur-sm">
@@ -469,20 +466,20 @@ export default function ServicesView({
               </motion.div>
             </div>
           </div>
-          </div>
+        </div>
       </section>
 
       {/* ================================================================ */}
       {/* 2. PROCESS SECTION */}
       {/* ================================================================ */}
       <ParallaxZoom>
-        <section className="py-24 bg-[#050505] border-y border-white/[0.04] px-6 relative z-10 overflow-hidden">
+        <section className="py-14 bg-[#050505] border-y border-white/[0.04] px-6 relative z-10 overflow-hidden">
           {/* Subtle dot pattern */}
           <div className="absolute inset-0 bg-[radial-gradient(rgba(233,38,42,0.025)_1px,transparent_1px)] bg-[size:24px_24px] opacity-50 pointer-events-none" />
 
           <div className="max-w-7xl mx-auto relative z-10">
             {/* Section label */}
-            <div className="mb-10">
+            <div className="mb-8">
               <span className="text-[9px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                 // OUR SERVICES
               </span>
@@ -510,7 +507,7 @@ export default function ServicesView({
                     delay: pIdx * 0.06,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="flex items-center gap-5 py-5 px-4 rounded-xl hover:bg-white/[0.02] border border-transparent hover:border-white/[0.04] transition-all duration-300 group/step cursor-default"
+                  className="flex items-center gap-5 py-3 px-4 rounded-xl hover:bg-white/[0.02] border border-transparent hover:border-white/[0.04] transition-all duration-300 group/step cursor-default"
                 >
                   <span className="font-mono text-lg font-black text-[#e9262a]/40 group-hover/step:text-[#e9262a] transition-colors duration-300 min-w-[32px]">
                     {item.num}
@@ -523,7 +520,6 @@ export default function ServicesView({
                       {item.tagline}
                     </span>
                   </div>
-                  <MoveRight className="w-4 h-4 text-zinc-700 group-hover/step:text-[#e9262a] group-hover/step:translate-x-1 transition-all duration-300" />
                 </motion.div>
               ))}
             </div>
