@@ -609,6 +609,71 @@ Action: Added to mailing database list
 </div>
 `;
     } 
+    else if (formType === "inquiry") {
+      const { description, clientName, companyName, clientEmail, contactNumber, projectScope } = data;
+      
+      subject = `[Inquiry] Project Brief: ${clientName || "Unnamed"} (${companyName || "No Company"})`;
+      plainText = `
+CREATIVE INTAKE // PROJECT INQUIRY
+==================================
+Client Name: ${clientName || "Not specified"}
+Company/Org: ${companyName || "Not specified"}
+Email: ${clientEmail || "Not specified"}
+Contact Number: ${contactNumber || "Not specified"}
+Primary Scope: ${projectScope}
+
+Project Description:
+"${description}"
+`;
+      htmlContent = `
+<div style="background-color: #000000; color: #d4d4d8; font-family: sans-serif; padding: 30px; max-width: 600px; border: 1px solid #1f1f23; border-top: 3px solid #e9262a;">
+  <div style="text-align: center; border-bottom: 1px solid #1f1f23; padding-bottom: 20px; margin-bottom: 25px;">
+    <h1 style="color: #ffffff; font-size: 20px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px;">Thirty9 Studio</h1>
+    <p style="color: #e9262a; font-family: monospace; font-size: 10px; margin: 5px 0 0 0; letter-spacing: 3px; font-weight: bold;">CHANNEL 01 // INQUIRY FILED</p>
+  </div>
+  
+  <div style="margin-bottom: 25px;">
+    <h2 style="color: #ffffff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; border-left: 2px solid #e9262a; padding-left: 10px; margin-bottom: 15px;">Project Inquiry Received</h2>
+    
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; width: 150px; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Client Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${clientName || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Company Name</td>
+        <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${companyName || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Email</td>
+        <td style="padding: 8px 0; color: #ffffff;">
+          ${clientEmail ? `<a href="mailto:${clientEmail}" style="color: #ffffff; text-decoration: none; border-bottom: 1px dotted #e9262a;">${clientEmail}</a>` : `<span style="color: #71717a; font-style: italic;">Not specified</span>`}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Contact Number</td>
+        <td style="padding: 8px 0; color: #ffffff;">${contactNumber || "Not specified"}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">Matched Scope</td>
+        <td style="padding: 8px 0; color: #e9262a; font-family: monospace; font-weight: bold; text-transform: uppercase;">${projectScope}</td>
+      </tr>
+    </table>
+  </div>
+  
+  <div style="border-top: 1px solid #1f1f23; padding-top: 15px; margin-bottom: 20px;">
+    <h3 style="color: #71717a; font-size: 11px; font-family: monospace; text-transform: uppercase; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Client Brief / Description</h3>
+    <p style="color: #a1a1aa; font-size: 12px; line-height: 1.6; margin: 0; background-color: #0a0a0a; padding: 12px; border-radius: 6px; border: 1px solid #121214;">
+      "${description}"
+    </p>
+  </div>
+  
+  <div style="margin-top: 30px; border-top: 1px solid #1f1f23; padding-top: 15px; font-family: monospace; font-size: 9px; color: #52525b; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+    Secure Client Intake System // Thirty9 Studio Compliance
+  </div>
+</div>
+`;
+    }
     else {
       return res.status(400).json({ error: "Invalid formType" });
     }

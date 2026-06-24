@@ -27,11 +27,11 @@ export default function Thirty9Logo({
   };
 
   return (
-    <div className="flex items-center text-left select-none">
+    <div className="flex items-center text-left select-none no-magnetic" data-no-magnetic="true">
       <img
         src={logoUrl}
         alt="Thirty9 Studio"
-        className={`${logoHeights[iconSize]} w-auto object-contain transition-transform duration-500 group-hover:scale-[1.03]`}
+        className={`${logoHeights[iconSize]} w-auto object-contain`}
       />
     </div>
   );

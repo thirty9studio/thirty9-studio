@@ -96,7 +96,7 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight, onCl
         justifyContent: "center",
         transformOrigin: "center",
       }}
-      className="text-2xl md:text-4xl font-extrabold uppercase tracking-tighter font-sans cursor-pointer select-none transition-colors duration-300 leading-none"
+      className="text-4xl md:text-6xl lg:text-7xl font-extrabold uppercase tracking-tighter font-sans cursor-pointer select-none transition-colors duration-300 leading-none text-center"
     >
       {item.name}
     </motion.div>
@@ -118,6 +118,7 @@ export default function ServicesView({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLocked, setIsLocked] = useState(false);
+  const justUnlockedRef = useRef<"up" | "down" | null>(null);
 
   const animatedIndex = useMotionValue(0);
 
@@ -171,6 +172,7 @@ export default function ServicesView({
   useEffect(() => {
     const lenis = (window as any).lenis;
     setIsLocked(false);
+    justUnlockedRef.current = null;
     if (lenis) {
       lenis.start();
     }
@@ -210,6 +212,7 @@ export default function ServicesView({
             setIsLocked(false);
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
+            justUnlockedRef.current = "down";
           }
         } else {
           // Scroll Up
@@ -221,6 +224,7 @@ export default function ServicesView({
             setIsLocked(false);
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
+            justUnlockedRef.current = "up";
           }
         }
         deltaAccumulator.current = 0;
@@ -266,6 +270,7 @@ export default function ServicesView({
             setIsLocked(false);
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
+            justUnlockedRef.current = "down";
           }
         } else {
           // Swipe down (scroll up)
@@ -277,6 +282,7 @@ export default function ServicesView({
             setIsLocked(false);
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
+            justUnlockedRef.current = "up";
           }
         }
         touchStartY.current = touchY;
@@ -307,6 +313,21 @@ export default function ServicesView({
 
       // If we are currently unlocked
       if (!isLocked) {
+        // Check if we need to clear the unlock block
+        if (justUnlockedRef.current === "down") {
+          if (rect.top < -100 || rect.top > 50) {
+            justUnlockedRef.current = null;
+          } else {
+            return; // Skip locking if we just unlocked downwards and are still in the range
+          }
+        } else if (justUnlockedRef.current === "up") {
+          if (rect.top > 100 || rect.top < -50) {
+            justUnlockedRef.current = null;
+          } else {
+            return; // Skip locking if we just unlocked upwards and are still in the range
+          }
+        }
+
         // If scrolling down and the cylinder container's top reaches the top of the viewport
         if (rect.top <= 8 && rect.top > -45 && lenis.direction === 1) {
           setIsLocked(true);
@@ -387,146 +408,67 @@ export default function ServicesView({
             </h2>
           </div>
 
-          {/* Cylinder section grid layout */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Cylinder section — full width, centered */}
+          <div className="relative z-10 w-full max-w-5xl mx-auto px-6 md:px-12 flex flex-col items-center">
             
-            {/* Left Side: Services Selector */}
-            <div className="lg:col-span-5 flex flex-col justify-center items-start relative w-full">
-              {/* Badge header */}
-              <div className="mb-4 md:mb-6">
-                <span className="text-[9px] font-mono tracking-[0.35em] text-[#e9262a] uppercase font-bold bg-[#e9262a]/[0.06] border border-[#e9262a]/15 px-3 py-1.5 rounded-full inline-flex items-center gap-2 select-none backdrop-blur-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#e9262a] animate-pulse" />
-                  CAPABILITIES
-                </span>
-              </div>
+            {/* Badge header */}
+            <div className="mb-6">
+              <span className="text-[9px] font-mono tracking-[0.35em] text-[#e9262a] uppercase font-bold bg-[#e9262a]/[0.06] border border-[#e9262a]/15 px-3 py-1.5 rounded-full inline-flex items-center gap-2 select-none backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#e9262a] animate-pulse" />
+                CAPABILITIES
+              </span>
+            </div>
 
-              {/* Mobile Dropdown Selector (visible only on mobile) */}
-              <div className="w-full block lg:hidden mb-6">
-                <label className="block text-[8px] font-mono tracking-widest text-[#e9262a] uppercase font-bold mb-2">
-                  SELECT MODULE // SPECIFICATION
-                </label>
-                <div className="relative">
-                  <select
-                    value={activeIndex}
-                    onChange={(e) => setActiveIndex(Number(e.target.value))}
-                    className="w-full bg-[#0c0c0c]/85 border border-white/[0.04] rounded-xl px-4 py-3 text-sm text-zinc-300 font-mono focus:border-[#e9262a] outline-none appearance-none cursor-pointer"
-                  >
-                    {services.map((item, idx) => (
-                      <option key={item.id} value={idx}>
-                        MODULE 0{idx + 1} // {item.name.toUpperCase()}
-                      </option>
-                    ))}
-                  </select>
-                  {/* Custom indicator icon */}
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
-                    <ChevronDown className="w-4 h-4 text-[#e9262a]" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Cylinder mask viewport (visible only on desktop) */}
-              <div 
-                style={{ 
-                  height: dimensions.viewportHeight,
-                  maskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
-                  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)"
-                }}
-                className="hidden lg:flex w-full relative overflow-hidden flex-col justify-center border-l border-white/[0.04] pl-6 md:pl-8"
-              >
-                <motion.div 
-                  style={{ y: translateY }} 
-                  className="flex flex-col select-none"
+            {/* Mobile Dropdown Selector */}
+            <div className="w-full max-w-sm block lg:hidden mb-6">
+              <label className="block text-[8px] font-mono tracking-widest text-[#e9262a] uppercase font-bold mb-2">
+                SELECT MODULE // SPECIFICATION
+              </label>
+              <div className="relative">
+                <select
+                  value={activeIndex}
+                  onChange={(e) => setActiveIndex(Number(e.target.value))}
+                  className="w-full bg-[#0c0c0c]/85 border border-white/[0.04] rounded-xl px-4 py-3 text-sm text-zinc-300 font-mono focus:border-[#e9262a] outline-none appearance-none cursor-pointer"
                 >
                   {services.map((item, idx) => (
-                    <CylinderItem
-                      key={item.id}
-                      item={item}
-                      index={idx}
-                      animatedIndex={animatedIndex}
-                      totalItems={services.length}
-                      itemHeight={dimensions.itemHeight}
-                      onClick={() => handleItemClick(idx)}
-                    />
+                    <option key={item.id} value={idx}>
+                      MODULE 0{idx + 1} // {item.name.toUpperCase()}
+                    </option>
                   ))}
-                </motion.div>
+                </select>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <ChevronDown className="w-4 h-4 text-[#e9262a]" />
+                </div>
               </div>
             </div>
 
-            {/* Right Side: Details Card */}
-            <div className="lg:col-span-7 flex items-center justify-center lg:justify-end w-full">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeIndex}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full max-w-[550px] bg-[#0c0c0c]/85 border border-white/[0.04] rounded-3xl p-4 sm:p-5 md:p-7 backdrop-blur-md shadow-2xl relative overflow-hidden group/card max-h-[calc(100vh-320px)] lg:max-h-[calc(100vh-160px)] flex flex-col"
-                  >
-                    {/* Laser accent line */}
-                    <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#e9262a]/55 to-transparent" />
-                    
-                    {/* Card Title Header */}
-                    <div className="flex justify-between items-start gap-4 border-b border-white/[0.04] pb-3 md:pb-4 mb-3 md:mb-4 flex-shrink-0">
-                      <div>
-                        <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase font-bold block mb-1">
-                          MODULE 0{activeIndex + 1} // STUDIO SPECIFICATION
-                        </span>
-                        <h3 className="text-xl md:text-2xl font-black uppercase text-white tracking-tight leading-none font-sans">
-                          {services[activeIndex].name}
-                        </h3>
-                      </div>
-                      <div className="p-2 rounded-xl bg-white/[0.02] border border-white/[0.04] text-[#e9262a] flex-shrink-0">
-                        {getCategoryIcon(services[activeIndex].icon, "w-5 h-5")}
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-xs md:text-sm text-zinc-400 font-light leading-relaxed mb-3 md:mb-4 flex-shrink-0">
-                      {services[activeIndex].description}
-                    </p>
-
-                    {/* Sub-services mapping */}
-                    <div className="space-y-4 md:space-y-6 overflow-y-auto pr-2 scrollbar-thin flex-1 min-h-0">
-                      {services[activeIndex].services.map((sub) => (
-                        <div key={sub.id} className="space-y-1.5 md:space-y-2">
-                          <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e9262a] flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#e9262a]/50" />
-                            {sub.title}
-                          </h4>
-                          <p className="text-xs text-zinc-500 font-light leading-relaxed">
-                            {sub.description}
-                          </p>
-                          {/* Deliverables tags */}
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {sub.deliverables.map((del, dIdx) => (
-                              <span
-                                key={dIdx}
-                                className="text-[8px] font-mono tracking-wider uppercase text-zinc-400 bg-white/[0.02] border border-white/[0.05] px-2.5 py-1 rounded-full hover:border-[#e9262a]/20 hover:text-white transition-all duration-300"
-                              >
-                                {del}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Start Project CTA Button */}
-                    <div className="mt-4 pt-3 border-t border-white/[0.04] flex justify-between items-center flex-shrink-0">
-                      <button
-                        onClick={() => setCurrentTab("contact")}
-                        className="flex items-center gap-2 text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold hover:text-white transition-colors duration-300 cursor-pointer group/cta"
-                      >
-                        <span>INQUIRE WITH STUDIO</span>
-                        <MoveRight className="w-4 h-4 group-hover/cta:translate-x-1 transition-transform duration-300" />
-                      </button>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
+            {/* Cylinder mask viewport — full width centered */}
+            <div
+              style={{
+                height: dimensions.viewportHeight,
+                maskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
+                WebkitMaskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)"
+              }}
+              className="hidden lg:flex w-full relative overflow-hidden flex-col justify-center"
+            >
+              <motion.div
+                style={{ y: translateY }}
+                className="flex flex-col select-none items-center"
+              >
+                {services.map((item, idx) => (
+                  <CylinderItem
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    animatedIndex={animatedIndex}
+                    totalItems={services.length}
+                    itemHeight={dimensions.itemHeight}
+                    onClick={() => handleItemClick(idx)}
+                  />
+                ))}
+              </motion.div>
             </div>
+          </div>
           </div>
       </section>
 
@@ -539,176 +481,58 @@ export default function ServicesView({
           <div className="absolute inset-0 bg-[radial-gradient(rgba(233,38,42,0.025)_1px,transparent_1px)] bg-[size:24px_24px] opacity-50 pointer-events-none" />
 
           <div className="max-w-7xl mx-auto relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-              {/* Left: Text */}
-              <div>
-                <span className="text-[9px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block mb-4">
-                  // HOW WE WORK
-                </span>
+            {/* Section label */}
+            <div className="mb-10">
+              <span className="text-[9px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
+                // OUR SERVICES
+              </span>
+            </div>
+            {/* Full-width 9 services list */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+              {[
+                { num: "01", name: "Branding", tagline: "Meticulous brand strategy and visual identity systems." },
+                { num: "02", name: "Graphic Design", tagline: "Premium print and digital visual asset creation." },
+                { num: "03", name: "Content Strategy", tagline: "Structured narratives that command audience attention." },
+                { num: "04", name: "Content Creation", tagline: "High-fidelity content engineered for impact." },
+                { num: "05", name: "UI/UX Design", tagline: "Precision-crafted interfaces and digital experiences." },
+                { num: "06", name: "Website Development", tagline: "High-performance websites built with technical rigour." },
+                { num: "07", name: "Motion Graphics", tagline: "Cinematic animations and visual motion systems." },
+                { num: "08", name: "Video Creation", tagline: "Compelling video production from concept to delivery." },
+                { num: "09", name: "Event Design & Activations", tagline: "Immersive spatial experiences and branded events." },
+              ].map((item, pIdx) => (
                 <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-10%" }}
+                  key={item.num}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-8%" }}
                   transition={{
-                    duration: 0.8,
+                    duration: 0.6,
+                    delay: pIdx * 0.06,
                     ease: [0.16, 1, 0.3, 1],
                   }}
+                  className="flex items-center gap-5 py-5 px-4 rounded-xl hover:bg-white/[0.02] border border-transparent hover:border-white/[0.04] transition-all duration-300 group/step cursor-default"
                 >
-                  <GlitchHeading
-                    text="A Process Built For Precision."
-                    className="text-2xl md:text-4xl font-extrabold tracking-tight text-white uppercase text-left"
-                  />
-                </motion.div>
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-10%" }}
-                  transition={{
-                    duration: 0.8,
-                    delay: 0.15,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="text-zinc-400 text-sm md:text-base font-light leading-relaxed mt-5 max-w-lg"
-                >
-                  Every project follows a structured creative journey — from
-                  initial discovery through strategic design, development, and
-                  launch. We don't skip steps. We refine until it's right.
-                </motion.p>
-
-                <motion.button
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-10%" }}
-                  transition={{
-                    duration: 0.7,
-                    delay: 0.3,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  onClick={() => setCurrentTab("about-us")}
-                  className="mt-8 flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-zinc-300 uppercase font-bold hover:text-[#e9262a] transition-colors duration-300 cursor-pointer group"
-                >
-                  <span>Learn about our process</span>
-                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300 text-[#e9262a]" />
-                </motion.button>
-              </div>
-
-              {/* Right: Process steps preview */}
-              <div className="space-y-1">
-                {PROCESS_STEPS.map((processItem, pIdx) => (
-                  <motion.div
-                    key={processItem.step}
-                    initial={{ opacity: 0, x: 30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-8%" }}
-                    transition={{
-                      duration: 0.6,
-                      delay: pIdx * 0.08,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className="flex items-center gap-5 py-4 px-4 rounded-xl hover:bg-white/[0.01] border border-transparent hover:border-white/[0.03] transition-all duration-300 group/step cursor-default"
-                  >
-                    <span className="font-mono text-lg font-black text-[#e9262a]/40 group-hover/step:text-[#e9262a] transition-colors duration-300 min-w-[32px]">
-                      {processItem.step}
+                  <span className="font-mono text-lg font-black text-[#e9262a]/40 group-hover/step:text-[#e9262a] transition-colors duration-300 min-w-[32px]">
+                    {item.num}
+                  </span>
+                  <div className="flex-1">
+                    <span className="text-sm font-bold text-zinc-300 uppercase tracking-wide group-hover/step:text-white transition-colors duration-300">
+                      {item.name}
                     </span>
-                    <div className="flex-1">
-                      <span className="text-sm font-bold text-zinc-300 uppercase tracking-wide group-hover/step:text-white transition-colors duration-300 animate-none">
-                        {processItem.name}
-                      </span>
-                      <span className="block text-xs text-zinc-500 font-light mt-0.5 group-hover/step:text-zinc-400 transition-colors duration-300 leading-normal">
-                        {processItem.tagline}
-                      </span>
-                    </div>
-                    <MoveRight className="w-4 h-4 text-zinc-700 group-hover/step:text-[#e9262a] group-hover/step:translate-x-1 transition-all duration-300" />
-                  </motion.div>
-                ))}
-              </div>
+                    <span className="block text-xs text-zinc-500 font-light mt-0.5 group-hover/step:text-zinc-400 transition-colors duration-300 leading-normal">
+                      {item.tagline}
+                    </span>
+                  </div>
+                  <MoveRight className="w-4 h-4 text-zinc-700 group-hover/step:text-[#e9262a] group-hover/step:translate-x-1 transition-all duration-300" />
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
       </ParallaxZoom>
 
-      {/* ================================================================ */}
-      {/* 3. BOTTOM CTA SECTION */}
-      {/* ================================================================ */}
-      <ParallaxZoom>
-        <section className="py-28 md:py-36 px-6 text-center relative z-10 overflow-hidden bg-black">
-          {/* Ambient red glow */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(233,38,42,0.06)_0%,transparent_55%)] pointer-events-none" />
 
-          {/* Background watermark */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden select-none">
-            <h2 className="text-[20vw] font-black uppercase tracking-[0.1em] text-white opacity-[0.006] font-sans leading-none">
-              THIRTY9
-            </h2>
-          </div>
 
-          <div className="max-w-3xl mx-auto relative z-10 space-y-8">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">
-              // READY TO START?
-            </span>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{
-                duration: 0.8,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              <GlitchHeading
-                text="Let's Build Something Extraordinary."
-                className="text-3xl md:text-6xl font-black tracking-tight text-white uppercase text-center leading-[0.95]"
-              />
-            </motion.div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{
-                duration: 0.8,
-                delay: 0.15,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-xl mx-auto"
-            >
-              Whether you need a complete brand overhaul, a stunning website, or
-              a cinematic motion piece — we're ready to bring your vision to
-              life with uncompromising quality.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-10%" }}
-              transition={{
-                duration: 0.7,
-                delay: 0.3,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
-            >
-              <button
-                id="services-cta-contact"
-                onClick={() => setCurrentTab("contact")}
-                className="px-8 py-4 bg-[#e9262a] hover:bg-[#c71f23] text-white font-mono text-[10px] tracking-[0.25em] uppercase rounded-full transition-all duration-300 cursor-pointer shadow-lg hover:shadow-[0_12px_36px_rgba(233,38,42,0.25)] hover:scale-[1.03] active:scale-[0.97]"
-              >
-                Inquire With Studio
-              </button>
-
-              <button
-                id="services-cta-projects"
-                onClick={() => setCurrentTab("projects")}
-                className="px-8 py-4 bg-transparent border border-white/[0.1] hover:border-[#e9262a]/40 text-white hover:bg-[#e9262a]/[0.06] font-mono text-[10px] tracking-[0.25em] uppercase rounded-full transition-all duration-300 cursor-pointer flex items-center gap-2"
-              >
-                View Our Work
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#e9262a]" />
-              </button>
-            </motion.div>
-          </div>
-        </section>
-      </ParallaxZoom>
     </div>
   );
 }

@@ -79,6 +79,18 @@ export const PROJECTS_DATA: Project[] = [
     result: "The average time spent on the page jumped to 6.4 minutes, driving direct investment consultations by ultra-high-net-worth real estate buyers.",
     visualUrl: "https://picsum.photos/seed/zenith/1200/800",
     metrics: ["6.4m Average site scroll-time", "+310% Online luxury inquiry growth", "99.9% Desktop fluid loading speed"]
+  },
+  {
+    id: "website-project",
+    title: "WEBSITE",
+    category: "UI/UX",
+    tagline: "A clean custom-coded responsive experience.",
+    description: "A fast, beautiful, and fluid digital portal tailored for elite brand authority.",
+    challenge: "",
+    approach: "",
+    result: "",
+    visualUrl: "uiux",
+    metrics: ["Fluid 60fps Scrolling", "Optimized Core Web Vitals", "Editorial Styling"]
   }
 ];
 
