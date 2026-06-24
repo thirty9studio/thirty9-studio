@@ -416,29 +416,6 @@ export default function ServicesView({
               </span>
             </div>
 
-            {/* Mobile Dropdown Selector */}
-            <div className="w-full max-w-sm block lg:hidden mb-6">
-              <label className="block text-[8px] font-mono tracking-widest text-[#e9262a] uppercase font-bold mb-2">
-                SELECT MODULE // SPECIFICATION
-              </label>
-              <div className="relative">
-                <select
-                  value={activeIndex}
-                  onChange={(e) => setActiveIndex(Number(e.target.value))}
-                  className="w-full bg-[#0c0c0c]/85 border border-white/[0.04] rounded-xl px-4 py-3 text-sm text-zinc-300 font-mono focus:border-[#e9262a] outline-none appearance-none cursor-pointer"
-                >
-                  {services.map((item, idx) => (
-                    <option key={item.id} value={idx}>
-                      MODULE 0{idx + 1} // {item.name.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <ChevronDown className="w-4 h-4 text-[#e9262a]" />
-                </div>
-              </div>
-            </div>
-
             {/* Cylinder mask viewport — full width centered */}
             <div
               style={{
@@ -446,7 +423,7 @@ export default function ServicesView({
                 maskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
                 WebkitMaskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)"
               }}
-              className="hidden lg:flex w-full relative overflow-hidden flex-col justify-center"
+              className="flex w-full relative overflow-hidden flex-col justify-center"
             >
               <motion.div
                 style={{ y: translateY }}

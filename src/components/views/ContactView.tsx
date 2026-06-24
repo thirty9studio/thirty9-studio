@@ -165,7 +165,7 @@ export default function ContactView() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.65, ease: "easeOut" }}
-          className="lg:col-span-6 bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden shadow-sm hover:border-[#e9262a]"
+          className="lg:col-span-6 bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden shadow-sm"
         >
           <div className="absolute top-0 right-0 w-24 h-24 bg-black rounded-bl-3xl border-l border-b border-zinc-900 flex items-center justify-center font-mono text-[8px] text-zinc-550 font-bold select-none">
             SECURE BRIEF
@@ -318,7 +318,7 @@ export default function ContactView() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.65, ease: "easeOut" }}
-          className="lg:col-span-6 bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden flex flex-col justify-between shadow-sm hover:border-[#e9262a]"
+          className="lg:col-span-6 bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden flex flex-col justify-between shadow-sm"
         >
           <div className="space-y-4 text-left">
             <div className="space-y-1">
