@@ -35,6 +35,14 @@
   background: #e9262a;
 }
 
+/* Allow text selection and copying of all textual elements globally */
+h1, h2, h3, h4, h5, h6, p, span, li, blockquote, q, cite {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+}
+
 /* Global resets for high-end editorial look & rendering performance */
 html {
   overflow-x: hidden;

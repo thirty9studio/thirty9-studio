@@ -124,6 +124,11 @@ export default function CustomCursor() {
     handleResize();
 
     const updateMagneticTargets = (element: HTMLElement) => {
+      if (element.closest(".no-magnetic") || element.closest("[data-no-magnetic]")) {
+        isMagneticActive.current = false;
+        element.style.transform = "";
+        return;
+      }
       const rect = element.getBoundingClientRect();
       const area = rect.width * rect.height;
 

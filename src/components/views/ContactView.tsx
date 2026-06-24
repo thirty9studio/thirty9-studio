@@ -17,45 +17,10 @@ export default function ContactView() {
   const [clientName, setClientName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
-  const [projectScope, setProjectScope] = useState("Branding & Identity");
+  const [contactNumber, setContactNumber] = useState("");
+  const [projectScope, setProjectScope] = useState("Branding");
   const [description, setDescription] = useState("");
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
-
-  // AI-Assisted Articulation States
-  const [selectedPillars, setSelectedPillars] = useState<string[]>([
-    "Cybernetic Minimalism",
-    "Obsidian Dark Gradients"
-  ]);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [loadingStep, setLoadingStep] = useState(0);
-  const [aiResult, setAiResult] = useState<{ refinedBrief: string; recommendedScope: string; creativePrompts: string[] } | null>(null);
-
-  const stylePillars = [
-    "Cybernetic Minimalism",
-    "Obsidian Dark Gradients",
-    "Deconstructive Geometry",
-    "Liquid Kinetic Motion",
-    "Monolithic Outlines",
-    "High-Contrast Telemetry",
-    "Prismatic Refractions",
-    "Bespoke Typographic Framing"
-  ];
-
-  const loadingSteps = [
-    "INITIATING INGESTION CHANNELS...",
-    "ACTIVATING MULTI-MODAL LINGUISTIC CORES...",
-    "MAPPING AESTHETIC METADATA VECTORS...",
-    "COMPILING HIGH-CONTRAST CREATIVE BRIEF...",
-    "AESTHETIC POLISHING & FINAL STYLING..."
-  ];
-
-  React.useEffect(() => {
-    if (!aiLoading) return;
-    const interval = setInterval(() => {
-      setLoadingStep((prev) => (prev < loadingSteps.length - 1 ? prev + 1 : prev));
-    }, 1200);
-    return () => clearInterval(interval);
-  }, [aiLoading]);
 
   // Calendar Booking State
   const [selectedDate, setSelectedDate] = useState("2026-05-28");
@@ -87,12 +52,15 @@ export default function ContactView() {
   }, []);
 
   const scopes = [
-    "Branding & Identity",
-    "UI/UX & Digital Products",
-    "Cinematic Motion Design",
-    "AI Creative Workflows / Automation",
-    "Acquisition & Paid Media Strategy",
-    "Spatial Activations & Campaigns"
+    "Branding",
+    "Graphic Design",
+    "Content Strategy",
+    "Content Creation",
+    "UI/UX Design",
+    "Website Development",
+    "Motion Graphics",
+    "Video Creation",
+    "Event Design & Activations"
   ];
 
   const timeSlots = [
@@ -105,59 +73,30 @@ export default function ContactView() {
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAiLoading(true);
-    setLoadingStep(0);
-    setAiResult(null);
-    setInquirySubmitted(true); // show the process/results container
+    setInquirySubmitted(true);
 
     try {
-      const response = await fetch("/api/articulate-brief", {
+      const response = await fetch("/api/submit-form", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          rawBrief: description,
-          keywords: selectedPillars,
-          clientName,
-          companyName,
-          clientEmail
+          formType: "inquiry",
+          data: {
+            description,
+            clientName,
+            companyName,
+            clientEmail,
+            contactNumber,
+            projectScope
+          }
         }),
       });
 
       if (!response.ok) {
-        throw new Error("Brief articulation request failed");
-      }
-
-      const data = await response.json();
-      if (data) {
-        setAiResult({
-          refinedBrief: data.refinedBrief,
-          recommendedScope: data.recommendedScope || projectScope,
-          creativePrompts: data.creativePrompts || [],
-        });
-        
-        // Align selected scope and prep scheduler alignment
-        setProjectScope(data.recommendedScope || projectScope);
-        setCallTopic(`Align on: ${data.recommendedScope || projectScope}`);
+        throw new Error("Inquiry request failed");
       }
     } catch (err) {
-      console.error("Failed to query brief compiler:", err);
-      // Seamless luxury fallback if API fails
-      setTimeout(() => {
-        setAiResult({
-          refinedBrief: `Initiating visual architecture blueprint for: "${companyName}". Modern aesthetic curation suggests mapping this challenge under the category of "${projectScope}". We will optimize typography, balance negative space, and introduce deconstructive obsidian structures as part of our core creative response.`,
-          recommendedScope: projectScope,
-          creativePrompts: [
-            "Visual Direction: Obsidian Glassmorphism with crimson telemetry HUD lines.",
-            "Concept Design: Generous negative space surrounding deconstructive geometric sculptures.",
-            "Technical Plan: Interactive high-performance WebGL stages with responsive camera controls."
-          ]
-        });
-      }, 5000); // give the loading sequence some time to look incredibly cool
-    } finally {
-      // Auto delay state toggle to synchronize the loading steps cleanly
-      setTimeout(() => {
-        setAiLoading(false);
-      }, 6000); // 6 seconds total transition to showcase full mechanical rendering log
+      console.error("Failed to submit inquiry:", err);
     }
   };
 
@@ -240,142 +179,36 @@ export default function ContactView() {
           <AnimatePresence mode="wait">
             {inquirySubmitted ? (
               <motion.div
-                key="inquiry-progress-results"
+                key="inquiry-success"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="space-y-6"
+                className="py-16 px-6 text-center space-y-4 text-white bg-[#0a0a0a] border border-zinc-900 rounded-2xl"
               >
-                {aiLoading ? (
-                  <div className="p-6 bg-black border border-red-500/30 rounded-2xl space-y-6 animate-pulse">
-                    <div className="flex items-center gap-3">
-                      <Cpu className="w-5 h-5 text-red-500 animate-spin" />
-                      <div>
-                        <h3 className="font-mono text-xs tracking-widest text-white uppercase font-bold">SYNTHETIC BRIEF ARTICULATION ENGINE</h3>
-                        <p className="text-[9px] font-mono text-zinc-500">SYSTEM STYLIZATION STATUS // PROCESSING</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 p-4 bg-zinc-950/80 rounded-xl border border-zinc-900 font-mono text-[10px] text-zinc-400">
-                      {loadingSteps.map((step, idx) => {
-                        const isDone = idx < loadingStep;
-                        const isActive = idx === loadingStep;
-                        return (
-                          <div key={idx} className="flex items-center gap-2.5">
-                            {isDone ? (
-                              <Check className="w-3.5 h-3.5 text-green-400" />
-                            ) : isActive ? (
-                              <RefreshCw className="w-3 text-red-500 animate-spin" />
-                            ) : (
-                              <div className="w-3.5 h-3.5 rounded-full border border-zinc-900" />
-                            )}
-                            <span className={isDone ? "text-green-500 font-bold" : isActive ? "text-white animate-pulse" : "text-zinc-650"}>
-                              {step}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Blinking telemetry loading bar */}
-                    <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden relative border border-zinc-850">
-                      <motion.div 
-                        className="absolute top-0 bottom-0 left-0 bg-red-500"
-                        animate={{ width: ["0%", "45%", "85%", "100%"] }}
-                        transition={{ duration: 5.5, ease: "easeInOut" }}
-                      />
-                    </div>
-                  </div>
-                ) : aiResult ? (
-                  /* Completed AI specifications render */
-                  <div className="space-y-6 animate-fade-in text-left">
-                    <div className="p-5 bg-black border border-green-500/20 rounded-2xl relative overflow-hidden space-y-4">
-                      {/* Top ribbon */}
-                      <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
-                        <div className="flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
-                          <span className="font-mono text-[9px] tracking-[0.2em] text-[#e9262a] uppercase font-bold">SPECIFICATION ACQUIRED // AI-ALIGNED</span>
-                        </div>
-                        <span className="text-[8px] font-mono px-2 py-0.5 bg-green-950 border border-green-900 text-green-450 rounded-full font-bold">COMPILER STABLE</span>
-                      </div>
-
-                      {/* Recommended Scope Dropdown override */}
-                      <div className="space-y-1">
-                        <label className="text-zinc-500 font-mono text-[8px] uppercase font-bold">RECOMMENDED SERVICE CLASSIFICATION</label>
-                        <div className="relative">
-                          <select
-                            value={projectScope}
-                            onChange={(e) => {
-                              setProjectScope(e.target.value);
-                              setCallTopic(`Align on: ${e.target.value}`);
-                            }}
-                            className="w-full px-3 py-2 bg-zinc-950 border border-zinc-900 rounded-lg text-white font-mono text-xs select-none focus:outline-none cursor-pointer font-bold uppercase hover:border-zinc-800"
-                          >
-                            {scopes.map((s, idx) => (
-                              <option key={idx} value={s} className="bg-zinc-955 text-white uppercase text-[10px]">{s}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      {/* Articulated brief text block */}
-                      <div className="space-y-1.5 pt-1">
-                        <label className="text-zinc-500 font-mono text-[8px] uppercase font-bold block">REFINE BRAND CONCEPT BRIEF</label>
-                        <p className="text-xs md:text-sm text-zinc-100 font-sans leading-relaxed italic border-l-2 border-[#e9262a] pl-3 py-1 font-light bg-zinc-950/40 p-2.5 rounded-lg">
-                          "{aiResult.refinedBrief}"
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Creative prompts cards */}
-                    <div className="space-y-2">
-                      <span className="font-mono text-[8.5px] uppercase text-zinc-500 block font-bold tracking-widest">ART ARCHITECTURE PROMPTS</span>
-                      <div className="grid grid-cols-1 gap-2.5">
-                        {aiResult.creativePrompts.map((promptText, promptIdx) => (
-                          <div 
-                            key={promptIdx}
-                            className="p-3 bg-[#161616] border border-zinc-900 hover:border-[#e9262a] hover:bg-[#1a1a1a] rounded-xl flex items-start gap-2.5 transition-all duration-300 group cursor-default"
-                          >
-                            <span className="font-mono text-xs font-black text-[#e9262a] mt-0.5">0{promptIdx + 1}</span>
-                            <p className="text-[11px] font-mono text-zinc-405 group-hover:text-zinc-200 leading-normal">{promptText}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Sticky call to action */}
-                    <div className="pt-3 flex gap-2 w-full">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setInquirySubmitted(false);
-                          setClientName("");
-                          setCompanyName("");
-                          setClientEmail("");
-                          setDescription("");
-                          setAiResult(null);
-                        }}
-                        className="flex-1 py-3 bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 rounded-full text-[9px] font-mono tracking-widest uppercase cursor-pointer text-zinc-400 hover:text-white font-extrabold transition-colors"
-                      >
-                        Create another brief
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // Scroll smoothly to scheduler form section
-                          const el = document.getElementById("book-call-btn");
-                          if (el) {
-                            el.scrollIntoView({ behavior: "smooth", block: "center" });
-                          }
-                        }}
-                        className="flex-1 py-3 bg-[#e9262a] hover:bg-red-600 rounded-full text-[9px] font-mono tracking-widest uppercase cursor-pointer text-white font-extrabold transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-red-950/20 active:scale-95"
-                      >
-                        <span>Bind to Schedule</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
+                <div className="w-12 h-12 bg-green-950 border border-green-900 text-green-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <CheckCircle2 className="w-6 h-6 animate-pulse" />
+                </div>
+                <h3 className="text-xl font-bold text-white uppercase font-mono tracking-tight text-center">INQUIRY RECEIVED</h3>
+                <p className="text-zinc-405 text-zinc-400 text-xs leading-relaxed max-w-sm mx-auto font-light">
+                  Thank you for reaching out. Our creative directors are reviewing your details and will be in touch shortly.
+                </p>
+                <div className="pt-4 flex justify-center">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => {
+                      setInquirySubmitted(false);
+                      setClientName("");
+                      setCompanyName("");
+                      setClientEmail("");
+                      setContactNumber("");
+                      setDescription("");
+                    }}
+                    className="px-6 py-2.5 bg-zinc-900 border border-zinc-800 rounded-full text-[10px] font-mono tracking-widest uppercase cursor-pointer text-zinc-450 hover:text-white font-bold transition-colors"
+                  >
+                    Submit Another
+                  </motion.button>
+                </div>
               </motion.div>
             ) : (
               <motion.div
@@ -411,16 +244,29 @@ export default function ContactView() {
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-zinc-505 text-zinc-500 font-mono text-[9px] uppercase font-bold">Secure Corporate Email</label>
-                    <input
-                      type="email"
-                      required
-                      value={clientEmail}
-                      onChange={(e) => setClientEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-black border border-zinc-900 rounded-lg text-white font-sans focus:outline-none focus:border-[#e9262a] shadow-inner"
-                      placeholder="email@company.com"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-zinc-505 text-zinc-500 font-mono text-[9px] uppercase font-bold">Secure Corporate Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={clientEmail}
+                        onChange={(e) => setClientEmail(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-black border border-zinc-900 rounded-lg text-white font-sans focus:outline-none focus:border-[#e9262a] shadow-inner"
+                        placeholder="email@company.com"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-zinc-505 text-zinc-500 font-mono text-[9px] uppercase font-bold">Contact Number</label>
+                      <input
+                        type="tel"
+                        required
+                        value={contactNumber}
+                        onChange={(e) => setContactNumber(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-black border border-zinc-900 rounded-lg text-white font-sans focus:outline-none focus:border-[#e9262a] shadow-inner"
+                        placeholder="+1 (555) 000-0000"
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-1">
@@ -437,38 +283,6 @@ export default function ContactView() {
                         <option key={idx} value={s} className="bg-[#121212] leading-relaxed py-2 text-white">{s}</option>
                       ))}
                     </select>
-                  </div>
-
-                  {/* Target Brand Pillars tag selector */}
-                  <div className="space-y-2 pt-1 pb-1 select-none">
-                    <label className="text-zinc-500 font-mono text-[9px] uppercase font-bold flex items-center gap-1">
-                      <Sliders className="w-3 h-3 text-[#e9262a]" /> Target Aesthetic Pillars (Choose 2-3)
-                    </label>
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {stylePillars.map((pillar) => {
-                        const isSelected = selectedPillars.includes(pillar);
-                        return (
-                          <button
-                            key={pillar}
-                            type="button"
-                            onClick={() => {
-                              if (isSelected) {
-                                setSelectedPillars(prev => prev.filter(p => p !== pillar));
-                              } else {
-                                setSelectedPillars(prev => [...prev, pillar]);
-                              }
-                            }}
-                            className={`px-2.5 py-1.5 rounded-lg border text-[9.5px] font-mono font-extrabold transition-all duration-300 cursor-pointer ${
-                              isSelected 
-                                ? "bg-red-950/20 border-[#e9262a] text-[#e9262a] shadow-md shadow-red-950/35 scale-[1.01]" 
-                                : "bg-black border-zinc-900 text-zinc-450 hover:border-zinc-800"
-                            }`}
-                          >
-                            {pillar}
-                          </button>
-                        );
-                      })}
-                    </div>
                   </div>
 
                   <div className="space-y-1">
@@ -710,65 +524,21 @@ export default function ContactView() {
                             <span className="text-zinc-500 uppercase">LOCAL TIME</span>
                             <p className="text-[#e9262a] font-mono font-black tracking-widest text-[11px]">{mumbaiTime || "15:30:00"}</p>
                           </div>
-                          <div className="space-y-1">
-                            <span className="text-zinc-500 uppercase">CREATIVE CORE</span>
-                            <p className="text-white font-bold">8 ART DIRECTORS</p>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="text-zinc-500 uppercase">ESTIMATED TRAVEL TIME</span>
-                            <p className="text-emerald-400 font-bold">15 MINS FROM TOLLS</p>
-                          </div>
                         </div>
                       </motion.div>
                     </AnimatePresence>
-                  </div>                  {/* Actions & Live Diagnostic Tests */}
-                  <div className="space-y-3 pt-6 border-t border-zinc-900">
-                    <div className="flex gap-2 text-[10px] font-mono font-bold">
-                      <a 
-                        href="https://maps.google.com/maps?q=Raheja%20Serenity,%20Thakur%20Village,%20Kandivali%20East,%20Mumbai%20400101&t=&z=15" 
-                        target="_blank" 
-                        rel="noreferrer"
-                        className="flex-1 h-10 px-4 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 hover:border-zinc-750 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <span>Get Route</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                      
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSignalAlert(true);
-                          setTimeout(() => setSignalAlert(false), 2400);
-                        }}
-                        className={`font-mono text-[10px] uppercase cursor-pointer rounded-xl h-10 px-4 flex items-center justify-center gap-1.5 transition-all text-white border flex-1 ${
-                          signalAlert 
-                            ? "bg-red-950/60 border-[#e9262a] animate-pulse" 
-                            : "bg-black hover:bg-zinc-900 border-zinc-800"
-                        }`}
-                      >
-                        <Activity className="w-3.5 h-3.5 text-[#e9262a]" />
-                        <span>{signalAlert ? "CONNECTING PING..." : "Send Creative Ping"}</span>
-                      </button>
-                    </div>
-
-                    <AnimatePresence>
-                      {signalAlert && (
-                        <motion.div 
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="p-3 bg-red-950/20 border border-red-900/40 rounded-xl flex items-start gap-2.5"
-                        >
-                          <Wifi className="w-4 h-4 text-[#e9262a] flex-shrink-0 animate-bounce mt-0.5" />
-                          <div className="space-y-0.5 text-[10px] font-mono leading-relaxed text-left">
-                            <p className="text-white font-extrabold uppercase">ESTABLISHING CHANNELS</p>
-                            <p className="text-zinc-400 font-light text-[9px]">
-                              Broadcasting creative greeting connection... Signal strength excellent. Welcome to Thirty9.
-                            </p>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                  </div>
+                  {/* Get Route Button */}
+                  <div className="pt-4 border-t border-zinc-900">
+                    <a
+                      href="https://maps.google.com/maps?q=Raheja%20Serenity,%20Thakur%20Village,%20Kandivali%20East,%20Mumbai%20400101&t=&z=15"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full h-10 px-4 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-mono text-[10px] font-bold"
+                    >
+                      <span>Get Route</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
 

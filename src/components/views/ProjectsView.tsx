@@ -8,6 +8,7 @@ import LazyImage from "../LazyImage";
 import ActivePanelModal from "../ActivePanelModal";
 import GlitchHeading from "../GlitchHeading";
 import logoProjectVideo from "../../assets/images/projects/logo-project.mp4";
+import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
 
 interface ProjectsViewProps {
   projects: Project[];
@@ -18,7 +19,7 @@ interface ProjectsViewProps {
   initialProjectSlug?: string | null;
 }
 
-type FilterCategory = "All" | "Brands & Visuals";
+type FilterCategory = "All" | "Brands & Visuals" | "UI & UX";
 
 interface ScrollZoomImageProps {
   src: string;
@@ -77,9 +78,10 @@ interface ProjectTiltCardProps {
   className?: string;
   idx: number;
   key?: React.Key;
+  isClickable?: boolean;
 }
 
-function ProjectTiltCard({ children, onClick, className, idx }: ProjectTiltCardProps) {
+function ProjectTiltCard({ children, onClick, className, idx, isClickable = true }: ProjectTiltCardProps) {
   const cardRef = React.useRef<HTMLDivElement>(null);
   
   // Motion values to track cursor's relative position
@@ -95,6 +97,7 @@ function ProjectTiltCard({ children, onClick, className, idx }: ProjectTiltCardP
   const shineY = useSpring(useTransform(y, [-0.5, 0.5], [10, 90]), { damping: 22, stiffness: 180 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isClickable) return;
     const card = cardRef.current;
     if (!card) return;
     const rect = card.getBoundingClientRect();
@@ -122,20 +125,20 @@ function ProjectTiltCard({ children, onClick, className, idx }: ProjectTiltCardP
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onClick={onClick}
+      onClick={() => isClickable && onClick()}
       layout
       initial={{ opacity: 0, scale: 0.95, y: 15 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: 15 }}
-      whileHover="hover"
+      whileHover={isClickable ? "hover" : ""}
       transition={{ duration: 0.45, type: "spring", damping: 20 }}
       style={{
-        rotateX: rotateXSpring,
-        rotateY: rotateYSpring,
+        rotateX: isClickable ? rotateXSpring : 0,
+        rotateY: isClickable ? rotateYSpring : 0,
         transformStyle: "preserve-3d",
         perspective: 1200,
       }}
-      className={`relative group cursor-pointer rounded-xl overflow-hidden border border-zinc-900 hover:border-[#e9262a]/30 transition-colors duration-400 select-none ${className}`}
+      className={`relative group rounded-xl overflow-hidden border border-zinc-900 transition-colors duration-400 select-none ${isClickable ? 'cursor-pointer hover:border-[#e9262a]/30' : 'cursor-default'} ${className}`}
     >
       {/* 3D Ambient shadow accent layer */}
       <div 
@@ -169,16 +172,16 @@ function ProjectTiltCard({ children, onClick, className, idx }: ProjectTiltCardP
 }
 
 export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
-  // Show only the LOGO project
-  const logoProject = projects.filter((p) => p.id === "aether-carbon");
+  // Show approved listed projects
+  const allowedProjects = projects.filter((p) => p.id === "aether-carbon" || p.id === "website-project");
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
 
   // URL slug helper — derives clean slug from project title (e.g. "LOGO" → "logo")
   const toSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
 
   // Auto-open project from URL slug (e.g. /projects/logo)
-  const initialProject = initialProjectSlug
-    ? projects.find((p) => toSlug(p.title) === initialProjectSlug) ?? null
+  const initialProject = initialProjectSlug && initialProjectSlug !== "website"
+    ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "website-project") ?? null
     : null;
   const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(initialProject);
 
@@ -186,8 +189,8 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   React.useEffect(() => {
     const onPopState = () => {
       const parts = window.location.pathname.replace(/^\//, "").split("/");
-      if (parts[0] === "projects" && parts[1]) {
-        const p = projects.find((proj) => toSlug(proj.title) === parts[1]) ?? null;
+      if (parts[0] === "projects" && parts[1] && parts[1] !== "website") {
+        const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "website-project") ?? null;
         setLocalSelectedProject(p);
       } else {
         setLocalSelectedProject(null);
@@ -198,6 +201,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   }, [projects]);
 
   const openProject = (p: Project) => {
+    if (p.id === "website-project") return;
     window.history.pushState({ tab: "projects", projectSlug: toSlug(p.title) }, "", `/projects/${toSlug(p.title)}`);
     setLocalSelectedProject(p);
     window.scrollTo(0, 0);
@@ -224,16 +228,18 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
 
   const categories: FilterCategory[] = [
     "All",
-    "Brands & Visuals"
+    "Brands & Visuals",
+    "UI & UX"
   ];
 
   const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
-    return "Brands & Visuals"; // only one category exists
+    if (cat === "UI/UX" || cat === "UI & UX") return "UI & UX";
+    return "Brands & Visuals";
   };
 
   const filteredProjects = activeFilter === "All"
-    ? logoProject
-    : logoProject.filter((p) => mapProjectCategoryToFilter(p.category) === activeFilter);
+    ? allowedProjects
+    : allowedProjects.filter((p) => mapProjectCategoryToFilter(p.category) === activeFilter);
 
   const getImgUrl = (p: Project) => {
     if (p.visualUrl === "branding") return brandingImg;
@@ -321,6 +327,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                     <ProjectTiltCard
                       key={p.id}
                       idx={idx}
+                      isClickable={p.id !== "website-project"}
                       onClick={() => openProject(p)}
                       className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
                     >
@@ -343,7 +350,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             {p.category}
                           </span>
                           <span className="text-[10px] font-mono text-zinc-500 font-bold group-hover:text-[#e9262a] transition-colors uppercase">
-                            VIEW CASE //
+                            {p.id === "website-project" ? "WEBSITE //" : "VIEW CASE //"}
                           </span>
                         </div>
 
@@ -363,6 +370,15 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                         {p.id === "aether-carbon" ? (
                           <video
                             src={logoProjectVideo}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                          />
+                        ) : p.id === "website-project" ? (
+                          <video
+                            src={websiteProjectVideo}
                             autoPlay
                             muted
                             loop
@@ -390,9 +406,11 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                           </span>
                         </div>
                         
-                        <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300">
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </div>
+                        {p.id !== "website-project" && (
+                          <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300">
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </div>
+                        )}
                       </div>
 
                       {/* Hover subtle radial reflection glow inside card */}

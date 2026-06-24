@@ -15,6 +15,9 @@ interface UseTextRevealOptions {
  * Dynamically scales delay and stagger speeds depending on proximity to the viewport upon mounting, 
  * and handles accessibility gracefully for users with motion sensitivity.
  */
+// Stable module-level constant — never recreated, so Framer Motion never restarts scroll observers
+const VIEWPORT_CONFIG = { once: true, margin: "-12%" };
+
 export function useTextReveal(text: string, options: UseTextRevealOptions = {}) {
   const { 
     startIndex = 0, 
@@ -82,17 +85,88 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
     return () => clearTimeout(timer);
   }, [delayOffset, reducedMotion]);
 
-  // Sync with global loader state
-  const loaderDelay = (window as any).THIRTY9_LOADER_DONE ? 0 : 0.85;
+  // Stable loader delay — computed once on mount and never changed, preventing
+  // wordVariants from being regenerated on every clock tick
+  const loaderDelay = React.useMemo(
+    () => ((window as any).THIRTY9_LOADER_DONE ? 0 : 0.85),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [] // intentionally empty: read once on mount
+  );
+
+  const triggerProps = React.useMemo(() => triggerOnScroll ? {
+    whileInView: "visible" as const,
+    viewport: VIEWPORT_CONFIG
+  } : {
+    animate: "visible" as const
+  }, [triggerOnScroll]);
 
   const words = text.split(" ");
 
-  const triggerProps = triggerOnScroll ? {
-    whileInView: "visible",
-    viewport: { once: true, margin: "-12%" }
-  } : {
-    animate: "visible"
-  };
+  const wordVariants = React.useMemo(() => {
+    if (reducedMotion) {
+      return {
+        hidden: { opacity: 0 },
+        visible: { 
+          opacity: 1,
+          transition: { duration: 0.25 }
+        }
+      };
+    }
+    if (blurOnly) {
+      return {
+        hidden: { opacity: 0, filter: "blur(16px)" },
+        visible: (i: number) => ({
+          opacity: 1,
+          filter: "blur(0px)",
+          transition: {
+            opacity: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+            filter: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+          },
+          transitionEnd: { filter: "none" }
+        })
+      };
+    }
+    return {
+      hidden: { opacity: 0, y: 12, filter: "blur(16px)" },
+      visible: (i: number) => ({
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+        transition: {
+          opacity: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+          y: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+          filter: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
+        },
+        transitionEnd: { filter: "none", transform: "none" }
+      })
+    };
+  }, [reducedMotion, blurOnly, staggerConfig, loaderDelay]);
+
+  const periodVariants = React.useMemo(() => {
+    if (reducedMotion) {
+      return {
+        hidden: { opacity: 0 },
+        visible: { 
+          opacity: 1,
+          transition: { duration: 0.2 }
+        }
+      };
+    }
+    return {
+      hidden: { opacity: 0, scale: 0.4, filter: "blur(10px)" },
+      visible: (i: number) => ({
+        opacity: 1,
+        scale: 1,
+        filter: "blur(0px)",
+        transition: {
+          duration: 2.0,
+          delay: i * staggerConfig.stagger + staggerConfig.delay + 0.15 + loaderDelay,
+          ease: [0.16, 1, 0.3, 1],
+        },
+        transitionEnd: { filter: "none", transform: "none" }
+      })
+    };
+  }, [reducedMotion, staggerConfig, loaderDelay]);
 
   const elements = (
     <span ref={containerRef} className={`inline-flex flex-wrap ${align === "left" ? "justify-start" : "justify-center"}`}>
@@ -100,79 +174,6 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
         const hasPeriod = word.endsWith(".");
         const displayWord = hasPeriod ? word.slice(0, -1) : word;
         const index = startIndex + wordIdx;
-
-        // Graceful degradation for reduced motion: eliminate blur, translations, scale, and stagger
-        const wordVariants = reducedMotion ? {
-          hidden: { opacity: 0 },
-          visible: { 
-            opacity: 1,
-            transition: { duration: 0.25 }
-          }
-        } : blurOnly ? {
-          hidden: {
-            opacity: 0,
-            filter: "blur(16px)",
-          },
-          visible: (i: number) => ({
-            opacity: 1,
-            filter: "blur(0px)",
-            transition: {
-              opacity: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
-              filter: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
-            },
-            transitionEnd: {
-              filter: "none",
-            }
-          })
-        } : {
-          hidden: {
-            opacity: 0,
-            y: 12,
-            filter: "blur(16px)",
-          },
-          visible: (i: number) => ({
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            transition: {
-              opacity: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
-              y: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
-              filter: { duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: i * staggerConfig.stagger + staggerConfig.delay + loaderDelay },
-            },
-            transitionEnd: {
-              filter: "none",
-              transform: "none",
-            }
-          })
-        };
-
-        const periodVariants = reducedMotion ? {
-          hidden: { opacity: 0 },
-          visible: { 
-            opacity: 1,
-            transition: { duration: 0.2 }
-          }
-        } : {
-          hidden: {
-            opacity: 0,
-            scale: 0.4,
-            filter: "blur(10px)",
-          },
-          visible: (i: number) => ({
-            opacity: 1,
-            scale: 1,
-            filter: "blur(0px)",
-            transition: {
-              duration: 2.0,
-              delay: i * staggerConfig.stagger + staggerConfig.delay + 0.15 + loaderDelay,
-              ease: [0.16, 1, 0.3, 1],
-            },
-            transitionEnd: {
-              filter: "none",
-              transform: "none",
-            }
-          })
-        };
 
         return (
           <span key={wordIdx} className="inline-block whitespace-nowrap mr-[0.25em] last:mr-0 z-10">

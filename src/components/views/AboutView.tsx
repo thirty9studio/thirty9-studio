@@ -17,8 +17,7 @@ interface AboutViewProps {
 }
 
 const toSentenceCase = (str: string) => {
-  if (!str) return "";
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  return str || "";
 };
 
 export default function AboutView({ team, setCurrentTab, language = "EN" }: AboutViewProps) {
@@ -336,7 +335,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
       {/* 4. CAREER OPPORTUNITY SECTION */}
       <ParallaxZoom>
-        <section className="max-w-4xl mx-auto px-6 pt-12 pb-0 text-left">
+        <section className="max-w-6xl mx-auto px-6 pt-12 pb-0 text-left">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -347,11 +346,29 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               04 // JOIN THE ALLIANCE
             </span>
-            <GlitchHeading 
-              text="Whether it's a design, a campaign, a strategy, or a process, we like people who leave things better than they found them." 
-              as="h2" 
-              className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
-            />
+            <div className="flex flex-wrap sm:flex-col items-start justify-start gap-x-[0.25em] gap-y-0 sm:gap-1">
+              <div className="inline-flex sm:block">
+                <GlitchHeading 
+                  text="Whether it's a design, a campaign, a strategy," 
+                  as="h2" 
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                />
+              </div>
+              <div className="inline-flex sm:block">
+                <GlitchHeading 
+                  text="or a process, we like people who leave things" 
+                  as="h2" 
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                />
+              </div>
+              <div className="inline-flex sm:block">
+                <GlitchHeading 
+                  text="better than they found them." 
+                  as="h2" 
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                />
+              </div>
+            </div>
             <div className="pt-4">
               <button
                 onClick={() => setCurrentTab("careers")}
