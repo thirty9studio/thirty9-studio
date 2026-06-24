@@ -189,7 +189,7 @@ export default function ServicesView({
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (!isLocked || window.innerWidth < 1024) return;
+      if (!isLocked) return;
 
       // Lock standard page scrolling
       e.preventDefault();
@@ -242,12 +242,12 @@ export default function ServicesView({
 
   useEffect(() => {
     const handleTouchStart = (e: TouchEvent) => {
-      if (!isLocked || window.innerWidth < 1024) return;
+      if (!isLocked) return;
       touchStartY.current = e.touches[0].clientY;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (!isLocked || window.innerWidth < 1024) return;
+      if (!isLocked) return;
 
       e.preventDefault();
 
@@ -301,9 +301,6 @@ export default function ServicesView({
   // Listen for scroll events to lock when the cylinder section is scrolled into top of viewport
   useEffect(() => {
     const handleScroll = () => {
-      const isDesktop = window.innerWidth >= 1024;
-      if (!isDesktop) return;
-
       const container = containerRef.current;
       if (!container) return;
 
@@ -315,28 +312,32 @@ export default function ServicesView({
       if (!isLocked) {
         // Check if we need to clear the unlock block
         if (justUnlockedRef.current === "down") {
-          if (rect.top < -100 || rect.top > 50) {
+          if (rect.top < -120 || rect.top > 80) {
             justUnlockedRef.current = null;
           } else {
             return; // Skip locking if we just unlocked downwards and are still in the range
           }
         } else if (justUnlockedRef.current === "up") {
-          if (rect.top > 100 || rect.top < -50) {
+          if (rect.top > 120 || rect.top < -80) {
             justUnlockedRef.current = null;
           } else {
             return; // Skip locking if we just unlocked upwards and are still in the range
           }
         }
 
+        // Expand thresholds to ensure reliable triggering during fast momentum scrolls on mobile
+        const thresholdTop = window.innerWidth < 768 ? 25 : 12;
+        const thresholdBottom = window.innerWidth < 768 ? -90 : -50;
+
         // If scrolling down and the cylinder container's top reaches the top of the viewport
-        if (rect.top <= 8 && rect.top > -45 && lenis.direction === 1) {
+        if (rect.top <= thresholdTop && rect.top >= thresholdBottom && lenis.direction === 1) {
           setIsLocked(true);
           setActiveIndex(0);
           lenis.stop();
           lenis.scrollTo(container, { immediate: true });
         }
         // If scrolling up and the cylinder container's top reaches the top of the viewport
-        else if (rect.top <= 8 && rect.top > -45 && lenis.direction === -1 && window.scrollY > 200) {
+        else if (rect.top <= thresholdTop && rect.top >= thresholdBottom && lenis.direction === -1 && window.scrollY > 200) {
           setIsLocked(true);
           setActiveIndex(services.length - 1);
           lenis.stop();
