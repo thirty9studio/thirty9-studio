@@ -14,6 +14,7 @@ import Thirty9Sculpture from "../Thirty9Sculpture";
 import CreativeTempleBanner from "../CreativeTempleBanner";
 import HeroVideoBackground from "../HeroVideoBackground";
 import { useTextReveal } from "../../hooks/useTextReveal";
+import { SERVICES_GRID_DATA } from "../../data";
 import GlitchHeading from "../GlitchHeading";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -1351,7 +1352,7 @@ const HeroChronosWidget: React.FC<HeroChronosWidgetProps> = ({ setCurrentTab, mo
                 { title: "Product Design & UI/UX", tab: "projects" },
                 { title: "Digital Platform Curation", tab: "projects" },
                 { title: "Cinematic Motion Systems", tab: "projects" },
-                { title: "Core AI Code Integrations", tab: "projects" },
+                { title: "Motion Graphics & Video Editing", tab: "projects" },
             ].map((serv, index) => (
               <div
                 key={index}
@@ -2110,11 +2111,11 @@ export default function HomeView({
                   }}
                   className="flex items-center gap-6 whitespace-nowrap text-[10px] home-hero-subheadline tracking-[0.3em] text-[#e9262a] uppercase font-normal w-max"
                 >
-                  {[
-                    "BRANDING", "GRAPHIC DESIGN", "MOTION GRAPHIC DESIGN", "UI/UX", 
-                    "WEB DEVELOPMENT", "MARKETING", "EVENTS", "CONTENT WRITING", "PAID MEDIA",
-                    "BRANDING", "GRAPHIC DESIGN", "MOTION GRAPHIC DESIGN", "UI/UX", 
-                    "WEB DEVELOPMENT", "MARKETING", "EVENTS", "CONTENT WRITING", "PAID MEDIA"
+                   {[
+                    "BRANDING", "SOCIAL MEDIA", "GRAPHIC DESIGN", "MOTION GRAPHICS/VIDEO EDITING", 
+                    "UIxUX & WEB DEVELOPMENT", "CONTENT CREATION", "SEO/GEO", "PAID MEDIA", "EVENTS",
+                    "BRANDING", "SOCIAL MEDIA", "GRAPHIC DESIGN", "MOTION GRAPHICS/VIDEO EDITING", 
+                    "UIxUX & WEB DEVELOPMENT", "CONTENT CREATION", "SEO/GEO", "PAID MEDIA", "EVENTS"
                   ].map((item, idx) => (
                     <React.Fragment key={idx}>
                       <span>{item}</span>
