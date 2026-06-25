@@ -398,18 +398,22 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       </div>
 
                       {/* Bottom descriptive footer specs of the tile division */}
-                      <div className="pt-2 border-t border-zinc-900/60 flex items-end justify-between z-10 pb-2" style={{ transform: "translateZ(10px)" }}>
-                        <div className="space-y-0.5">
-                          {/* <span className="text-[7.5px] text-zinc-500 font-mono uppercase tracking-widest font-bold block leading-none">PRIMARY KEY IMPACT</span> */}
+                      <div className="pt-2 border-t border-zinc-900/60 flex flex-col gap-1.5 z-10 pb-2" style={{ transform: "translateZ(10px)" }}>
+                        <div className="flex items-center justify-between w-full">
                           <span className="text-white text-xs font-black font-mono tracking-tight leading-none">
                             {p.metrics?.[0] || "TACTICAL RELEASE"}
                           </span>
+                          
+                          {p.id !== "website-project" && (
+                            <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300 flex-shrink-0">
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </div>
+                          )}
                         </div>
-                        
-                        {p.id !== "website-project" && (
-                          <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300">
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </div>
+                        {p.description && (
+                          <p className="text-[10px] text-zinc-450 leading-relaxed font-sans text-left mt-0.5 pr-8">
+                            {p.description}
+                          </p>
                         )}
                       </div>
 
