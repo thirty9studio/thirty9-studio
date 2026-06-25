@@ -1,15 +1,85 @@
 @font-face {
-  font-family: 'Ruberoid';
-  src: url('./assets/fonts/fonnts.com-ruberoid-regular.otf') format('opentype');
-  font-weight: 300 500;
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_rg.otf') format('opentype');
+  font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'Ruberoid';
-  src: url('./assets/fonts/fonnts.com-ruberoid-bold.otf') format('opentype');
-  font-weight: 600 900;
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_rg_it.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_lt.otf') format('opentype');
+  font-weight: 300;
   font-style: normal;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_lt_it.otf') format('opentype');
+  font-weight: 300;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_bd.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_bd_it.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_hv.otf') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_hv_it.otf') format('opentype');
+  font-weight: 900;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_ul.otf') format('opentype');
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_ul_it.otf') format('opentype');
+  font-weight: 100;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_xl.otf') format('opentype');
+  font-weight: 200;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Presicav';
+  src: url('./assets/fonts/fonnts.com-presicav_xl_it.otf') format('opentype');
+  font-weight: 200;
+  font-style: italic;
 }
 
 @import "tailwindcss";
@@ -26,7 +96,7 @@
   --font-sans: "Fira Sans", system-ui, -apple-system, sans-serif;
   --font-display: "Fira Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --font-ruberoid: "Ruberoid", sans-serif;
+  --font-presicav: "Presicav", sans-serif;
 }
 
 
@@ -234,15 +304,15 @@ html.lenis, html.lenis body {
   will-change: transform;
 }
 
-/* Custom Ruberoid Home Banner Classes */
+/* Custom Presicav Home Banner Classes */
 .home-hero-headline,
 .home-hero-headline * {
-  font-family: var(--font-ruberoid), sans-serif !important;
+  font-family: var(--font-presicav), sans-serif !important;
 }
 
 .home-hero-subheadline,
 .home-hero-subheadline * {
-  font-family: var(--font-ruberoid), sans-serif !important;
+  font-family: var(--font-presicav), sans-serif !important;
 }
 
 
