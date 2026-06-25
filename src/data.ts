@@ -440,3 +440,22 @@ export const BLOG_POSTS_DATA: BlogPost[] = [
     visualUrl: "motion"
   }
 ];
+
+export interface ServiceGridItem {
+  num: string;
+  name: string;
+  tagline: string;
+}
+
+export const SERVICES_GRID_DATA: ServiceGridItem[] = [
+  { num: "01", name: "Branding", tagline: "Crafting identities that are distinct, memorable and consistence" },
+  { num: "02", name: "Social Media", tagline: "Building and growing brand presence across platforms" },
+  { num: "03", name: "Graphic Design", tagline: "Designing visuals that communicate and captivate" },
+  { num: "04", name: "Motion Graphics/Video Editing", tagline: "Creating cinematic motion designs, visual effects, and high-impact video edits" },
+  { num: "05", name: "UIxUX & Web Development", tagline: "Designing aesthetic, high-performing websites with intuitive user journeys and seamless experiences that drive conversions" },
+  { num: "06", name: "Content Creation", tagline: "Creating strategic, high-quality content across formats – podcasts, webinars & AV’s designed to engage & perform." },
+  { num: "07", name: "SEO/GEO", tagline: "Driving organic visibility and long-term search performance" },
+  { num: "08", name: "Paid Media", tagline: "Running high-performance campaigns on Google, Meta, and beyond" },
+  { num: "09", name: "Events", tagline: "Conceptualising and executing brand events that leave lasting impressions" }
+];
+

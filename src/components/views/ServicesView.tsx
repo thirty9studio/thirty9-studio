@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Layers, Monitor, Cpu, TrendingUp, Sparkles, MoveRight, ChevronDown } from "lucide-react";
 import { ServiceCategory } from "../../types";
-import { PROCESS_STEPS } from "../../data";
+import { PROCESS_STEPS, SERVICES_GRID_DATA } from "../../data";
+import { CYLINDER_HEADINGS } from "../../data/cylinderHeadings";
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, MotionValue, useMotionValue, animate } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
 import GlitchHeading from "../GlitchHeading";
@@ -35,15 +36,14 @@ function getCategoryIcon(iconName: string, className = "w-6 h-6 text-[#e9262a]")
 // ============================================================================
 interface CylinderItemProps {
   key?: React.Key;
-  item: ServiceCategory;
+  item: string;
   index: number;
   animatedIndex: MotionValue<number>;
   totalItems: number;
   itemHeight: number;
-  onClick: () => void;
 }
 
-function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight, onClick }: CylinderItemProps) {
+function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight }: CylinderItemProps) {
   // Track the raw distance of this item from the current scroll-focus point
   const distance = useTransform(animatedIndex, (p) => {
     return index - p;
@@ -84,7 +84,6 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight, onCl
 
   return (
     <motion.div
-      onClick={onClick}
       style={{
         opacity,
         scaleY,
@@ -96,9 +95,9 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight, onCl
         justifyContent: "center",
         transformOrigin: "center",
       }}
-      className="text-4xl md:text-6xl lg:text-7xl font-extrabold uppercase tracking-tighter font-sans cursor-pointer select-none transition-colors duration-300 leading-none text-center"
+      className="text-[clamp(1rem,4.5vw,3rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-tight text-center px-4 w-full"
     >
-      {item.name}
+      {item}
     </motion.div>
   );
 }
@@ -204,7 +203,7 @@ export default function ServicesView({
       if (Math.abs(deltaAccumulator.current) >= 50) {
         if (deltaAccumulator.current > 0) {
           // Scroll Down
-          if (activeIndex < services.length - 1) {
+          if (activeIndex < CYLINDER_HEADINGS.length - 1) {
             setActiveIndex((prev) => prev + 1);
             lastScrollTime.current = now;
           } else {
@@ -235,7 +234,7 @@ export default function ServicesView({
     return () => {
       window.removeEventListener("wheel", handleWheel);
     };
-  }, [activeIndex, isLocked, services.length]);
+  }, [activeIndex, isLocked, CYLINDER_HEADINGS.length]);
 
   // Intercept touch events on mobile devices for swiping categories (desktop only)
   const touchStartY = useRef(0);
@@ -262,7 +261,7 @@ export default function ServicesView({
       if (Math.abs(deltaY) >= 30) {
         if (deltaY > 0) {
           // Swipe up (scroll down)
-          if (activeIndex < services.length - 1) {
+          if (activeIndex < CYLINDER_HEADINGS.length - 1) {
             setActiveIndex((prev) => prev + 1);
             lastScrollTime.current = now;
           } else {
@@ -296,7 +295,7 @@ export default function ServicesView({
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
     };
-  }, [activeIndex, isLocked, services.length]);
+  }, [activeIndex, isLocked, CYLINDER_HEADINGS.length]);
 
   // Listen for scroll events to lock when the cylinder section is scrolled into top of viewport
   useEffect(() => {
@@ -339,7 +338,7 @@ export default function ServicesView({
         // If scrolling up and the cylinder container's top reaches the top of the viewport
         else if (rect.top <= thresholdTop && rect.top >= thresholdBottom && lenis.direction === -1 && window.scrollY > 200) {
           setIsLocked(true);
-          setActiveIndex(services.length - 1);
+          setActiveIndex(CYLINDER_HEADINGS.length - 1);
           lenis.stop();
           lenis.scrollTo(container, { immediate: true });
         }
@@ -348,7 +347,7 @@ export default function ServicesView({
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [isLocked, services.length]);
+  }, [isLocked, CYLINDER_HEADINGS.length]);
 
   const handleItemClick = (index: number) => {
     setActiveIndex(index);
@@ -424,21 +423,20 @@ export default function ServicesView({
                 maskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
                 WebkitMaskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)"
               }}
-              className="flex w-full relative overflow-hidden flex-col justify-center"
+              className="flex w-full relative overflow-hidden flex-col justify-start"
             >
               <motion.div
                 style={{ y: translateY }}
                 className="flex flex-col select-none items-center"
               >
-                {services.map((item, idx) => (
+                {CYLINDER_HEADINGS.map((item, idx) => (
                   <CylinderItem
-                    key={item.id}
+                    key={item}
                     item={item}
                     index={idx}
                     animatedIndex={animatedIndex}
-                    totalItems={services.length}
+                    totalItems={CYLINDER_HEADINGS.length}
                     itemHeight={dimensions.itemHeight}
-                    onClick={() => handleItemClick(idx)}
                   />
                 ))}
               </motion.div>
@@ -457,24 +455,17 @@ export default function ServicesView({
 
           <div className="max-w-7xl mx-auto relative z-10">
             {/* Section label */}
-            <div className="mb-8">
-              <span className="text-[9px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-                // OUR SERVICES
+            <div className="mb-10 text-left space-y-2">
+              <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-black block">
+                WHAT WE OFFER
               </span>
+              <h2 className="text-3xl md:text-5xl font-serif font-normal italic text-white tracking-tight leading-none">
+                Multiple services, one studio
+              </h2>
             </div>
             {/* Full-width 9 services list */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
-              {[
-                { num: "01", name: "Branding", tagline: "Meticulous brand strategy and visual identity systems." },
-                { num: "02", name: "Graphic Design", tagline: "Premium print and digital visual asset creation." },
-                { num: "03", name: "Content Strategy", tagline: "Structured narratives that command audience attention." },
-                { num: "04", name: "Content Creation", tagline: "High-fidelity content engineered for impact." },
-                { num: "05", name: "UI/UX Design", tagline: "Precision-crafted interfaces and digital experiences." },
-                { num: "06", name: "Website Development", tagline: "High-performance websites built with technical rigour." },
-                { num: "07", name: "Motion Graphics", tagline: "Cinematic animations and visual motion systems." },
-                { num: "08", name: "Video Creation", tagline: "Compelling video production from concept to delivery." },
-                { num: "09", name: "Event Design & Activations", tagline: "Immersive spatial experiences and branded events." },
-              ].map((item, pIdx) => (
+              {SERVICES_GRID_DATA.map((item, pIdx) => (
                 <motion.div
                   key={item.num}
                   initial={{ opacity: 0, x: -20 }}
