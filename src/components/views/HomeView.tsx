@@ -2067,7 +2067,7 @@ export default function HomeView({
         <HeroVideoBackground />
 
         <div 
-          className="max-w-4xl mx-auto w-full flex flex-col items-center justify-center text-center relative z-10 font-sans px-6 pt-24 pb-24"
+          className="max-w-4xl mx-auto w-full flex flex-col items-center justify-center text-center relative z-10 font-sans px-6 pt-6 pb-24"
         >
           {/* CENTER TEXT BLOCK */}
           
