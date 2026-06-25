@@ -1561,6 +1561,7 @@ interface HomeViewProps {
   motionImg: string;
   language?: "EN" | "HI";
   isLoaderDone?: boolean;
+  isPortalStarted?: boolean;
 }
 
 export default function HomeView({
@@ -1575,7 +1576,8 @@ export default function HomeView({
   uiuxImg,
   motionImg,
   language = "EN",
-  isLoaderDone = false
+  isLoaderDone = false,
+  isPortalStarted = false
 }: HomeViewProps) {
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1824,7 +1826,7 @@ export default function HomeView({
     });
 
     // Only start the entrance animation if the loader is complete!
-    if (!isLoaderDone) return;
+    if (!isPortalStarted) return;
 
     let anim: gsap.core.Tween | null = null;
 
@@ -1859,93 +1861,88 @@ export default function HomeView({
       clearTimeout(timeoutId);
       if (anim) anim.kill();
     };
-  }, [isLoaderDone, language]);
+  }, [isPortalStarted, language]);
 
   // ScrollTrigger Exit Animation: Lock/pin on scroll with exit zoom animation, split by viewport
   useEffect(() => {
     if (!isLoaderDone) return;
 
-    let mm: any = null;
-    let refreshTimer: NodeJS.Timeout | null = null;
+    const hero = heroSectionRef.current;
+    const heading = headingRef.current;
+    if (!hero || !heading) return;
 
-    // Delay initialization slightly to let page transitions settle and avoid layout jumps on page load
-    const initTimer = setTimeout(() => {
-      const hero = heroSectionRef.current;
-      const heading = headingRef.current;
-      if (!hero || !heading) return;
+    const mm = gsap.matchMedia();
 
-      mm = gsap.matchMedia();
-
-      // Desktop/Tablet: Pin the section and zoom/fade heading with pinSpacing: false for parallax slide-over
-      mm.add("(min-width: 768px)", () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "+=130%", // Pin for longer to allow ultra-smooth gradual exit zoom
-            scrub: true,
-            pin: true,
-            pinSpacing: false, // Allows subsequent sections to slide over (parallax overlay)
-            anticipatePin: 1,
-          }
-        });
-
-        // Zoom and fade out heading smoothly over 75% of the scroll
-        tl.to(heading, {
-          scale: 7.5, // High final scale for complete screen-exit, but scaled smoothly
-          opacity: 0,
-          duration: 0.75,
-          ease: "power2.in" // Ease-in curve starts slow and accelerates, preventing initial scrolling jumps
-        });
-
-        // Keep pinned and empty for the remaining 25% of scroll while next section slides up
-        tl.to({}, { duration: 0.25 });
-
-        return () => {
-          tl.kill();
-        };
+    // Desktop/Tablet: Pin the section and zoom/fade heading with pinSpacing: false for parallax slide-over
+    mm.add("(min-width: 768px)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "+=130%", // Pin for longer to allow ultra-smooth gradual exit zoom
+          scrub: true,
+          pin: true,
+          pinSpacing: false, // Allows subsequent sections to slide over (parallax overlay)
+          anticipatePin: 1,
+        }
       });
 
-      // Mobile: Pin the section but with a lower zoom scale and shorter trigger for fluid touch scroll
-      mm.add("(max-width: 767px)", () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "+=110%", // Extended pin for mobile touch screens to smooth momentum scrolls
-            scrub: true,
-            pin: true,
-            pinSpacing: false, // Parallax slide-over on mobile too
-            anticipatePin: 1,
-          }
-        });
-
-        // Zoom and fade out heading smoothly over 75% of mobile scroll
-        tl.to(heading, {
-          scale: 2.8, // Slightly lower final scale for fluid mobile momentum scroll
-          opacity: 0,
-          duration: 0.75,
-          ease: "power2.in" // Ease-in curve for smooth initial scroll transition
-        });
-
-        tl.to({}, { duration: 0.25 });
-
-        return () => {
-          tl.kill();
-        };
+      // Zoom and fade out heading smoothly over 75% of the scroll
+      tl.to(heading, {
+        scale: 7.5, // High final scale for complete screen-exit, but scaled smoothly
+        opacity: 0,
+        duration: 0.75,
+        ease: "power2.in" // Ease-in curve starts slow and accelerates, preventing initial scrolling jumps
       });
 
-      // Refresh ScrollTrigger to ensure correct height mapping after layout settling
-      refreshTimer = setTimeout(() => {
-        ScrollTrigger.refresh();
-      }, 300);
+      // Keep pinned and empty for the remaining 25% of scroll while next section slides up
+      tl.to({}, { duration: 0.25 });
 
-    }, 150);
+      return () => {
+        tl.kill();
+      };
+    });
+
+    // Mobile: Pin the section but with a lower zoom scale and shorter trigger for fluid touch scroll
+    mm.add("(max-width: 767px)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "+=110%", // Extended pin for mobile touch screens to smooth momentum scrolls
+          scrub: true,
+          pin: true,
+          pinSpacing: false, // Parallax slide-over on mobile too
+          anticipatePin: 1,
+        }
+      });
+
+      // Zoom and fade out heading smoothly over 75% of mobile scroll
+      tl.to(heading, {
+        scale: 2.8, // Slightly lower final scale for fluid mobile momentum scroll
+        opacity: 0,
+        duration: 0.75,
+        ease: "power2.in" // Ease-in curve for smooth initial scroll transition
+      });
+
+      tl.to({}, { duration: 0.25 });
+
+      return () => {
+        tl.kill();
+      };
+    });
+
+    // Synchronously refresh ScrollTrigger
+    ScrollTrigger.refresh();
+
+    // Schedule a layout-settled refresh in requestAnimationFrame
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
 
     return () => {
-      clearTimeout(initTimer);
-      if (refreshTimer) clearTimeout(refreshTimer);
-      if (mm) mm.revert();
+      cancelAnimationFrame(rafId);
+      mm.revert();
     };
   }, [isLoaderDone]);
 

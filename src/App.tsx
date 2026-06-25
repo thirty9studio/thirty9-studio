@@ -117,6 +117,14 @@ export default function App() {
     };
   }, []);
 
+  // Disable automatic scroll restoration on load and force scroll to top
+  useEffect(() => {
+    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
   // Initialize unified Lenis momentum physics smooth-scrolling engine for buttery fluid zoom parallax
   useEffect(() => {
     const lenisInstance = new Lenis({
@@ -137,6 +145,9 @@ export default function App() {
     rafId = requestAnimationFrame(updateLenis);
 
     (window as any).lenis = lenisInstance;
+
+    // Immediately stop Lenis scroll on mount as preloader is active
+    lenisInstance.stop();
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -570,17 +581,28 @@ export default function App() {
     canonicalEl.setAttribute('href', canonicalUrl);
   }, [currentTab]);
 
-  // Pause scrolling momentum when a immersive modal panel is opened
+  // Lock body scroll and Lenis during preloader phase and project details modal overlay
   useEffect(() => {
     const lenis = (window as any).lenis;
-    if (lenis) {
+    if (transitionState !== "done") {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      if (lenis) lenis.stop();
+    } else {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
       if (selectedProject) {
-        lenis.stop();
+        document.body.style.overflow = "hidden";
+        if (lenis) lenis.stop();
       } else {
-        lenis.start();
+        if (lenis) lenis.start();
       }
     }
-  }, [selectedProject]);
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
+  }, [transitionState, selectedProject]);
 
 
   return (
@@ -649,7 +671,8 @@ export default function App() {
                     uiuxImg={uxMockup}
                     motionImg={motionMockup}
                     language={language}
-                    isLoaderDone={transitionState !== "loading"}
+                    isLoaderDone={transitionState === "done"}
+                    isPortalStarted={transitionState !== "loading"}
                   />
                 )}
                 {currentTab === "services" && (
