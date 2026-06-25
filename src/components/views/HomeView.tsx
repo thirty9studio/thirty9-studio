@@ -2076,7 +2076,7 @@ export default function HomeView({
             <div className="w-full flex flex-col items-center">
               <h1 
                 ref={headingRef}
-                className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center z-20 relative max-w-4xl mx-auto will-change-transform"
+                className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline home-hero-headline text-center z-20 relative max-w-4xl mx-auto will-change-transform"
                 style={{ perspective: 1000, transformStyle: "preserve-3d" }}
               >
                 {(language === "HI" 
@@ -2108,7 +2108,7 @@ export default function HomeView({
                     duration: 25,
                     repeat: Infinity,
                   }}
-                  className="flex items-center gap-6 whitespace-nowrap text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold w-max"
+                  className="flex items-center gap-6 whitespace-nowrap text-[10px] home-hero-subheadline tracking-[0.3em] text-[#e9262a] uppercase font-normal w-max"
                 >
                   {[
                     "BRANDING", "GRAPHIC DESIGN", "MOTION GRAPHIC DESIGN", "UI/UX", 
