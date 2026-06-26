@@ -36,7 +36,7 @@ export const PROJECTS_DATA: Project[] = [
     id: "synapse-cinematic",
     title: "SYNAPSE CINEMATIC",
     category: "Motion",
-    tagline: "Dynamic fluid-silk cinematic animations for an award-winning tech brand keynote.",
+    tagline: "Dynamic fluid–silk cinematic animations for an award–winning tech brand keynote.",
     description: "Designing the opening titles and custom ambient liquid silk transitions representing data flows through neural nodes.",
     challenge: "Normal particle animations lack weight and luxury feel. Synapse demanded a cinematic sequence that feels physically heavy, elite, and organically beautiful to launch their annual hardware showcase.",
     approach: "We simulated rich obsidian and glowing crimson liquid silk ribbons flowing through empty space, combining physical-material characteristics with cybernetic wireframe underlays.",
@@ -48,11 +48,11 @@ export const PROJECTS_DATA: Project[] = [
     id: "veloce-motors",
     title: "VELOCE LAUNCH",
     category: "Campaigns",
-    tagline: "Futuristic high-end launch production for the premium electric hypercar category.",
-    description: "Multi-channel high-concept campaign bridging physical events in Mumbai and digital experiences across global markets.",
-    challenge: "Introduce India's first boutique electric hypercar into a market dominated by traditional heritage luxury auto-makers, using zero conventional marketing templates.",
-    approach: "We formulated a high-intensity teaser campaign under the theme: 'Power Is Silent.' We launched with physical invitations containing obsidian-coated key-fobs and custom digital portals.",
-    result: "The entire premium allocation sold out in hours, and the campaign earned critical praise for its strategic minimalism and cinema-level storytelling.",
+    tagline: "Futuristic high–end launch production for the premium electric hypercar category.",
+    description: "Multi–channel high–concept campaign bridging physical events in Mumbai and digital experiences across global markets.",
+    challenge: "Introduce India's first boutique electric hypercar into a market dominated by traditional heritage luxury auto–makers, using zero conventional marketing templates.",
+    approach: "We formulated a high-intensity teaser campaign under the theme: 'Power Is Silent.' We launched with physical invitations containing obsidian-coated key–fobs and custom digital portals.",
+    result: "The entire premium allocation sold out in hours, and the campaign earned critical praise for its strategic minimalism and cinema–level storytelling.",
     visualUrl: "https://picsum.photos/seed/veloce/1200/800",
     metrics: ["25k+ Priority pre-orders", "100% Limited edition sold out", "12M+ High-net-worth reach"]
   },
@@ -60,8 +60,8 @@ export const PROJECTS_DATA: Project[] = [
     id: "genesis-keynote",
     title: "GENESIS EVENT",
     category: "Events",
-    tagline: "Curating a cyber-minimalist VR activation for decentral-computing tech leaders.",
-    description: "Interactive workspace experience setup, hybrid set design, and real-time volumetric projection displays.",
+    tagline: "Curating a cyber–minimalist VR activation for decentral–computing tech leaders.",
+    description: "Interactive workspace experience setup, hybrid set design, and real–time volumetric projection displays.",
     challenge: "Create a technical gathering that doesn't feel like a standard technology trade show. The environment needed to act as an immersive, museum-grade art exhibition.",
     approach: "Built on high-contrast black backdrops, we used physical laser light sculptures, real-time spatial sensors, and glassmorphic viewing structures to form a fully immersive, tactile tech installation.",
     result: "Over 12,000 global participants attended virtually and physically, setting a new paradigm for premium technology event aesthetics.",
@@ -72,7 +72,7 @@ export const PROJECTS_DATA: Project[] = [
     id: "zenith-experience",
     title: "ZENITH DESIGN",
     category: "Web Design",
-    tagline: "An editorial-grade responsive portal for ultra-luxury residential properties in Mumbai.",
+    tagline: "An editorial–grade responsive portal for ultra–luxury residential properties in Mumbai.",
     description: "Interactive 3D real estate mapping, cinematic transitions, and fluid editorial scrolling typography.",
     challenge: "Classic real estate platforms overwhelm buyers with technical spreadsheets and repetitive templates. Zenith needed an artistic, digital tour experience that treats homes as priceless artworks.",
     approach: "We used large fluid typography, dynamic asymmetrical layouts, and slide-to-reveal imagery that responds smoothly to scroll-state movements, making exploration extremely pleasant.",
@@ -84,7 +84,7 @@ export const PROJECTS_DATA: Project[] = [
     id: "website-project",
     title: "WEBSITE",
     category: "UI/UX",
-    tagline: "A clean custom-coded responsive experience.",
+    tagline: "A clean custom–coded responsive experience.",
     description: "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception.",
     challenge: "",
     approach: "",
@@ -110,8 +110,8 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
       {
         id: "graphic-design",
         title: "Graphic Design",
-        description: "Exceptional print layouts, bespoke corporate visual assets, tailored iconographies, high-end pitch decks, and luxury brand assets of ultimate detail.",
-        deliverables: ["Premium Brand Stationery", "Custom Illustration Bundles", "Ultra-Modern Deck Collaterals", "Sartorial Editorial Systems"]
+        description: "Exceptional print layouts, bespoke corporate visual assets, tailored iconographies, high–end pitch decks, and luxury brand assets of ultimate detail.",
+        deliverables: ["Premium Brand Stationery", "Custom Illustration Bundles", "Ultra–Modern Deck Collaterals", "Sartorial Editorial Systems"]
       }
     ]
   },
@@ -130,8 +130,8 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
       {
         id: "content-creation",
         title: "Content Creation",
-        description: "High-end copywriting, narrative storytelling, editorial-grade articles, and copy platforms for sovereign brand authority.",
-        deliverables: ["Luxury Brand Copy Guides", "Editorial Strategic Articles", "Newsletter Suites", "High-Converting Landers Copy"]
+        description: "High–end copywriting, narrative storytelling, editorial–grade articles, and copy platforms for sovereign brand authority.",
+        deliverables: ["Luxury Brand Copy Guides", "Editorial Strategic Articles", "Newsletter Suites", "High–Converting Landers Copy"]
       }
     ]
   },
@@ -144,34 +144,34 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
       {
         id: "uiux-design",
         title: "UI/UX Design",
-        description: "Drafting user journeys, modular wireframes, sleek high-fidelity application screens, and custom component sets designed for responsiveness.",
+        description: "Drafting user journeys, modular wireframes, sleek high–fidelity application screens, and custom component sets designed for responsiveness.",
         deliverables: ["Deep User Journey Mapping", "Interactive UX Workspace Prototyping", "Design System UI Kits", "Developer Hand-off Specifications"]
       },
       {
         id: "web-development-sub",
         title: "Website Development",
         description: "Building fluid, responsive web portals using modern React, clean Tailwind/CSS layouts, and custom code architecture.",
-        deliverables: ["Production-Ready React Codebases", "Optimized Web Integration", "Client-Side App Architecture", "Speed & Performance Audits"]
+        deliverables: ["Production–Ready React Codebases", "Optimized Web Integration", "Client–Side App Architecture", "Speed & Performance Audits"]
       }
     ]
   },
   {
     id: "motion-graphics",
     name: "Motion Graphics",
-    description: "Movement has a way of capturing attention and holding onto it. Through animation, videos, and motion-led storytelling, we create impactful visuals that communicate with rhythm and purpose.",
+    description: "Movement has a way of capturing attention and holding onto it. Through animation, videos, and motion–led storytelling, we create impactful visuals that communicate with rhythm and purpose.",
     icon: "TrendingUp",
     services: [
       {
         id: "motion-graphics-sub",
         title: "Motion Graphics",
-        description: "Exquisite high-definition video assets, cinematic ribbons, liquid-physics transitions, and kinetic typeface animations for keynotes.",
+        description: "Exquisite high–definition video assets, cinematic ribbons, liquid–physics transitions, and kinetic typeface animations for keynotes.",
         deliverables: ["Creative Keynote Sequences", "Typographical Motion Toolkits", "Procedural 3D Simulating Assets", "Interactive Screen Defocus Kinetics"]
       },
       {
         id: "video-creation",
         title: "Video Creation",
-        description: "High-concept video production, visual editing, color grading, and dynamic reels showing brand philosophy.",
-        deliverables: ["Promotional Showreel Cuts", "Social Media Videography", "Pristine Audio Integration", "High-End Corporate Overviews"]
+        description: "High–concept video production, visual editing, color grading, and dynamic reels showing brand philosophy.",
+        deliverables: ["Promotional Showreel Cuts", "Social Media Videography", "Pristine Audio Integration", "High–End Corporate Overviews"]
       }
     ]
   },
@@ -184,12 +184,12 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
       {
         id: "event-design",
         title: "Event Design",
-        description: "Designing corporate launch settings, immersive volumetric displays, physical-virtual hybrid meets, and custom exhibit displays.",
+        description: "Designing corporate launch settings, immersive volumetric displays, physical–virtual hybrid meets, and custom exhibit displays.",
         deliverables: ["Interactive Venue Blueprints", "Volumetric Experience Projections", "Material & Lighting Guidelines", "Event Flow Orchestration Plans"]
       },
       {
         id: "on-ground-activations",
-        title: "On-Ground Activations",
+        title: "On–Ground Activations",
         description: "Tactile experiential setups, laser light installations, spatial interactive sensors, and physical brand experiences.",
         deliverables: ["Laser Installation Scaffolding", "Sensor Integration Scripts", "Exhibition Floor Management", "Premium VIP Activation Collateral"]
       }
@@ -200,7 +200,7 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
 export const STUDIO_STATS = [
   { value: "15+ years", label: "in business", suffix: "" },
   { value: "25+ Clients", label: "Served Globally", suffix: "" },
-  { value: "9+ Campaigns", label: "Delivered end-to-end", suffix: "" },
+  { value: "9+ Campaigns", label: "Delivered end–to–end", suffix: "" },
   { value: "5+ industries", label: "Worked across.", suffix: "" }
 ];
 
@@ -209,7 +209,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     step: "01",
     name: "DISCOVER & AUDIT",
     tagline: "Excavating the truth behind your current position.",
-    description: "We begin not with moodboards, but with exhaustive structural deep-dives. We analyze your industry’s current design landscape, map structural deficits, and reveal the authentic core of your vision.",
+    description: "We begin not with moodboards, but with exhaustive structural deep–dives. We analyze your industry’s current design landscape, map structural deficits, and reveal the authentic core of your vision.",
     details: ["Audit of all current brand assets", "Competitor visual styling audit", "Core positioning definition sessions", "Strategic risk-management maps"]
   },
   {
@@ -217,7 +217,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     name: "STRATEGIZE & CONSTRUCT",
     tagline: "The architecture behind tomorrow's identity.",
     description: "Creative styling without conceptual architecture is mere decoration. We draft a robust content strategy, choose appropriate visual palettes, and formulate distinct competitive posturing.",
-    details: ["Audit of all current brand assets", "Competitor visual styling audit", "Comprehensive voice and messaging boards", "Strategic risk-management maps"]
+    details: ["Audit of all current brand assets", "Competitor visual styling audit", "Comprehensive voice and messaging boards", "Strategic risk–management maps"]
   },
   {
     step: "03",
@@ -230,14 +230,14 @@ export const PROCESS_STEPS: ProcessStep[] = [
     step: "04",
     name: "BUILD & STRIP AWAY",
     tagline: "Coding with strict discipline and high density.",
-    description: "We translate design prototypes into lightning-fast reality. No bloated theme templates or sluggish code packages. We compile pure, fast, beautiful digital assets built for extreme speed.",
+    description: "We translate design prototypes into lightning–fast reality. No bloated theme templates or sluggish code packages. We compile pure, fast, beautiful digital assets built for extreme speed.",
     details: ["Pixel-perfect CSS & SVG setups", "Responsive client state integration", "Custom server-side API scripting", "Volumetric simulation fine-tuning"]
   },
   {
     step: "05",
     name: "LAUNCH TO THE SPHERE",
     tagline: "Releasing into the wild with calculated authority.",
-    description: "An elegant launch requires immaculate execution. We test cross-device fluidity, configure CDN networks, and establish complete operational safety checklists so your brand lands with maximum weight.",
+    description: "An elegant launch requires immaculate execution. We test cross–device fluidity, configure CDN networks, and establish complete operational safety checklists so your brand lands with maximum weight.",
     details: ["Domain & DNS routing config", "Asset packaging for distribution", "Interactive media performance testing", "Detailed on-site experience testing"]
   },
   {

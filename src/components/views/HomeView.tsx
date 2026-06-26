@@ -560,10 +560,17 @@ function AnimatedCounter({ value, label, desc }: AnimatedCounterProps) {
   const isInView = useInView(ref, { once: true, margin: "-50px" });
   const [count, setCount] = useState(0);
   
-  // Parse numeric prefix/middle and non-numeric suffix
-  const match = value.match(/^([0-9.]+)(.*)$/);
-  const target = match ? parseFloat(match[1]) : 0;
-  const suffix = match ? match[2] : "";
+  // Parse numeric prefix (e.g. 15+) and label word (e.g. years)
+  const match = value.match(/^([0-9.]+(?:\+|-|%)?)\s*(.*)$/);
+  const targetMatch = value.match(/^([0-9.]+)/);
+  const target = targetMatch ? parseFloat(targetMatch[1]) : 0;
+  
+  const numberPart = match ? match[1] : "0";
+  const textPart = match ? match[2] : "";
+  
+  // Extract symbol (e.g. +) from numberPart
+  const symbolMatch = numberPart.match(/[+\-%x]+$/);
+  const symbol = symbolMatch ? symbolMatch[0] : "";
   
   useEffect(() => {
     if (!isInView) return;
@@ -591,21 +598,32 @@ function AnimatedCounter({ value, label, desc }: AnimatedCounterProps) {
   }, [isInView, target]);
 
   const formattedCount = target % 1 === 0 ? Math.floor(count) : count.toFixed(1);
+  const displayNumber = isInView ? `${formattedCount}${symbol}` : `0${symbol}`;
+  
+  // Dynamically replace any standard hyphens with en-dashes to avoid font rendering glitches (e.g. ±)
+  const cleanedLabel = label.replace(/-/g, "–");
+  const cleanedDesc = desc ? desc.replace(/-/g, "–") : "";
 
   return (
-    <div ref={ref} className="flex flex-col gap-1.5 text-left">
+    <div ref={ref} className="flex flex-col gap-1 text-left w-full">
       {/* Number */}
       <span className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-none block">
-        {isInView ? `${formattedCount}${suffix}` : `0${suffix}`}
+        {displayNumber}
       </span>
+      {/* Suffix Label text (e.g. 'years', 'Campaigns') */}
+      {textPart && (
+        <span className="text-sm sm:text-base font-bold text-white uppercase tracking-wider block leading-tight mt-0.5">
+          {textPart}
+        </span>
+      )}
       {/* Label badge */}
-      <span className="text-[8px] sm:text-[9px] font-mono font-bold text-white uppercase tracking-widest bg-black/20 border border-white/20 px-2 py-0.5 rounded-full w-max">
-        {label}
+      <span className="text-[8px] sm:text-[9px] font-mono font-bold text-white uppercase tracking-widest bg-black/20 border border-white/20 px-2 py-0.5 rounded-full w-max mt-1">
+        {cleanedLabel}
       </span>
       {/* Description */}
-      {desc && (
-        <span className="text-[10px] sm:text-xs font-sans text-white/70 block font-light leading-relaxed">
-          {desc}
+      {cleanedDesc && (
+        <span className="text-[10px] sm:text-xs font-sans text-white/70 block font-light leading-relaxed mt-0.5">
+          {cleanedDesc}
         </span>
       )}
     </div>
@@ -2400,7 +2418,7 @@ export default function HomeView({
                 Built fresh, moving fast
               </motion.h3>
               <p className="text-white/90 text-sm leading-relaxed font-light max-w-md">
-                We design for high emotional resonance but monitor our execution with severe numeric auditing. We deploy ultra-light assets, optimized code stacks, and responsive architectures.
+                We design for high emotional resonance but monitor our execution with severe numeric auditing. We deploy ultra–light assets, optimized code stacks, and responsive architectures.
               </p>
             </div>
 
@@ -2486,7 +2504,7 @@ export default function HomeView({
               ref={ctaHeadingRef}
               className="text-4xl md:text-7xl font-black tracking-tight text-white uppercase leading-none text-editorial-headline text-center flex flex-wrap justify-center gap-x-[0.22em] gap-y-2"
             >
-              {"LET'S BUILD THE UNEXPECTED".split(" ").map((word, wIdx) => (
+              {"LET’S BUILD THE UNEXPECTED".split(" ").map((word, wIdx) => (
                 <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
                   <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
                     {word.split("").map((char, cIdx) => (
@@ -2516,7 +2534,7 @@ export default function HomeView({
             </h2>
           </div>
           <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
-            If you are ready to depart from boilerplate solutions and establish a timeless, custom-pilled legacy design, connect directly with our creative team.
+            If you are ready to depart from boilerplate solutions and establish a timeless, custom–pilled legacy design, connect directly with our creative team.
           </p>
           <div className="pt-4">
             <button

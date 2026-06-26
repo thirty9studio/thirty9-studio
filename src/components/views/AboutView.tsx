@@ -130,7 +130,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                       className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
-                      <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">CO-FOUNDER</span>
+                      <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">CO–FOUNDER</span>
                       <span className="text-white text-xs font-black uppercase tracking-tight block">Harsh Panchal</span>
                     </div>
                   </div>
