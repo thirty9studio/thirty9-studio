@@ -214,7 +214,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
                   key={tab.id}
                   id={`nav-tab-${tab.id}`}
                   onClick={() => setCurrentTab(tab.id)}
-                  className={`relative px-4 py-2.5 text-[10px] font-mono tracking-[0.2em] uppercase transition-all duration-300 rounded-full cursor-pointer font-medium ${
+                  className={`relative px-4 py-2.5 text-[10px] font-mono tracking-wider uppercase transition-all duration-300 rounded-full cursor-pointer font-medium ${
                     isActive ? "text-[#e9262a] font-semibold" : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -264,7 +264,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
             <button
               id={`header-start-journey`}
               onClick={() => setCurrentTab("contact")}
-              className="hidden sm:flex items-center gap-1.5 px-5 py-2.5 bg-white hover:bg-[#e9262a] text-[10px] text-black hover:text-white font-mono tracking-[0.18em] uppercase rounded-full transition-all duration-300 cursor-pointer shadow hover:shadow-lg font-medium"
+              className="hidden sm:flex items-center gap-1.5 px-5 py-2.5 bg-white hover:bg-[#e9262a] text-[10px] text-black hover:text-white font-mono tracking-wider uppercase rounded-full transition-all duration-300 cursor-pointer shadow hover:shadow-lg font-medium"
             >
               {language === "HI" ? "शुरुआत करें" : "Start Journey"}
               <ArrowUpRight className="w-3 h-3" />

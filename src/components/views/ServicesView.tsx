@@ -95,7 +95,7 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight }: Cy
         justifyContent: "center",
         transformOrigin: "center",
       }}
-      className="text-[clamp(1rem,4.5vw,3rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-tight text-center px-4 w-full"
+      className="text-[clamp(0.85rem,2.8vw,2.2rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-tight text-center px-4 w-full"
     >
       {item}
     </motion.div>
