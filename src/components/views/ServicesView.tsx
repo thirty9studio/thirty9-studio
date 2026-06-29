@@ -367,17 +367,17 @@ export default function ServicesView({
 
           <div className="space-y-4 w-full flex flex-col items-center justify-center">
             <GlitchHeading
-              text="Our Capabilities // We merge creative vision with technical execution."
+              text="Your Next Chapter Starts Here."
               as="h1"
               className="text-4xl sm:text-6xl md:text-7xl font-black text-white uppercase tracking-tight max-w-5xl leading-[1.05] text-center"
             />
             <p className="text-[#e9262a] text-sm sm:text-base font-mono uppercase tracking-wider font-bold max-w-3xl text-center mx-auto">
-              Designing tomorrow's sovereign brand identity through deep creative strategy, high-fidelity UI/UX, and cinematic motion graphics.
+              We transform ambitious ideas into brands people remember.
             </p>
           </div>
 
           <p className="text-zinc-400 text-base sm:text-lg font-light leading-relaxed max-w-4xl pt-2 text-center mx-auto">
-            Thirty9 Studio operates as a premium creative and technical execution engine. We construct digital products, luxury brand identities, cybernetic motion visuals, and high-performance acquisition pathways that command market presence. Below is a structured blueprint of our capabilities.
+            The future doesn't belong to brands that simply look good - it belongs to brands that connect, adapt and lead. Through strategy, creativity and technology, we build identities, experiences and campaigns that move businesses forward with confidence.
           </p>
 
           <div className="flex items-center justify-center gap-3 pt-6 text-zinc-500 font-mono text-[9px] uppercase tracking-widest select-none mx-auto">
