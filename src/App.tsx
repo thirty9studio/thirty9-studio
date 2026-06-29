@@ -86,7 +86,7 @@ export default function App() {
 
   // Initial project slug from URL (e.g. /projects/aether-carbon on page load)
   const initialProjectSlug = getProjectSlugFromPath(window.location.pathname);
-  
+
   // Custom Loading Animation Screen State
   const [loading, setLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -106,7 +106,7 @@ export default function App() {
     };
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseleave", handleMouseLeave);
-    
+
     // Dynamically expose the global mouse ref for sub-components like the spotlight reveal
     (window as any).globalMouseRef = globalMouseRef;
 
@@ -177,16 +177,16 @@ export default function App() {
     } catch (e) {
       console.warn("WebGL not supported for global backdrop, resorting to 2D canvas simulation.", e);
     }
-    
+
     let isWebGL = !!gl;
     let animationFrameId: number;
-    
+
     // Scale factor for heavy full-screen fragment shader rendering optimization.
     // Downscaling the rendering buffer to 30% of the screen size reduces pixel shading computations by 91%,
     // eliminating scroll and mouse lag completely. Hardware bilinear interpolation natively upscales
     // the soft gaseous liquid gradient back to full screen size with zero loss in visual quality.
     const resolutionScale = 0.3;
-    
+
     let width = window.innerWidth * resolutionScale;
     let height = window.innerHeight * resolutionScale;
     canvas.width = width;
@@ -371,11 +371,11 @@ export default function App() {
         gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
           -1, -1,
-           1, -1,
-          -1,  1,
-          -1,  1,
-           1, -1,
-           1,  1,
+          1, -1,
+          -1, 1,
+          -1, 1,
+          1, -1,
+          1, 1,
         ]), gl.STATIC_DRAW);
       }
     }
@@ -467,13 +467,13 @@ export default function App() {
 
     const startTime = Date.now();
     const duration = 2500; // 2.5 seconds (2500ms) duration
-    
+
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
       const pct = Math.min((elapsed / duration) * 100, 100);
-      
+
       setLoadProgress(Math.floor(pct));
-      
+
       // Gently scale loading text
       const textIdx = Math.floor((pct / 100) * loadingTexts.length);
       const safeIdx = Math.min(textIdx, loadingTexts.length - 1);
@@ -515,44 +515,44 @@ export default function App() {
     // Dynamic SEO Meta updates
     const tabMeta: Record<string, { title: string; desc: string }> = {
       "home": {
-        title: "Thirty9 Studio // Designing Tomorrow's Identity",
-        desc: "Thirty9 Studio is a premium creative agency based in Mumbai. We build luxury brand identities, high-fidelity UI/UX, and cinematic motion graphics."
+        title: "Thirty9 Studio | Creative Design & Branding  Agency",
+        desc: "Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression."
       },
       "services": {
-        title: "Services // Studio Capabilities & Creative Expertise",
-        desc: "Explore our full suite of creative services — branding, graphic design, UI/UX, web development, motion graphics, content strategy, and event design."
+        title: "Services - Design | Branding | Web Development",
+        desc: "Discover how we help brands through strategy, design, websites, content, and creative thinking."
       },
       "about-us": {
-        title: "About Us // Thirty9 Studio Genesis Story",
-        desc: "Discover the philosophy and creative minds behind Thirty9 Studio. Learn how our strategy and execution engine designs sovereign brand authority."
+        title: "About - Our Story | Thirty9 Studio",
+        desc: "Meet the people, ideas, and values behind Thirty9 Studio. Learn how our approach turns business goals into meaningful creative work."
       },
       "projects": {
-        title: "Portfolio Case Studies // Thirty9 Studio Design Gallery",
-        desc: "Explore our premium creative works, spatial activations, high-contrast console designs, and volumetric keynote projections."
+        title: "Branding Portfolio | Thirty9 Studio",
+        desc: "Explore our creativity across branding, websites, social media, and visual identity, created for businesses with ambitious ideas."
       },
       "careers": {
-        title: "Careers // Join the Thirty9 Creative Alliance",
-        desc: "We search for perfectionists, brand strategists, front-end developers, and motion graphic designers to build the unexpected."
+        title: "Careers at Thirty9 Studio",
+        desc: "Join our team that values curiosity, collaboration, and work that makes an impact."
       },
       "blog": {
-        title: "Insight Blog Archives // Design Philosophy & Trends",
-        desc: "Deep assessing assessments of visual luxury structures, AEO & GEO search strategies, and algorithmic creative workflows."
+        title: "Branding Insights | Thirty9 Studio",
+        desc: "Read our thoughts on branding, creativity, design, and business, along with practical ideas to help brands grow with clarity."
       },
       "contact": {
-        title: "Contact Director // Book Discovery Booking Call",
-        desc: "Partner with Thirty9 Studio. Inquire directly to onboard your brand, schedule discovery calls, and outline custom layout specs."
+        title: "Contact | Get in touch - Thirty9 Studio Pvt Ltd",
+        desc: "We'd love to hear you out and explore how we can build something meaningful together."
       },
       "privacy-policy": {
-        title: "Privacy Policy // Thirty9 Secure Protocols",
-        desc: "Read our privacy guidelines, secure data collection specs, and operational security boundaries."
+        title: "Privacy Policy | Thirty9 Studio",
+        desc: "Learn how we collect, use, and protect the information you share while using the Thirty9 Studio website and services."
       },
       "terms-of-service": {
-        title: "Terms of Service // Thirty9 Legal Coordinates",
-        desc: "Review intellectual property agreements, liability limitations, and professional creative guidelines."
+        title: "Terms of Service | Thirty9 Studio",
+        desc: "Read the terms that govern your use of our website, services, content, and other information provided by Thirty9 Studio."
       },
       "sitemap": {
-        title: "HTML Sitemap // Directory Coordinates Map",
-        desc: "Portal directory map index of all active systems, index files, and navigation channels across the studio."
+        title: "Sitemap | Thirty9 Studio",
+        desc: "Browse every page on the Thirty9 Studio website, from services and projects to insights and company information."
       },
       "not-found": {
         title: "404 // Coordinate Out of Boundaries",
@@ -577,8 +577,24 @@ export default function App() {
       canonicalEl.setAttribute('rel', 'canonical');
       document.head.appendChild(canonicalEl);
     }
-    const canonicalUrl = `https://thirty9.studio${currentTab === "home" ? "" : `/${currentTab}`}`;
+    const canonicalUrl = `https://www.thirty9studio.com${currentTab === "home" ? "" : `/${currentTab}`}`;
     canonicalEl.setAttribute('href', canonicalUrl);
+
+    // Update OpenGraph & Twitter tags for dynamic SEO syncing
+    const ogTitleEl = document.querySelector('meta[property="og:title"]');
+    if (ogTitleEl) ogTitleEl.setAttribute('content', meta.title);
+
+    const ogDescEl = document.querySelector('meta[property="og:description"]');
+    if (ogDescEl) ogDescEl.setAttribute('content', meta.desc);
+
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalUrl);
+
+    const twitterTitleEl = document.querySelector('meta[name="twitter:title"]');
+    if (twitterTitleEl) twitterTitleEl.setAttribute('content', meta.title);
+
+    const twitterDescEl = document.querySelector('meta[name="twitter:description"]');
+    if (twitterDescEl) twitterDescEl.setAttribute('content', meta.desc);
   }, [currentTab]);
 
   // Lock body scroll and Lenis during preloader phase and project details modal overlay
@@ -609,10 +625,10 @@ export default function App() {
     <div className="bg-black text-white min-h-screen relative overflow-x-hidden font-sans select-none selection:bg-[#e9262a] selection:text-white">
       {/* Premium custom mouse rendering pointer */}
       <CustomCursor />
-      
+
       {/* 1. CINEMATIC BACKGROUND COMPONENT — ARTISTIC WEBGL SURFACE */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
-        <canvas 
+        <canvas
           ref={globalCanvasRef}
           className="absolute inset-0 w-full h-full opacity-100"
         />
@@ -765,8 +781,8 @@ export default function App() {
             <motion.div
               initial={{ rotateY: 0 }}
               animate={
-                transitionState === "portal" 
-                  ? { rotateY: -105, opacity: [1, 1, 0.9, 0] } 
+                transitionState === "portal"
+                  ? { rotateY: -105, opacity: [1, 1, 0.9, 0] }
                   : { rotateY: 0, opacity: 1 }
               }
               transition={{
@@ -780,9 +796,9 @@ export default function App() {
               {/* Luxury Inset Panel Border for tactile physical look */}
               <div className="absolute inset-8 sm:inset-12 border border-white/[0.02] pointer-events-none rounded-lg" />
               <div className="absolute inset-16 sm:inset-24 border border-white/[0.01] pointer-events-none rounded" />
-              
+
               {/* Symmetrical grid backdrop for left door */}
-              <div 
+              <div
                 className="absolute inset-0 opacity-[0.03] pointer-events-none"
                 style={{
                   backgroundImage: "linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px)",
@@ -798,7 +814,7 @@ export default function App() {
                   CREATIVE PATHWAYS // LVL39
                 </span>
               </div>
-              
+
               {/* Vertical blueprint divider light bleed detail with glow */}
               <div className="h-full w-[2px] bg-gradient-to-b from-transparent via-[#e9262a] to-transparent absolute right-0 top-0 shadow-[0_0_15px_rgba(233,38,42,0.95),_0_0_5px_rgba(233,38,42,0.8)]" />
             </motion.div>
@@ -807,8 +823,8 @@ export default function App() {
             <motion.div
               initial={{ rotateY: 0 }}
               animate={
-                transitionState === "portal" 
-                  ? { rotateY: 105, opacity: [1, 1, 0.9, 0] } 
+                transitionState === "portal"
+                  ? { rotateY: 105, opacity: [1, 1, 0.9, 0] }
                   : { rotateY: 0, opacity: 1 }
               }
               transition={{
@@ -828,9 +844,9 @@ export default function App() {
               {/* Luxury Inset Panel Border for tactile physical look */}
               <div className="absolute inset-8 sm:inset-12 border border-white/[0.02] pointer-events-none rounded-lg" />
               <div className="absolute inset-16 sm:inset-24 border border-white/[0.01] pointer-events-none rounded" />
-              
+
               {/* Symmetrical grid backdrop for right door */}
-              <div 
+              <div
                 className="absolute inset-0 opacity-[0.03] pointer-events-none"
                 style={{
                   backgroundImage: "linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px)",
@@ -841,7 +857,7 @@ export default function App() {
               <div className="absolute top-12 right-12 text-right hidden sm:block font-mono text-[8px] tracking-[0.2em] text-zinc-500 uppercase">
                 WELCOME // EXPLORE
               </div>
-              
+
               {/* Vertical blueprint divider light bleed detail with glow */}
               <div className="h-full w-[2px] bg-gradient-to-b from-transparent via-[#e9262a] to-transparent absolute left-0 top-0 shadow-[0_0_15px_rgba(233,38,42,0.95),_0_0_5px_rgba(233,38,42,0.8)]" />
             </motion.div>
@@ -859,7 +875,7 @@ export default function App() {
                   <div className="relative relative-3d-glow flex flex-col items-center justify-center bg-[#070707] border border-white/[0.035] rounded-3xl p-8 sm:p-12 md:p-14 shadow-[0_45px_95px_rgba(0,0,0,0.9)] text-center">
                     <div className="absolute inset-0 bg-gradient-to-b from-white/[0.01] to-transparent rounded-3xl pointer-events-none" />
                     <div className="absolute -inset-4 bg-[#e9262a]/15 rounded-full blur-[40px] pointer-events-none" />
-                    
+
                     <div className="relative z-10 text-white font-sans text-base sm:text-lg md:text-xl lg:text-2xl tracking-[0.05em] font-black uppercase leading-tight select-none">
                       Oh! So you are <br />
                       <span className="text-[#e9262a]">finally here.</span>
@@ -868,7 +884,7 @@ export default function App() {
                     {/* Slender progression track */}
                     <div className="mt-10 w-full flex flex-col items-center gap-3 relative z-10">
                       <div className="w-full h-[1.5px] bg-[#1a1a1a] overflow-hidden relative rounded-full">
-                        <div 
+                        <div
                           className="bg-[#e9262a] h-full transition-all duration-150 ease-out"
                           style={{ width: `${loadProgress}%` }}
                         />

@@ -146,6 +146,7 @@ export default function ClientTicker() {
                     src={client.image}
                     className="h-25 w-auto object-contain max-w-[200px] brightness-90 group-hover:brightness-100 transition-all duration-300"
                     alt={`${client.name} Logo`}
+                    title={`${client.name} Logo`}
                   />
                 </div>
               </div>

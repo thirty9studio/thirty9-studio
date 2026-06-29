@@ -198,6 +198,7 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
               <img
                 src={getImgUrl()}
                 alt={project.title}
+                title={project.title}
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"

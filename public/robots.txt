@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://thirty9.studio/sitemap.xml
+Sitemap: https://www.thirty9studio.com/sitemap.xml
