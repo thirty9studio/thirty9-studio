@@ -127,7 +127,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
 
   const handleShare = () => {
     try {
-      const url = window.location.href || "https://thirty9.studio";
+      const url = window.location.href || "https://www.thirty9studio.com";
       navigator.clipboard.writeText(url)
         .then(() => {
           setShowToast(true);

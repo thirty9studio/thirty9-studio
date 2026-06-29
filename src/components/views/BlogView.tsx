@@ -179,9 +179,9 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
                     <span className="flex items-center gap-1 text-zinc-400 font-semibold"><Clock className="w-3.5 h-3.5 text-[#e9262a]" /> {selectedPost.readTime}</span>
                   </div>
                   
-                  <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-sans leading-tight text-white uppercase">
+                  <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-sans leading-tight text-white uppercase">
                     {selectedPost.title}
-                  </h1>
+                  </h2>
                 </div>
 
                 {/* Cover representation graphic inside reading dialog */}

@@ -78,6 +78,7 @@ export default function TeamMemberModal({ member, onClose }: TeamMemberModalProp
               <img
                 src={member.image}
                 alt={member.name}
+                title={member.name}
                 referrerPolicy="no-referrer"
                 loading="eager"
                 className="w-full h-full object-cover grayscale opacity-[0.95] hover:opacity-100 transition-all duration-1000 scale-100 absolute inset-0 [backface-visibility:hidden] [transform:translateZ(0)]"

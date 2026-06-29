@@ -31,6 +31,7 @@ export default function Thirty9Logo({
       <img
         src={logoUrl}
         alt="Thirty9 Studio"
+        title="Thirty9 Studio"
         className={`${logoHeights[iconSize]} w-auto object-contain`}
       />
     </div>

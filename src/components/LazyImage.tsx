@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 interface LazyImageProps {
   src: string;
   alt: string;
+  title?: string;
   className?: string;
   wrapperClassName?: string;
   initial?: any;
@@ -15,6 +16,7 @@ interface LazyImageProps {
 export default function LazyImage({
   src,
   alt,
+  title,
   className = "",
   wrapperClassName = "",
   initial,
@@ -96,6 +98,7 @@ export default function LazyImage({
         <motion.img
           src={src}
           alt={alt}
+          title={title || alt}
           referrerPolicy="no-referrer"
           onLoad={() => setIsLoaded(true)}
           initial={{ opacity: 0, ...(initial || {}) }}

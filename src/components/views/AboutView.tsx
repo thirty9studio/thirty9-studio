@@ -61,9 +61,9 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
       {/* Background Parallax Watermark for aesthetic continuity */}
       <div className="absolute inset-x-0 top-16 pointer-events-none select-none z-0 opacity-[0.03] flex justify-center overflow-hidden">
         <Parallax speed={-4}>
-          <h1 className="text-[26vw] font-black tracking-widest text-zinc-800 uppercase whitespace-nowrap leading-none">
+          <div className="text-[26vw] font-black tracking-widest text-zinc-800 uppercase whitespace-nowrap leading-none">
             MANIFESTO
-          </h1>
+          </div>
         </Parallax>
       </div>
 
@@ -114,6 +114,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                     <img
                       src={aanandImg}
                       alt="Aanandi Lalla — Founder"
+                      title="Aanandi Lalla — Founder"
                       className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
@@ -127,6 +128,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                     <img
                       src={harshImg}
                       alt="Harsh Panchal — Co-Founder"
+                      title="Harsh Panchal — Co-Founder"
                       className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
@@ -241,6 +243,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                       key={hoveredMember.id}
                       src={hoveredMember.image}
                       alt={hoveredMember.name}
+                      title={hoveredMember.name}
                       referrerPolicy="no-referrer"
                       initial={{ opacity: 0, scale: 1.05 }}
                       animate={{ opacity: 0.95, scale: 1 }}
@@ -252,6 +255,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                     <img
                       src={team[0].image}
                       alt={team[0].name}
+                      title={team[0].name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover grayscale opacity-95 [backface-visibility:hidden] [transform:translateZ(0)]"
                     />

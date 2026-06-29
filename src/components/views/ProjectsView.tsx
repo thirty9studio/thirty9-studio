@@ -253,9 +253,9 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
       {/* Background Parallax Watermark for aesthetic grid continuity */}
       <div className="absolute inset-x-0 top-[600px] pointer-events-none select-none z-0 opacity-[0.03] flex justify-center overflow-hidden">
         <Parallax speed={-3}>
-          <h1 className="text-[26vw] font-black tracking-widest text-zinc-900 uppercase whitespace-nowrap leading-none" style={{ color: "rgb(24, 24, 27)" }}>
+          <div className="text-[26vw] font-black tracking-widest text-zinc-900 uppercase whitespace-nowrap leading-none" style={{ color: "rgb(24, 24, 27)" }}>
             ARCHIVES
-          </h1>
+          </div>
         </Parallax>
       </div>
 
@@ -272,7 +272,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
           </span>
           <GlitchHeading 
             text="Things we're really good at." 
-            as="h2" 
+            as="h1" 
             className="text-3xl sm:text-5xl font-black tracking-tight leading-none text-white text-editorial-headline font-sans max-w-4xl mx-auto" 
           />
           <p className="max-w-xl mx-auto text-sm sm:text-base text-zinc-350 leading-relaxed font-light font-sans">
