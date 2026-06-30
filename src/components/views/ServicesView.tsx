@@ -369,7 +369,7 @@ export default function ServicesView({
             <GlitchHeading
               text="Your Next Chapter Starts Here."
               as="h1"
-              className="text-4xl sm:text-6xl md:text-7xl font-black text-white uppercase tracking-tight max-w-5xl leading-[1.05] text-center"
+              className="text-4xl sm:text-6xl font-black text-white uppercase tracking-tight max-w-5xl leading-[1.05] text-center"
             />
             <p className="text-[#e9262a] text-sm sm:text-base font-mono uppercase tracking-wider font-bold max-w-3xl text-center mx-auto">
               We transform ambitious ideas into brands people remember.

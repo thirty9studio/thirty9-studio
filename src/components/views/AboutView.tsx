@@ -353,21 +353,28 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
             <div className="flex flex-wrap sm:flex-col items-start justify-start gap-x-[0.25em] gap-y-0 sm:gap-1">
               <div className="inline-flex sm:block">
                 <GlitchHeading 
-                  text="Whether it's a design, a campaign, a strategy," 
+                  text="Whether it's a design, a campaign," 
                   as="h2" 
                   className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
                 />
               </div>
               <div className="inline-flex sm:block">
                 <GlitchHeading 
-                  text="or a process, we like people who leave things" 
+                  text="a strategy, or a process, we like" 
                   as="h2" 
                   className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
                 />
               </div>
               <div className="inline-flex sm:block">
                 <GlitchHeading 
-                  text="better than they found them." 
+                  text="people who leave things better" 
+                  as="h2" 
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                />
+              </div>
+              <div className="inline-flex sm:block">
+                <GlitchHeading 
+                  text="than they found them." 
                   as="h2" 
                   className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
                 />
