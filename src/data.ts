@@ -1,4 +1,4 @@
-import { Project, ServiceCategory, TeamMember, CareerPosition, ProcessStep, BlogPost, Testimonial } from "./types";
+import { Project, ServiceCategory, TeamMember, CareerPosition, ProcessStep, BlogPost, Testimonial, WebsiteProject } from "./types";
 
 // Import generated premium images carefully
 import aanandiImg from "./assets/images/about-us/aanandi.jpeg";
@@ -86,9 +86,9 @@ export const PROJECTS_DATA: Project[] = [
     category: "UI/UX",
     tagline: "A clean custom–coded responsive experience.",
     description: "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception.",
-    challenge: "",
-    approach: "",
-    result: "",
+    challenge: "Most websites fail because they treat design and development as separate disciplines. Clients come to us after experiencing template fatigue — cookie-cutter layouts that look like everything else, slow load times that frustrate users, and interfaces that don't translate the brand's true identity into a digital experience worth remembering.",
+    approach: "We build every website from the ground up — no templates, no page builders, no shortcuts. Our process starts with deep brand immersion, mapping user journeys, and architecting information hierarchies. Then we hand-code every interaction, every animation, every responsive breakpoint. The result is a website that feels like a natural extension of the brand itself.",
+    result: "Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action.",
     visualUrl: "uiux",
     metrics: ["Fluid 60fps Scrolling", "Optimized Core Web Vitals", "Editorial Styling"]
   }
@@ -457,5 +457,53 @@ export const SERVICES_GRID_DATA: ServiceGridItem[] = [
   { num: "07", name: "SEO/GEO", tagline: "Driving organic visibility and long-term search performance" },
   { num: "08", name: "Paid Media", tagline: "Running high-performance campaigns on Google, Meta, and beyond" },
   { num: "09", name: "Events", tagline: "Conceptualising and executing brand events that leave lasting impressions" }
+];
+
+export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
+  {
+    id: "aluslim-india",
+    name: "Aluslim India",
+    url: "aluslimindia.com",
+    description: "A bespoke digital platform for premium aluminium window and door systems. Designed with high-contrast layouts, structural typography, and custom visual galleries showcasing architectural perfection.",
+    category: "Industrial",
+    techStack: ["React", "Vite", "Custom CSS", "Motion"],
+    screenshotUrl: "https://picsum.photos/seed/aluslim/1200/800"
+  },
+  {
+    id: "istreet-network",
+    name: "iStreet Network Limited",
+    url: "istreetnetwork.com",
+    description: "A high-performance digital hub for an innovative tech infrastructure and digital retail network. Features real-time network status indicators, structured responsive layouts, and an adaptive user interface.",
+    category: "Technology",
+    techStack: ["React", "TypeScript", "Vite", "Motion"],
+    screenshotUrl: "https://picsum.photos/seed/istreet-net/1200/800"
+  },
+  {
+    id: "byvtymudeti",
+    name: "Byvtymudeti",
+    url: "byvtymudeti.com",
+    description: "A creative lifestyle and retail directory showcase. Engineered with fluid scroll kinetics, clean responsive grids, and immersive visual storytelling elements built entirely from scratch.",
+    category: "Retail",
+    techStack: ["React", "Vite", "Lenis", "GSAP"],
+    screenshotUrl: "https://picsum.photos/seed/byvty/1200/800"
+  },
+  {
+    id: "kliq-store",
+    name: "Kliq Store",
+    url: "kliqstore.com",
+    description: "An immersive custom e-commerce portal engineered for premium lifestyle products. Features high-performance page loads, custom cart triggers, and an elegant dark visual aesthetic.",
+    category: "E-Commerce",
+    techStack: ["React", "Vite", "Motion", "Tailwind"],
+    screenshotUrl: "https://picsum.photos/seed/kliq/1200/800"
+  },
+  {
+    id: "medinovation",
+    name: "Medinovation",
+    url: "medinovation.in",
+    description: "A modern healthcare and medical technology interface. Engineered with accessibility focus, secure layouts, and clean typographic grids explaining complex medical hardware diagnostics.",
+    category: "Healthcare",
+    techStack: ["React", "TypeScript", "Vite", "Motion"],
+    screenshotUrl: "https://picsum.photos/seed/medi/1200/800"
+  }
 ];
 
