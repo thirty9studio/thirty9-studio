@@ -489,7 +489,7 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
   },
   {
     id: "kliq-store",
-    name: "Kliq Store",
+    name: "Kliq International",
     url: "kliqstore.com",
     description: "An immersive custom e-commerce portal engineered for premium lifestyle products. Features high-performance page loads, custom cart triggers, and an elegant dark visual aesthetic.",
     category: "E-Commerce",
@@ -504,6 +504,15 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     category: "Healthcare",
     techStack: ["React", "TypeScript", "Vite", "Motion"],
     screenshotUrl: "https://picsum.photos/seed/medi/1200/800"
+  },
+  {
+    id: "aus-wealth",
+    name: "AUS Wealth Management",
+    url: "auswm.com",
+    description: "A premium wealth management and financial advisory platform. Engineered with elegant data visualizations, secure client access portals, and high-performance financial tracking.",
+    category: "Finance",
+    techStack: ["Next.js", "TypeScript", "Tailwind", "Motion"],
+    screenshotUrl: "https://picsum.photos/seed/auswm/1200/800"
   }
 ];
 

@@ -1,11 +1,13 @@
 import React, { useRef, useState, useEffect } from "react";
 import { WebsiteProject } from "../../types";
-import { ChevronLeft, Globe, Monitor, Smartphone, Tablet, ChevronRight, Check, ArrowUpRight, ShieldCheck, Award, Activity, Code, Sparkles } from "lucide-react";
+import { ChevronLeft, Globe, Monitor, Smartphone, Tablet, ChevronRight, Check, ArrowUpRight, ShieldCheck, Award, Activity, Code, Sparkles, ChevronDown } from "lucide-react";
 import { motion, useScroll, useTransform, useSpring, AnimatePresence, useMotionValue } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import LazyImage from "../LazyImage";
 import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
+import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
+
 
 interface WebsiteCaseStudyViewProps {
   websites: WebsiteProject[];
@@ -85,6 +87,22 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   const [simulatorMode, setSimulatorMode] = useState<DeviceMode>("desktop");
   const [simulatorProjectIdx, setSimulatorProjectIdx] = useState(0);
   const activeProject = websites[simulatorProjectIdx];
+
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
 
 
   // Interactive Vitals Audit Simulator State
@@ -211,8 +229,8 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 </p>
               </div>
 
-              {/* Website Selector List */}
-              <div className="space-y-2 select-none">
+              {/* Website Selector List (Desktop) */}
+              <div className="hidden lg:block space-y-2 select-none">
                 {websites.map((site, index) => {
                   const isActive = simulatorProjectIdx === index;
                   return (
@@ -235,6 +253,62 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Website Selector Dropdown (Mobile) */}
+              <div className="block lg:hidden relative select-none" ref={dropdownRef}>
+                <button
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  className="w-full px-5 py-4 bg-zinc-950 border border-zinc-900 text-white rounded-xl flex items-center justify-between cursor-pointer focus:border-[#e9262a]/45 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono font-bold text-[#e9262a]">
+                      0{simulatorProjectIdx + 1}
+                    </span>
+                    <span className="text-xs font-black uppercase tracking-wide">
+                      {activeProject.name}
+                    </span>
+                  </div>
+                  <ChevronDown className={`w-4 h-4 text-zinc-550 transition-transform duration-300 ${isDropdownOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                <AnimatePresence>
+                  {isDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute left-0 right-0 mt-2 bg-zinc-950 border border-zinc-900 rounded-xl overflow-hidden shadow-2xl z-50 p-2 space-y-1 max-h-64 overflow-y-auto"
+                    >
+                      {websites.map((site, index) => {
+                        const isActive = simulatorProjectIdx === index;
+                        return (
+                          <button
+                            key={site.id}
+                            onClick={() => {
+                              setSimulatorProjectIdx(index);
+                              setIsDropdownOpen(false);
+                            }}
+                            className={`w-full px-4 py-3 rounded-lg text-left transition-colors duration-200 flex items-center justify-between cursor-pointer ${
+                              isActive
+                                ? "bg-[#e9262a]/10 text-white font-bold"
+                                : "text-zinc-450 hover:bg-zinc-900 hover:text-white"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className={`text-[10px] font-mono font-bold ${isActive ? "text-[#e9262a]" : "text-zinc-650"}`}>
+                                0{index + 1}
+                              </span>
+                              <span className="text-xs uppercase tracking-wide">{site.name}</span>
+                            </div>
+                            {isActive && <Check className="w-3.5 h-3.5 text-[#e9262a]" />}
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Active Website Detail Dossier Box */}
@@ -274,6 +348,18 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                         {tech}
                       </span>
                     ))}
+                  </div>
+
+                  <div className="pt-2">
+                    <a
+                      href={`https://${activeProject.url}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#e9262a] hover:bg-red-700 text-white rounded-lg transition-colors duration-250 text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer"
+                    >
+                      <span>VISIT LIVE SITE</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -385,17 +471,28 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                           : "rounded-b-lg"
                     }`}>
                       <div className="w-full h-full relative">
-                        <LazyImage
-                          src={
-                            simulatorMode === "desktop"
-                              ? activeProject.screenshotUrl
-                              : simulatorMode === "tablet"
-                                ? activeProject.screenshotUrl.replace("/1200/800", "/768/1024")
-                                : activeProject.screenshotUrl.replace("/1200/800", "/375/812")
-                          }
-                          alt={activeProject.name}
-                          className="w-full h-full object-cover object-top"
-                        />
+                        {activeProject.id === "kliq-store" ? (
+                          <video
+                            src={kliqVideo}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <LazyImage
+                            src={
+                              simulatorMode === "desktop"
+                                ? activeProject.screenshotUrl
+                                : simulatorMode === "tablet"
+                                  ? activeProject.screenshotUrl.replace("/1200/800", "/768/1024")
+                                  : activeProject.screenshotUrl.replace("/1200/800", "/375/812")
+                            }
+                            alt={activeProject.name}
+                            className="w-full h-full object-cover object-top"
+                          />
+                        )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
                       </div>
                     </div>
