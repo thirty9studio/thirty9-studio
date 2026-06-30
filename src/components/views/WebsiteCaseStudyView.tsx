@@ -167,7 +167,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* ================================================================ */}
       {/* 1. CINEMATIC PARALLAX HERO SECTION */}
       {/* ================================================================ */}
-      <div ref={heroRef} className="relative w-full h-[90vh] flex flex-col justify-end pb-20 sm:pb-28 overflow-hidden">
+      <div ref={heroRef} className="relative w-full h-[90vh] overflow-hidden">
         {/* Parallax Video Background */}
         <motion.div
           style={{ opacity: heroOpacity, scale: heroScale, y: heroY }}
@@ -181,52 +181,12 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             playsInline
             className="w-full h-full object-cover"
           />
-          {/* High-contrast overlays for readability */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-black/15 to-black/35 z-1" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_75%,rgba(3,3,3,0.4)_0%,transparent_75%)] z-1" />
+          {/* Smooth bottom fade-out to transition into dark content grid */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-transparent z-1" />
         </motion.div>
 
         {/* Cinematic grid watermark */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.003)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.003)_1px,transparent_1px)] bg-[size:80px_80px] pointer-events-none z-10" />
-
-        {/* Hero content details */}
-        <div className="max-w-7xl mx-auto px-6 w-full relative z-20 text-left space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="inline-flex items-center gap-2.5 px-3 py-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-full"
-          >
-            <Globe className="w-3.5 h-3.5 text-[#e9262a]" />
-            <span className="text-[8.5px] font-mono tracking-widest text-zinc-300 uppercase font-black">
-              STUDIO PORTFOLIO // CORE WEB SHOWCASE
-            </span>
-          </motion.div>
-
-          <div className="space-y-4 max-w-4xl">
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.0, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="text-5xl sm:text-7xl lg:text-[90px] font-black text-white uppercase tracking-tighter leading-[0.85]"
-              style={{ textShadow: "0 4px 24px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.95)" }}
-            >
-              RESPONSIVE
-              <br />
-              <span className="text-[#e9262a]">EXPERIENCES.</span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.35 }}
-              className="text-zinc-200 text-sm sm:text-base leading-relaxed font-normal max-w-xl"
-              style={{ textShadow: "0 2px 10px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.95)" }}
-            >
-              Explore our custom-built client architectures. Toggle viewports to inspect type adjustments, layout integrity, and dynamic fluid responsiveness in real time.
-            </motion.p>
-          </div>
-        </div>
       </div>
 
       {/* ================================================================ */}
