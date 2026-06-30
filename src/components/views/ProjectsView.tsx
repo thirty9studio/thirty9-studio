@@ -7,6 +7,8 @@ import ParallaxZoom from "../ParallaxZoom";
 import LazyImage from "../LazyImage";
 import ActivePanelModal from "../ActivePanelModal";
 import GlitchHeading from "../GlitchHeading";
+import WebsiteCaseStudyView from "./WebsiteCaseStudyView";
+import { WEBSITE_PROJECTS_DATA } from "../../data";
 import logoProjectVideo from "../../assets/images/projects/logo-project.mp4";
 import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
 
@@ -184,16 +186,23 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
     ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "website-project") ?? null
     : null;
   const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(initialProject);
+  // Track whether the website case study is open
+  const [showWebsiteCaseStudy, setShowWebsiteCaseStudy] = useState(initialProjectSlug === "website");
 
   // Keep URL in sync with open/close and handle browser back button
   React.useEffect(() => {
     const onPopState = () => {
       const parts = window.location.pathname.replace(/^\//, "").split("/");
-      if (parts[0] === "projects" && parts[1] && parts[1] !== "website") {
+      if (parts[0] === "projects" && parts[1] === "website") {
+        setShowWebsiteCaseStudy(true);
+        setLocalSelectedProject(null);
+      } else if (parts[0] === "projects" && parts[1]) {
         const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "website-project") ?? null;
         setLocalSelectedProject(p);
+        setShowWebsiteCaseStudy(false);
       } else {
         setLocalSelectedProject(null);
+        setShowWebsiteCaseStudy(false);
       }
     };
     window.addEventListener("popstate", onPopState);
@@ -210,8 +219,19 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const closeProject = () => {
     window.history.pushState({ tab: "projects" }, "", "/projects");
     setLocalSelectedProject(null);
+    setShowWebsiteCaseStudy(false);
     window.scrollTo(0, 0);
   };
+
+  // Render the website case study page
+  if (showWebsiteCaseStudy) {
+    return (
+      <WebsiteCaseStudyView
+        websites={WEBSITE_PROJECTS_DATA}
+        onClose={closeProject}
+      />
+    );
+  }
 
   if (localSelectedProject) {
     return (

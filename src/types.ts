@@ -78,3 +78,13 @@ export interface Testimonial {
   company: string;
   avatarSeed: string;
 }
+
+export interface WebsiteProject {
+  id: string;
+  name: string;
+  url: string;
+  description: string;
+  category: string;
+  techStack: string[];
+  screenshotUrl: string;
+}
