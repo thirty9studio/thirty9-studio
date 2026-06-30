@@ -86,15 +86,6 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   const [simulatorProjectIdx, setSimulatorProjectIdx] = useState(0);
   const activeProject = websites[simulatorProjectIdx];
 
-  // Helper to dynamically resolve generated local project screenshots
-  const getScreenshotPath = (projectId: string, mode: DeviceMode) => {
-    let filePrefix = "aluslim";
-    if (projectId === "istreet-network") filePrefix = "istreet";
-    else if (projectId === "byvtymudeti") filePrefix = "byvty";
-    else if (projectId === "kliq-store") filePrefix = "kliq";
-    else if (projectId === "medinovation") filePrefix = "medi";
-    return `/images/projects/${filePrefix}-${mode}.png`;
-  };
 
   // Interactive Vitals Audit Simulator State
   const [auditState, setAuditState] = useState<"idle" | "running" | "complete">("idle");
@@ -352,57 +343,112 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
               </div>
 
               {/* Viewport Frame Container */}
-              <div className="w-full h-[520px] bg-zinc-950 border border-zinc-900 rounded-3xl flex items-center justify-center p-8 relative overflow-hidden">
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.003)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.003)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+              <div className="w-full h-[520px] bg-[#070709] border border-zinc-900 rounded-[32px] flex items-center justify-center p-6 relative overflow-hidden shadow-inner">
+                {/* Visual grid backdrop */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.007)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.007)_1px,transparent_1px)] bg-[size:30px_30px] pointer-events-none" />
+                {/* Soft ambient center glow to make device bezels pop */}
+                <div className="absolute w-[350px] h-[350px] rounded-full bg-[#e9262a]/5 blur-[90px] pointer-events-none" />
 
-                <motion.div
-                  layout
-                  transition={{ type: "spring", stiffness: 85, damping: 20 }}
-                  className={`bg-[#070707] shadow-[0_30px_80px_rgba(0,0,0,0.85)] relative flex flex-col transition-all duration-300 ${
-                    simulatorMode === "desktop"
-                      ? "border border-zinc-850 rounded-2xl w-full h-[350px]"
-                      : simulatorMode === "tablet"
-                        ? "border-[10px] border-zinc-900 rounded-[28px] w-[380px] h-[480px]"
-                        : "border-[12px] border-zinc-900 rounded-[40px] w-[240px] h-[480px]"
-                  }`}
-                  style={{ maxWidth: "100%" }}
-                >
-                  {/* Dynamic Island for Mobile Mode */}
-                  {simulatorMode === "mobile" && (
-                    <div className="w-16 h-3 bg-black rounded-full absolute top-2.5 left-1/2 -translate-x-1/2 z-40 flex items-center justify-center pointer-events-none">
-                      <div className="w-1.5 h-1.5 rounded-full bg-zinc-900 ml-auto mr-1.5" />
+                {/* Hardware Mockup Wrapper */}
+                <div className="flex flex-col items-center justify-center w-full max-w-lg md:max-w-xl lg:max-w-2xl relative">
+                  
+                  <motion.div
+                    layout
+                    transition={{ type: "spring", stiffness: 85, damping: 20 }}
+                    className={`bg-[#070707] shadow-[0_30px_80px_rgba(0,0,0,0.85)] relative flex flex-col transition-all duration-300 ${
+                      simulatorMode === "desktop"
+                        ? "border-[8px] border-zinc-900 rounded-t-2xl w-full h-[380px]"
+                        : simulatorMode === "tablet"
+                          ? "border-[12px] border-zinc-900 rounded-[32px] w-[320px] h-[440px]"
+                          : "border-[12px] border-zinc-900 rounded-[42px] w-[220px] h-[440px]"
+                    }`}
+                    style={{ maxWidth: "100%" }}
+                  >
+                    {/* Status Bar Indicators (Tablet and Mobile only) */}
+                    {simulatorMode === "tablet" && (
+                      <div className="absolute top-1 left-5 right-5 flex items-center justify-between text-[7px] font-mono text-zinc-600 select-none pointer-events-none z-30">
+                        <span>9:41 AM</span>
+                        <div className="flex items-center gap-1">
+                          <span>100%</span>
+                          <div className="w-4 h-2 border border-zinc-650/40 rounded-sm p-0.5 flex items-center">
+                            <div className="w-full h-full bg-zinc-550 rounded-2xs" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {simulatorMode === "mobile" && (
+                      <div className="absolute top-1 left-6 right-6 flex items-center justify-between text-[7px] font-mono text-zinc-600 select-none pointer-events-none z-30">
+                        <span>9:41</span>
+                        <div className="flex items-center gap-1">
+                          <div className="w-2.5 h-1.5 bg-zinc-550/40 rounded-3xs" />
+                          <div className="w-3.5 h-2 border border-zinc-650/40 rounded-sm p-0.5 flex items-center">
+                            <div className="w-full h-full bg-zinc-550 rounded-2xs" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Dynamic Island for Mobile Mode */}
+                    {simulatorMode === "mobile" && (
+                      <div className="w-16 h-3 bg-black rounded-full absolute top-2 left-1/2 -translate-x-1/2 z-40 flex items-center justify-center pointer-events-none">
+                        <div className="w-1.5 h-1.5 rounded-full bg-zinc-900 ml-auto mr-1.5" />
+                      </div>
+                    )}
+
+                    {/* iOS Home Indicator Bar (Tablet and Mobile only) */}
+                    {simulatorMode !== "desktop" && (
+                      <div className="w-20 h-1 bg-white/20 rounded-full absolute bottom-1.5 left-1/2 -translate-x-1/2 pointer-events-none z-30" />
+                    )}
+
+                    {/* Browser Chrome Address Bar (Desktop only) */}
+                    {simulatorMode === "desktop" && (
+                      <div className="h-6 bg-zinc-950 border-b border-zinc-900 px-3 flex items-center justify-between select-none rounded-t-lg">
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-1.5 h-1.5 rounded-full bg-red-500/30" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-yellow-500/30" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-green-500/30" />
+                        </div>
+                        <div className="text-[7.5px] font-mono text-zinc-650 truncate max-w-[150px] sm:max-w-xs select-text">
+                          {activeProject.url}
+                        </div>
+                        <div className="w-6" />
+                      </div>
+                    )}
+
+                    {/* Screenshot frame (Dynamic rounding for phone vs tablet vs desktop) */}
+                    <div className={`flex-1 w-full overflow-hidden bg-zinc-950 relative ${
+                      simulatorMode === "mobile" 
+                        ? "rounded-[32px] pt-4" 
+                        : simulatorMode === "tablet" 
+                          ? "rounded-[22px] pt-3" 
+                          : "rounded-b-lg"
+                    }`}>
+                      <div className="w-full h-full relative">
+                        <LazyImage
+                          src={
+                            simulatorMode === "desktop"
+                              ? activeProject.screenshotUrl
+                              : simulatorMode === "tablet"
+                                ? activeProject.screenshotUrl.replace("/1200/800", "/768/1024")
+                                : activeProject.screenshotUrl.replace("/1200/800", "/375/812")
+                          }
+                          alt={activeProject.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* MacBook keyboard base hinge lip (Desktop only) */}
+                  {simulatorMode === "desktop" && (
+                    <div className="w-full h-3 bg-zinc-800 border-t border-zinc-700 rounded-b-xl relative flex items-center justify-center shadow-lg pointer-events-none z-30">
+                      <div className="w-16 h-1.5 bg-zinc-900 rounded-b-md absolute top-0" />
                     </div>
                   )}
 
-                  {/* Browser Chrome Address Bar (Desktop and Tablet only) */}
-                  {simulatorMode !== "mobile" && (
-                    <div className="h-6 bg-zinc-950 border-b border-zinc-900 px-3 flex items-center justify-between select-none rounded-t-lg">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-1.5 h-1.5 rounded-full bg-red-500/30" />
-                        <div className="w-1.5 h-1.5 rounded-full bg-yellow-500/30" />
-                        <div className="w-1.5 h-1.5 rounded-full bg-green-500/30" />
-                      </div>
-                      <div className="text-[7.5px] font-mono text-zinc-650 truncate max-w-[150px] sm:max-w-xs select-text">
-                        {activeProject.url}
-                      </div>
-                      <div className="w-6" />
-                    </div>
-                  )}
-
-                  {/* Screenshot frame (Dynamic rounding for phone vs browser) */}
-                  <div className={`flex-1 w-full overflow-hidden bg-zinc-950 relative ${
-                    simulatorMode === "mobile" ? "rounded-[28px]" : "rounded-b-xl"
-                  }`}>
-                    <div className="w-full h-full relative">
-                      <LazyImage
-                        src={getScreenshotPath(activeProject.id, simulatorMode)}
-                        alt={activeProject.name}
-                        className="w-full h-full object-cover object-top"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
-                    </div>
-                  </div>
-                </motion.div>
+                </div>
               </div>
             </div>
 
