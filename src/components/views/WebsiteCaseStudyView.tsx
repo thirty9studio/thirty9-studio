@@ -165,7 +165,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* ================================================================ */}
       {/* STICKY TOP NAVIGATION BAR */}
       {/* ================================================================ */}
-      <div className="border-b border-zinc-900 bg-black/60 backdrop-blur-xl sticky top-0 z-50">
+      <div className="border-b border-zinc-900 bg-black/60 backdrop-blur-xl sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <button
             id="website-case-back"
@@ -183,28 +183,50 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       </div>
 
       {/* ================================================================ */}
-      {/* 1. CINEMATIC PARALLAX HERO SECTION */}
+      {/* 1. HERO PRESENTATION BLOCK (Matching Logo Case Study layout) */}
       {/* ================================================================ */}
-      <div ref={heroRef} className="relative w-full h-[90vh] overflow-hidden">
-        {/* Parallax Video Background */}
-        <motion.div
-          style={{ opacity: heroOpacity, scale: heroScale, y: heroY }}
-          className="absolute inset-0 z-0 will-change-transform"
-        >
-          <video
-            src={websiteProjectVideo}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="w-full h-full object-cover"
-          />
-          {/* Smooth bottom fade-out to transition into dark content grid */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-transparent z-1" />
-        </motion.div>
+      <div className="max-w-7xl mx-auto px-6 w-full pt-20 md:pt-28 pb-12 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          
+          {/* Left Headline Information */}
+          <div className="lg:col-span-7 space-y-6 text-left">
+            <span className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-[#e9262a] font-mono text-[9px] tracking-[0.25em] uppercase rounded font-bold">
+              STUDIO CASE STUDY // UI & UX
+            </span>
+            
+            <h1 className="text-5xl sm:text-7xl font-sans font-black tracking-tight text-white uppercase leading-none">
+              WEBSITES
+            </h1>
+            
+            <h2 className="text-xl sm:text-2xl font-mono text-[#e9262a] font-bold tracking-tight uppercase">
+              &bull; THOUGHTFUL DESIGN AND SEAMLESS DEVELOPMENT.
+            </h2>
+            
+            <p className="text-zinc-400 text-base sm:text-lg leading-relaxed font-light font-sans">
+              The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception.
+            </p>
+          </div>
 
-        {/* Cinematic grid watermark */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.003)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.003)_1px,transparent_1px)] bg-[size:80px_80px] pointer-events-none z-10" />
+          {/* Right Curated Core Graphics Showcase Frame */}
+          <div className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
+            <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-zinc-800/80 text-[8px] font-mono tracking-widest text-[#e9262a]">
+              VISUAL PROFILE COMPILATION
+            </div>
+            <video
+              src={websiteProjectVideo}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 pointer-events-none" />
+            <div className="absolute bottom-4 right-4 font-mono text-[7px] text-zinc-500 tracking-[0.2em] uppercase">
+              THIRTY9 RECORD CO. // PLATINUM MATRIX
+            </div>
+          </div>
+
+        </div>
       </div>
 
       {/* ================================================================ */}
