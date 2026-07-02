@@ -506,13 +506,13 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     screenshotUrl: "https://picsum.photos/seed/medi/1200/800"
   },
   {
-    id: "aus-wealth",
-    name: "AUS Wealth Management",
+    id: "awm-global",
+    name: "AWM Global",
     url: "auswm.com",
-    description: "A premium wealth management and financial advisory platform. Engineered with elegant data visualizations, secure client access portals, and high-performance financial tracking.",
-    category: "Finance",
+    description: "AWM Global works in affiliation and partnership with best wine makers & whisky distillers across the globe to deliver our customers a complete solution, from sourcing the best wine & spirits, to packaging, distribution, and trade. The creative and operational team at AWM Global is led by Vikas Gupta, a seasoned professional with 25 years business experience and proven track record in successfully integrating a diverse range of products across Asia, Europe and Australia. Traveling the globe with a relentless pursuit of excellence in the wine & spirit sector, Vikas found his passion and for the last decade has turned this passion into the highly regarded business that AWM Global is.",
+    category: "Wine & Spirits",
     techStack: ["Next.js", "TypeScript", "Tailwind", "Motion"],
-    screenshotUrl: "https://picsum.photos/seed/auswm/1200/800"
+    screenshotUrl: "https://picsum.photos/seed/awmglobal/1200/800"
   }
 ];
 
