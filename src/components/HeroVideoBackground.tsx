@@ -13,6 +13,7 @@ export default function HeroVideoBackground() {
   const [mounted, setMounted] = useState(false);
   // Detect mobile to skip Three.js entirely on small screens
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const isInViewportRef = useRef(true);
 
   useEffect(() => {
     setMounted(true);
@@ -24,6 +25,15 @@ export default function HeroVideoBackground() {
     if (!canvasRef.current || !containerRef.current) return;
 
     const canvas = canvasRef.current;
+    const container = containerRef.current;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInViewportRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
 
     // 1. Scene & Camera Setup
     const scene = new THREE.Scene();
@@ -167,7 +177,7 @@ export default function HeroVideoBackground() {
 
     // 6. High-Performance Frame Loop (Uses direct native window scroll reads to bypass React redraw overhead)
     const tick = () => {
-      if (document.hidden) {
+      if (document.hidden || !isInViewportRef.current) {
         animFrameId = requestAnimationFrame(tick);
         return;
       }
@@ -248,6 +258,7 @@ export default function HeroVideoBackground() {
 
     // GC cleanup on component teardown
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animFrameId);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseleave", handleMouseLeave);
