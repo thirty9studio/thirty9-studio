@@ -144,7 +144,7 @@ export const SERVICE_CATEGORIES_DATA: ServiceCategory[] = [
       {
         id: "uiux-design",
         title: "UI/UX Design",
-        description: "Drafting user journeys, modular wireframes, sleek high–fidelity application screens, and custom component sets designed for responsiveness.",
+        description: "The best digital experiences rarely announce themselves. They simply make everything feel effortless. We design intuitive interfaces and user journeys that help people move, explore, and act without friction.",
         deliverables: ["Deep User Journey Mapping", "Interactive UX Workspace Prototyping", "Design System UI Kits", "Developer Hand-off Specifications"]
       },
       {
@@ -339,9 +339,7 @@ export const TEAM_MEMBERS_DATA: TeamMember[] = [
       "Sourced tangible luxury material specs and simulated packaging box lighting systems",
       "Crafted gorgeous collections and bespoke high-density typography paths"
     ],
-    socials: [
-      { platform: "LinkedIn", url: "https://linkedin.com" }
-    ]
+    socials: []
   },
   {
     id: "team-mayur",
@@ -373,9 +371,7 @@ export const TEAM_MEMBERS_DATA: TeamMember[] = [
       "Modeled structural glass surface dynamics and responsive physical simulations",
       "Choreographed micro-movement indicators and mouse hover transitions"
     ],
-    socials: [
-      { platform: "LinkedIn", url: "https://linkedin.com" }
-    ]
+    socials: []
   }
 ];
 
@@ -452,7 +448,7 @@ export const SERVICES_GRID_DATA: ServiceGridItem[] = [
   { num: "02", name: "Social Media", tagline: "Building and growing brand presence across platforms" },
   { num: "03", name: "Graphic Design", tagline: "Designing visuals that communicate and captivate" },
   { num: "04", name: "Motion Graphics/Video Editing", tagline: "Creating cinematic motion designs, visual effects, and high-impact video edits" },
-  { num: "05", name: "UIxUX & Web Development", tagline: "Designing aesthetic, high-performing websites with intuitive user journeys and seamless experiences that drive conversions" },
+  { num: "05", name: "UI/UX Design & Web Development", tagline: "Designing aesthetic, high-performing websites with intuitive user journeys and seamless experiences that drive conversions" },
   { num: "06", name: "Content Creation", tagline: "Creating strategic, high-quality content across formats – podcasts, webinars & AV’s designed to engage & perform." },
   { num: "07", name: "SEO/GEO", tagline: "Driving organic visibility and long-term search performance" },
   { num: "08", name: "Paid Media", tagline: "Running high-performance campaigns on Google, Meta, and beyond" },

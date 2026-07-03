@@ -291,12 +291,12 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
             PORTFOLIO ARCHIVE INDEX // BRAND PARADIGMS
           </span>
           <GlitchHeading 
-            text="Things we're really good at." 
+            text="The visible part of the iceberg." 
             as="h1" 
             className="text-3xl sm:text-5xl font-black tracking-tight leading-none text-white text-editorial-headline font-sans max-w-4xl mx-auto" 
           />
           <p className="max-w-xl mx-auto text-sm sm:text-base text-zinc-350 leading-relaxed font-light font-sans">
-            And yes, we've spent an unhealthy amount of time getting good at them.
+            What you're seeing is the outcome. The strategy, debates, revisions, and late-night ideas are buried safely underneath.
           </p>
 
           {/* Dynamic Filters UI */}
