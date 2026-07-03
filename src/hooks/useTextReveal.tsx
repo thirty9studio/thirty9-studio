@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { motion, Variants } from "motion/react";
 
 interface UseTextRevealOptions {
   startIndex?: number;
@@ -102,7 +102,7 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
 
   const words = text.split(" ");
 
-  const wordVariants = React.useMemo(() => {
+  const wordVariants = React.useMemo<Variants>(() => {
     if (reducedMotion) {
       return {
         hidden: { opacity: 0 },
@@ -142,7 +142,7 @@ export function useTextReveal(text: string, options: UseTextRevealOptions = {}) 
     };
   }, [reducedMotion, blurOnly, staggerConfig, loaderDelay]);
 
-  const periodVariants = React.useMemo(() => {
+  const periodVariants = React.useMemo<Variants>(() => {
     if (reducedMotion) {
       return {
         hidden: { opacity: 0 },

@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Check, ArrowRight, UserCheck } from "lucide-rea
 import { motion, AnimatePresence } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
 import GlitchHeading from "../GlitchHeading";
+import { Button } from "../Button";
 
 interface CareersViewProps {
   positions: CareerPosition[];
@@ -100,16 +101,16 @@ export default function CareersView({ positions }: CareersViewProps) {
           </p>
 
           <div className="pt-4 flex justify-center">
-            <button
+            <Button
               id="cta-join-crazy"
               onClick={() => {
                 document.getElementById("careers-application-form")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="px-8 py-4 bg-[#e9262a] hover:bg-red-500 text-white font-mono text-[10px] tracking-[0.2em] font-black rounded-full transition-all duration-300 uppercase shadow-lg shadow-red-950/25 cursor-pointer flex items-center gap-2 group"
+              className="bg-[#e9262a] hover:bg-red-500 text-white border-transparent shadow-lg shadow-red-950/25"
+              icon={<ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
             >
-              <span>Join the Good Kind of Crazy</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
+              Join the Good Kind of Crazy
+            </Button>
           </div>
         </motion.section>
       </ParallaxZoom>
@@ -233,16 +234,16 @@ export default function CareersView({ positions }: CareersViewProps) {
                         {/* Apply button container */}
                         <div className="pt-6 border-t border-zinc-900 flex items-center justify-between flex-wrap gap-4 text-xs font-mono">
                           <span className="text-zinc-500">Do you align with these parameters?</span>
-                          <button
+                          <Button
                             id={`apply-btn-${pos.id}`}
                             onClick={() => {
                               setPosition(pos.title);
                               document.getElementById("careers-application-form")?.scrollIntoView({ behavior: "smooth" });
                             }}
-                            className="px-6 py-3 bg-[#e9262a] hover:bg-red-500 text-white rounded-full transition-all cursor-pointer font-bold text-[10px] uppercase tracking-widest shadow-sm"
+                            className="bg-[#e9262a] hover:bg-red-500 text-white border-transparent shadow-sm"
                           >
                             Fill Application Dossier
-                          </button>
+                          </Button>
                         </div>
                       </motion.div>
                     )}
@@ -431,13 +432,15 @@ export default function CareersView({ positions }: CareersViewProps) {
                   />
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-12 bg-[#e9262a] hover:bg-red-500 text-white font-mono tracking-[0.2em] text-xs uppercase flex items-center justify-center gap-2 rounded-full transition-all cursor-pointer font-black shadow-lg shadow-red-950/20 disabled:opacity-50"
+                  isLoading={isSubmitting}
+                  loadingText="Filing Professional Dossier..."
+                  className="w-full bg-[#e9262a] hover:bg-red-500 text-white border-transparent shadow-lg shadow-red-950/20"
                 >
-                  {isSubmitting ? "Filing Professional Dossier..." : "Submit Candidate Files"}
-                </button>
+                  Submit Candidate Files
+                </Button>
               </form>
             )}
           </motion.div>

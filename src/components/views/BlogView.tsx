@@ -7,6 +7,7 @@ import ParallaxZoom from "../ParallaxZoom";
 import LazyImage from "../LazyImage";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import GlitchHeading from "../GlitchHeading";
+import { Button } from "../Button";
 
 interface BlogViewProps {
   posts: BlogPost[];
@@ -223,13 +224,13 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
               {/* Sticky dialog action footer */}
               <div className="p-4 bg-[#0a0a0a] border-t border-zinc-900 flex items-center justify-between text-xs font-mono">
                 <span className="text-zinc-500 font-medium">Authored by {selectedPost.author} &mdash; Director</span>
-                <button
-                  id={`article-back-btn`}
+                <Button
+                  id="article-back-btn"
                   onClick={() => setSelectedPostId(null)}
-                  className="px-5 py-2.5 bg-[#e9262a] hover:bg-[#e9262a] text-white rounded-full cursor-pointer transition-all font-bold tracking-wider uppercase text-[10px]"
+                  className="bg-[#e9262a] hover:bg-[#e9262a] text-white border-transparent"
                 >
                   Return to Publication Index
-                </button>
+                </Button>
               </div>
 
             </motion.div>

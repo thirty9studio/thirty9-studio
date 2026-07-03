@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { Compass, ArrowLeft } from "lucide-react";
 import GlitchHeading from "../GlitchHeading";
+import { Button } from "../Button";
 
 interface NotFoundViewProps {
   setCurrentTab: (tab: string) => void;
@@ -227,13 +228,14 @@ export default function NotFoundView({ setCurrentTab }: NotFoundViewProps) {
         </div>
 
         <div className="pt-4 flex items-center justify-center">
-          <button
+          <Button
             onClick={() => setCurrentTab("home")}
-            className="group inline-flex items-center gap-3 px-8 py-4 bg-[#e9262a] hover:bg-white text-white hover:text-black font-mono tracking-widest text-[10px] uppercase rounded-full cursor-pointer transition-all duration-300 shadow-[0_4px_20px_rgba(233,38,42,0.15)] font-bold"
+            className="bg-[#e9262a] hover:bg-white text-white hover:text-black border-transparent shadow-[0_4px_20px_rgba(233,38,42,0.15)]"
+            icon={<ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />}
+            iconPosition="left"
           >
-            <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            <span>Back to Portal</span>
-          </button>
+            Back to Portal
+          </Button>
         </div>
       </div>
     </div>

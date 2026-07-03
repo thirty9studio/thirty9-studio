@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "motion/react";
+import { motion, Variants } from "motion/react";
 
 interface GlitchHeadingProps {
   text: string;
@@ -8,7 +8,7 @@ interface GlitchHeadingProps {
   dotClassName?: string;
 }
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: {},
   visible: (loaderDelay: number) => ({
     transition: {
@@ -18,7 +18,7 @@ const containerVariants = {
   }),
 };
 
-const wordVariants = {
+const wordVariants: Variants = {
   hidden: {
     opacity: 0,
     filter: "blur(16px)",

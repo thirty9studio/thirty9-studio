@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { TeamMember } from "../../types";
 import { Sparkles, ArrowUpRight } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, Variants } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import TeamMemberModal from "../TeamMemberModal";
 import GlitchHeading from "../GlitchHeading";
+import { Button } from "../Button";
 import aanandImg from "../../assets/images/about-us/aanandi-founder.png";
 import harshImg from "../../assets/images/about-us/harsh-co-founder.png";
 
@@ -36,7 +37,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
 
   // Stagger variants for modern container entry
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -47,7 +48,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
     }
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 30 },
     visible: {
       opacity: 1,
@@ -381,14 +382,14 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
               </div>
             </div>
             <div className="pt-4">
-              <button
+              <Button
                 onClick={() => setCurrentTab("careers")}
                 id="about-career-cta"
-                className="group inline-flex items-center gap-3 px-8 py-4 bg-[#e9262a] hover:bg-white text-white hover:text-black font-mono tracking-widest text-[10px] uppercase rounded-full cursor-pointer transition-all duration-300 shadow-[0_4px_20px_rgba(233,38,42,0.15)] font-bold"
+                className="bg-[#e9262a] hover:bg-white text-white hover:text-black border-transparent shadow-[0_4px_20px_rgba(233,38,42,0.15)]"
+                icon={<ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />}
               >
-                <span>Come Create With Us</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-              </button>
+                Come Create With Us
+              </Button>
             </div>
           </motion.div>
         </section>

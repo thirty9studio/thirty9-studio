@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform, useSpring, AnimatePresence, useMotionV
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import LazyImage from "../LazyImage";
+import { Button } from "../Button";
 import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
 import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
 
@@ -374,15 +375,15 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                   </div>
 
                   <div className="pt-2">
-                    <a
+                    <Button
                       href={`https://${activeProject.url}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#e9262a] hover:bg-red-700 text-white rounded-lg transition-colors duration-250 text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer"
+                      className="bg-[#e9262a] hover:bg-red-700 text-white border-transparent"
+                      icon={<ArrowUpRight className="w-3.5 h-3.5" />}
                     >
-                      <span>VISIT LIVE SITE</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                      VISIT LIVE SITE
+                    </Button>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -557,13 +558,15 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 </p>
               </div>
 
-              <button
+              <Button
                 onClick={() => runVitalsAudit(simulatorProjectIdx)}
-                className="group flex items-center gap-2.5 px-6 py-3 bg-zinc-950 hover:bg-[#e9262a] border border-zinc-900 hover:border-transparent text-zinc-400 hover:text-white font-mono tracking-widest text-[9px] uppercase rounded-xl cursor-pointer transition-all duration-300 font-bold"
+                isLoading={auditState === "running"}
+                loadingText="Diagnosing..."
+                className="bg-zinc-950 hover:bg-[#e9262a] border border-zinc-900 hover:border-transparent text-zinc-400 hover:text-white"
+                icon={<ArrowUpRight className="w-3.5 h-3.5" />}
               >
-                <span>{auditState === "running" ? "Diagnosing..." : "Trigger Vitals Audit"}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
+                Trigger Vitals Audit
+              </Button>
             </div>
 
             {/* Right Interactive SVGs Gauges */}
@@ -787,13 +790,13 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
           <p className="text-zinc-550 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto font-mono">
             Ready to replace your generic template with a digital experience that actually represents who you are? Let's build a clean custom web portal.
           </p>
-          <button
+          <Button
             onClick={onClose}
-            className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#e9262a] hover:bg-white text-white hover:text-black font-mono tracking-widest text-[10px] uppercase rounded-full cursor-pointer transition-colors duration-300 font-bold shadow-lg shadow-red-950/20"
+            className="bg-[#e9262a] hover:bg-white text-white hover:text-black border-transparent shadow-lg shadow-red-950/20"
+            icon={<ArrowUpRight className="w-4 h-4" />}
           >
-            <span>Start Your Web Project</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
+            Start Your Web Project
+          </Button>
         </section>
       </ParallaxZoom>
 
