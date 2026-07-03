@@ -234,34 +234,6 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
 
           {/* Right actions container */}
           <div className="flex items-center gap-3">
-            {/* Language Toggle (EN/HI) */}
-            <div className="flex items-center bg-white/[0.03] border border-white/[0.08] p-0.5 rounded-full z-10 font-mono text-[9px] relative select-none leading-none">
-              <button
-                id="lang-toggle-en"
-                type="button"
-                onClick={() => setLanguage?.("EN")}
-                className={`px-2.5 py-1.5 rounded-full uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
-                  language === "EN"
-                    ? "bg-[#e9262a] text-white"
-                    : "text-zinc-500 hover:text-zinc-300"
-                }`}
-              >
-                EN
-              </button>
-              <button
-                id="lang-toggle-hi"
-                type="button"
-                onClick={() => setLanguage?.("HI")}
-                className={`px-2.5 py-1.5 rounded-full uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
-                  language === "HI"
-                    ? "bg-[#e9262a] text-white font-sans"
-                    : "text-zinc-500 hover:text-zinc-300"
-                }`}
-              >
-                HI
-              </button>
-            </div>
-
             <Button
               id="header-start-journey"
               onClick={() => setCurrentTab("contact")}
@@ -334,39 +306,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
 
             {/* Bottom panel */}
             <div className="pt-6 border-t border-white/[0.05] space-y-3 font-mono">
-              {/* Mobile Language Selector Row */}
-              <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
-                <span className="text-[10px] uppercase text-zinc-500 tracking-wider">
-                  {language === "HI" ? "भाषा बदलें" : "Language"}
-                </span>
-                <div className="flex items-center bg-white/[0.03] border border-white/[0.08] p-0.5 rounded-full font-mono text-[9px]">
-                  <button
-                    id="mobile-lang-en"
-                    type="button"
-                    onClick={() => setLanguage?.("EN")}
-                    className={`px-3 py-1.5 rounded-full uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
-                      language === "EN"
-                        ? "bg-[#e9262a] text-white"
-                        : "text-zinc-500 hover:text-zinc-300"
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    id="mobile-lang-hi"
-                    type="button"
-                    onClick={() => setLanguage?.("HI")}
-                    className={`px-3 py-1.5 rounded-full uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
-                      language === "HI"
-                        ? "bg-[#e9262a] text-white font-sans"
-                        : "text-zinc-500 hover:text-zinc-300"
-                    }`}
-                  >
-                    HI
-                  </button>
-                </div>
-              </div>
-
+              
               <div className="flex items-center justify-between text-[11px] text-zinc-500">
                 <span>ESTHETIC</span>
                 <span className="text-[#e9262a] font-bold">EDITORIAL // DARK LUXURY PORTAL</span>
