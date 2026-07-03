@@ -688,7 +688,7 @@ export default function App() {
                     motionImg={motionMockup}
                     language={language}
                     isLoaderDone={transitionState === "done"}
-                    isPortalStarted={transitionState !== "loading"}
+                    isPortalStarted={true}
                   />
                 )}
                 {currentTab === "services" && (

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import GlitchHeading from "../GlitchHeading";
+import { Button } from "../Button";
 
 export default function ContactView() {
   const headlineReveal = useTextReveal("Ready to build something worth talking about?");
@@ -297,15 +298,15 @@ export default function ContactView() {
                     />
                   </div>
 
-                  <motion.button
+                  <Button
                     type="submit"
                     id="submit-inquiry-btn"
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                    className="w-full py-3.5 bg-[#e9262a] hover:bg-[#e9262a] text-white font-mono tracking-widest text-[10px] uppercase flex items-center justify-center gap-2 rounded-full cursor-pointer transition-all duration-300 font-bold"
+                    className="w-full bg-[#e9262a] hover:bg-red-700 text-white border-transparent"
+                    icon={<Send className="w-3.5 h-3.5" />}
+                    iconPosition="left"
                   >
-                    <Send className="w-3.5 h-3.5" /> File Inquiry brief
-                  </motion.button>
+                    File Inquiry brief
+                  </Button>
                 </form>
               </motion.div>
             )}
@@ -415,16 +416,16 @@ export default function ContactView() {
                     </div>
                   </div>
 
-                  <motion.button
+                  <Button
                     type="submit"
                     id="book-call-btn"
-                    whileHover={selectedTime ? { scale: 1.01 } : {}}
-                    whileTap={selectedTime ? { scale: 0.99 } : {}}
                     disabled={!selectedTime || bookingLoading}
-                    className="w-full py-3.5 bg-[#e9262a] hover:bg-[#e9262a] text-white font-mono tracking-widest text-[10px] uppercase cursor-pointer disabled:opacity-40 transition-all font-bold text-center flex items-center justify-center gap-2 rounded-full shadow-sm"
+                    isLoading={bookingLoading}
+                    loadingText="COMPILING TIMESLOTS..."
+                    className="w-full bg-[#e9262a] hover:bg-red-700 text-white border-transparent shadow-sm"
                   >
-                    {bookingLoading ? "COMPILING TIMESLOTS..." : "Secure Calendar Slot Opportunity"}
-                  </motion.button>
+                    Secure Calendar Slot Opportunity
+                  </Button>
                 </form>
               )}
             </AnimatePresence>

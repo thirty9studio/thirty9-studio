@@ -16,6 +16,7 @@ import HeroVideoBackground from "../HeroVideoBackground";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import { SERVICES_GRID_DATA } from "../../data";
 import GlitchHeading from "../GlitchHeading";
+import { Button } from "../Button";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -2182,21 +2183,23 @@ export default function HomeView({
           <div 
             className="flex flex-wrap items-center justify-center gap-4 mt-8 px-4 relative z-25 pointer-events-auto hero-cta"
           >
-            <button
+            <Button
               id="hero-view-projects"
               onClick={() => setCurrentTab("projects")}
-              className="px-8 py-4 bg-white text-black hover:bg-[#e9262a] hover:text-white rounded-full font-mono text-[10px] tracking-[0.25em] font-extrabold uppercase transition-all duration-300 cursor-pointer shadow-[0_12px_36px_rgba(255,255,255,0.08)] hover:shadow-[0_12px_36px_rgba(233,38,42,0.22)] active:scale-95 border border-transparent animate-none"
+              className="bg-white text-black hover:bg-[#e9262a] hover:text-white border-transparent shadow-[0_12px_36px_rgba(255,255,255,0.08)] hover:shadow-[0_12px_36px_rgba(233,38,42,0.22)]"
             >
               EXPLORE OUR WORK
-            </button>
+            </Button>
             
-            <button
+            <Button
               id="hero-view-showreel-cta"
               onClick={() => setShowreelOpen(true)}
-              className="px-8 py-4 bg-black/60 backdrop-blur-sm border border-white/[0.12] hover:border-[#e9262a] text-white hover:bg-[#e9262a]/10 rounded-full font-mono text-[10px] tracking-[0.25em] font-extrabold uppercase transition-all duration-300 cursor-pointer flex items-center gap-2 shadow hover:shadow-[0_0_20px_rgba(233,38,42,0.25)]"
+              className="bg-black/60 backdrop-blur-sm border-white/[0.12] hover:border-[#e9262a] text-white hover:bg-[#e9262a]/10 shadow hover:shadow-[0_0_20px_rgba(233,38,42,0.25)]"
+              icon={<Film className="w-3.5 h-3.5" />}
+              iconPosition="left"
             >
-              <Film className="w-3.5 h-3.5 text-[#e9262a]" /> SHOWREEL 2026
-            </button>
+              SHOWREEL 2026
+            </Button>
           </div>
 
         </div>
@@ -2528,7 +2531,7 @@ export default function HomeView({
         <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
           <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
           
-          <div 
+          <motion.div 
             style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}
             className="flex justify-center select-none"
           >
@@ -2564,17 +2567,17 @@ export default function HomeView({
                 </span>
               ))}
             </h2>
-          </div>
+          </motion.div>
           <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed max-w-2xl mx-auto">
             If you are ready to depart from boilerplate solutions and establish a timeless, custom–pilled legacy design, connect directly with our creative team.
           </p>
           <div className="pt-4">
-            <button
+            <Button
               onClick={() => setCurrentTab("contact")}
-              className="px-8 py-4 bg-[#e9262a] hover:bg-[#e9262a] text-white font-mono text-[10px] tracking-[0.25em] uppercase rounded-full transition-all duration-300 cursor-pointer shadow-lg hover:shadow-xl hover:scale-105"
+              className="bg-[#e9262a] hover:bg-red-700 text-white border-transparent shadow-lg hover:shadow-xl"
             >
               INQUIRE WITH STUDIO
-            </button>
+            </Button>
           </div>
         </div>
       </section>

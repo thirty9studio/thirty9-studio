@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Menu, X, ArrowUpRight, Share2, Check } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
 import Thirty9Logo from "./Thirty9Logo";
+import { Button } from "./Button";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -261,14 +262,14 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
               </button>
             </div>
 
-            <button
-              id={`header-start-journey`}
+            <Button
+              id="header-start-journey"
               onClick={() => setCurrentTab("contact")}
-              className="hidden sm:flex items-center gap-1.5 px-5 py-2.5 bg-white hover:bg-[#e9262a] text-[10px] text-black hover:text-white font-mono tracking-wider uppercase rounded-full transition-all duration-300 cursor-pointer shadow hover:shadow-lg font-medium"
+              className="hidden sm:flex bg-white hover:bg-[#e9262a] text-black hover:text-white border-transparent shadow hover:shadow-lg font-medium"
+              icon={<ArrowUpRight className="w-3 h-3" />}
             >
               {language === "HI" ? "शुरुआत करें" : "Start Journey"}
-              <ArrowUpRight className="w-3 h-3" />
-            </button>
+            </Button>
 
             {/* Mobile menu trigger */}
             <button
