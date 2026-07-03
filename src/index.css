@@ -363,4 +363,10 @@ html.lenis body {
 .tracking-\[0\.3em\] { letter-spacing: 0.1em !important; }
 .tracking-\[0\.35em\] { letter-spacing: 0.1em !important; }
 .tracking-\[0\.4em\] { letter-spacing: 0.12em !important; }
-.tracking-widest { letter-spacing: 0.08em !important; }
+.tracking-widest { letter-spacing: 0.08em !important; }
+
+/* Make webkit date picker calendar indicator white on dark background and display pointer cursor */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}

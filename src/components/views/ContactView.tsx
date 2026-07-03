@@ -385,7 +385,14 @@ export default function ContactView() {
                         required
                         value={selectedDate}
                         onChange={(e) => setSelectedDate(e.target.value)}
-                        className="w-full px-3.5 py-2 bg-black border border-zinc-900 rounded-lg text-white font-mono text-xs focus:outline-none font-bold"
+                        onClick={(e) => {
+                          try {
+                            e.currentTarget.showPicker();
+                          } catch (err) {
+                            console.error(err);
+                          }
+                        }}
+                        className="w-full px-3.5 py-2 bg-black border border-zinc-900 rounded-lg text-white font-mono text-xs focus:outline-none font-bold cursor-pointer"
                       />
                     </div>
                     
