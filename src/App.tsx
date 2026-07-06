@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import AICompanion from "./components/AICompanion";
+import WhatsAppChatbot from "./components/WhatsAppChatbot";
 import ActivePanelModal from "./components/ActivePanelModal";
 import Thirty9Logo from "./components/Thirty9Logo";
 import CustomCursor from "./components/CustomCursor";
@@ -749,6 +750,9 @@ export default function App() {
 
         {/* Synthetic AI Advisory Floating Agent */}
         {currentTab !== "contact" && <AICompanion />}
+
+        {/* Floating WhatsApp Chatbot */}
+        {currentTab !== "contact" && <WhatsAppChatbot />}
 
         {/* Smooth easing Scroll to Top component */}
         <ScrollToTop />
