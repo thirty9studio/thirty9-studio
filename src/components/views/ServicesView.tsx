@@ -95,7 +95,7 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight }: Cy
         justifyContent: "center",
         transformOrigin: "center",
       }}
-      className="text-[clamp(0.85rem,2.8vw,2.2rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-tight text-center px-4 w-full"
+      className="text-[clamp(1.1rem,4.2vw,2.5rem)] md:text-[clamp(1.6rem,5.5vw,4.2rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-[0.85] text-center px-4 w-full"
     >
       {item}
     </motion.div>
@@ -133,7 +133,7 @@ export default function ServicesView({
   }, [activeIndex]);
 
   // Dynamic sizing based on viewport to avoid text cutoff and math misalignment
-  const [dimensions, setDimensions] = useState({ itemHeight: 90, viewportHeight: 360 });
+  const [dimensions, setDimensions] = useState({ itemHeight: 120, viewportHeight: 480 });
 
   useEffect(() => {
     const handleResize = () => {
@@ -142,17 +142,17 @@ export default function ServicesView({
 
       if (w < 768) {
         if (h < 650) {
-          setDimensions({ itemHeight: 45, viewportHeight: 180 });
+          setDimensions({ itemHeight: 60, viewportHeight: 240 });
         } else {
-          setDimensions({ itemHeight: 55, viewportHeight: 220 });
+          setDimensions({ itemHeight: 70, viewportHeight: 280 });
         }
       } else {
         if (h < 700) {
-          setDimensions({ itemHeight: 60, viewportHeight: 240 });
+          setDimensions({ itemHeight: 85, viewportHeight: 340 });
         } else if (h < 850) {
-          setDimensions({ itemHeight: 75, viewportHeight: 300 });
+          setDimensions({ itemHeight: 105, viewportHeight: 420 });
         } else {
-          setDimensions({ itemHeight: 90, viewportHeight: 360 });
+          setDimensions({ itemHeight: 120, viewportHeight: 480 });
         }
       }
     };
@@ -459,7 +459,7 @@ export default function ServicesView({
               <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-black block">
                 WHAT WE OFFER
               </span>
-              <h2 className="text-3xl md:text-5xl font-serif font-normal italic text-white tracking-tight leading-none">
+              <h2 className="text-3xl md:text-5xl font-serif font-normal text-white tracking-tight leading-none">
                 Multiple services, one studio
               </h2>
             </div>
