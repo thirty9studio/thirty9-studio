@@ -70,7 +70,7 @@ export default function WhatsAppChatbot() {
 
     // Dynamically append the current page URL to the message payload
     const currentPageUrl = window.location.href;
-    const finalMessage = `${textToSend}\n\n(Sent from: ${currentPageUrl})`;
+    const finalMessage = `${textToSend}\nRef: ${currentPageUrl}`;
 
     // Build WhatsApp URL and redirect in new tab
     const encodedText = encodeURIComponent(finalMessage);
@@ -125,7 +125,7 @@ export default function WhatsAppChatbot() {
             }
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 350 }}
-            className="fixed bottom-24 right-6 w-[360px] sm:w-[400px] max-w-[92vw] h-[500px] bg-black/90 backdrop-blur-xl border border-zinc-800 rounded-2xl z-50 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] flex flex-col font-sans"
+            className="fixed bottom-24 right-6 w-[360px] sm:w-[410px] max-w-[92vw] h-[550px] bg-black/90 backdrop-blur-xl border border-zinc-800 rounded-2xl z-50 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] flex flex-col font-sans"
           >
             {/* Header */}
             <div className="p-4 bg-gradient-to-r from-zinc-900 to-black border-b border-zinc-800 flex items-center justify-between">
@@ -170,17 +170,18 @@ export default function WhatsAppChatbot() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Presets Grid */}
+            {/* Presets List (Clean, vertical, untruncated UI) */}
             <div className="px-4 py-3 border-t border-zinc-800/60 bg-zinc-950/40 select-none">
-              <span className="text-[8px] font-mono tracking-widest text-zinc-500 uppercase block mb-2">Preset Messages</span>
-              <div className="grid grid-cols-2 gap-1.5">
+              <span className="text-[8px] font-mono tracking-widest text-zinc-500 uppercase block mb-1.5">Preset Messages</span>
+              <div className="flex flex-col gap-1.5">
                 {presets.map((p, pIdx) => (
                   <button
                     key={pIdx}
                     onClick={() => handleSend(p)}
-                    className="flex items-center justify-center p-2 bg-zinc-900/60 hover:bg-[#25D366]/5 border border-zinc-800 hover:border-[#25D366]/30 rounded-lg text-left text-[10px] text-zinc-400 hover:text-white transition-all duration-200 cursor-pointer"
+                    className="flex items-center gap-2 p-2 bg-zinc-900/60 hover:bg-[#25D366]/5 border border-zinc-850 hover:border-[#25D366]/20 rounded-lg text-left text-[10px] text-zinc-400 hover:text-white transition-all duration-200 cursor-pointer w-full group"
                   >
-                    <span className="truncate">{p}</span>
+                    <span className="w-1 h-1 rounded-full bg-[#25D366] opacity-40 group-hover:opacity-100 transition-opacity" />
+                    <span className="leading-tight">{p}</span>
                   </button>
                 ))}
               </div>
