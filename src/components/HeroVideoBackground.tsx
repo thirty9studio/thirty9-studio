@@ -77,16 +77,21 @@ export default function HeroVideoBackground() {
       texture.needsUpdate = true;
     };
 
-    // Preload nearby frames asynchronously to support buttery scrolling
+    const frameStep = 4;
+
+    // Preload nearby stepped frames asynchronously to support buttery scrolling
     const preloadFrames = (centerFrame: number) => {
-      const framesToLoad = [centerFrame];
-      // Load 4 frames forward, and 2 frames backward
-      for (let offset = 1; offset <= 4; offset++) {
-        const next = centerFrame + offset;
+      // Find the closest valid frame that is aligned to our step (e.g. 1, 5, 9, 13...)
+      const steppedCenter = Math.min(384, Math.max(1, Math.floor((centerFrame - 1) / frameStep) * frameStep + 1));
+      const framesToLoad = [steppedCenter];
+      
+      // Load 2 stepped frames forward, and 1 stepped frame backward
+      for (let offset = 1; offset <= 2; offset++) {
+        const next = steppedCenter + offset * frameStep;
         if (next <= 384) framesToLoad.push(next);
       }
-      for (let offset = 1; offset <= 2; offset++) {
-        const prev = centerFrame - offset;
+      for (let offset = 1; offset <= 1; offset++) {
+        const prev = steppedCenter - offset * frameStep;
         if (prev >= 1) framesToLoad.push(prev);
       }
 
@@ -197,10 +202,14 @@ export default function HeroVideoBackground() {
       plane.rotation.y += (targetRotY - plane.rotation.y) * 0.06;
       plane.rotation.x += (targetRotX - plane.rotation.x) * 0.06;
 
-      // Frame scrubbing scroll computations
+      // Frame scrubbing scroll computations aligned to stepped frames
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const scrollFraction = Math.min(1, Math.max(0, scrollTop / window.innerHeight));
-      const currentFrame = Math.floor(scrollFraction * 383) + 1;
+      
+      // Calculate current frame index scaled and rounded to closest multiple of frameStep + 1
+      const totalSteppedFrames = Math.floor(384 / frameStep);
+      const stepIndex = Math.min(totalSteppedFrames - 1, Math.max(0, Math.floor(scrollFraction * totalSteppedFrames)));
+      const currentFrame = Math.min(384, stepIndex * frameStep + 1);
 
       if (currentFrame !== lastFrame) {
         lastFrame = currentFrame;
@@ -276,17 +285,13 @@ export default function HeroVideoBackground() {
       ref={containerRef}
       className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-black overflow-hidden"
     >
-      {/* Mobile: cinematic video with slow zoom-in — no Three.js WebGL */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="hero-video-zoom absolute inset-0 w-full h-full object-cover object-center block md:hidden"
-      >
-        <source src="/home-banner-bg-mobile.mov" type="video/mp4" />
-        <source src="/home-banner-bg-mobile.mov" type="video/quicktime" />
-      </video>
+      {/* Mobile: cinematic static cover frame with slow CSS zoom-out — no Three.js WebGL and no 5MB video download */}
+      <div
+        className="hero-video-zoom absolute inset-0 w-full h-full bg-cover bg-center block md:hidden"
+        style={{
+          backgroundImage: "url('/images/home-banner-bg/00001.png')"
+        }}
+      />
 
       {/* Desktop: Three.js scroll-scrubbed canvas animation */}
       <canvas
