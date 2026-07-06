@@ -81,9 +81,11 @@ interface ProjectTiltCardProps {
   idx: number;
   key?: React.Key;
   isClickable?: boolean;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
-function ProjectTiltCard({ children, onClick, className, idx, isClickable = true }: ProjectTiltCardProps) {
+function ProjectTiltCard({ children, onClick, className, idx, isClickable = true, onMouseEnter, onMouseLeave }: ProjectTiltCardProps) {
   const cardRef = React.useRef<HTMLDivElement>(null);
   
   // Motion values to track cursor's relative position
@@ -98,6 +100,7 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
   const shineX = useSpring(useTransform(x, [-0.5, 0.5], [10, 90]), { damping: 22, stiffness: 180 });
   const shineY = useSpring(useTransform(y, [-0.5, 0.5], [10, 90]), { damping: 22, stiffness: 180 });
 
+  // Evaluation mouse movement helper
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isClickable) return;
     const card = cardRef.current;
@@ -126,7 +129,11 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
     <motion.div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={() => {
+        handleMouseLeave();
+        if (onMouseLeave) onMouseLeave();
+      }}
       onClick={() => isClickable && onClick()}
       layout
       initial={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -177,6 +184,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   // Show approved listed projects
   const allowedProjects = projects.filter((p) => p.id === "aether-carbon" || p.id === "website-project");
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
 
   // URL slug helper — derives clean slug from project title (e.g. "LOGO" → "logo")
   const toSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
@@ -349,6 +357,8 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       idx={idx}
                       isClickable={p.id !== "website-project"}
                       onClick={() => openProject(p)}
+                      onMouseEnter={() => setHoveredCardId(p.id)}
+                      onMouseLeave={() => setHoveredCardId(null)}
                       className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
                     >
                       {/* Grid crosshair corner hashtag/cross markers representing the '#' tile division */}
@@ -388,23 +398,39 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       {/* Panoramic media visual inside the tile */}
                       <div className="my-6 relative aspect-[16/10] overflow-hidden rounded-xl border border-zinc-900 group-hover:border-zinc-800/80 bg-zinc-950/40 z-10" style={{ transform: "translateZ(30px)" }}>
                         {p.id === "aether-carbon" ? (
-                          <video
-                            src={logoProjectVideo}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                          />
+                          hoveredCardId === p.id ? (
+                            <video
+                              src={logoProjectVideo}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                            />
+                          ) : (
+                            <LazyImage
+                              src={brandingImg}
+                              alt={p.title}
+                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                            />
+                          )
                         ) : p.id === "website-project" ? (
-                          <video
-                            src={websiteProjectVideo}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                          />
+                          hoveredCardId === p.id ? (
+                            <video
+                              src={websiteProjectVideo}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                            />
+                          ) : (
+                            <LazyImage
+                              src={uiuxImg}
+                              alt={p.title}
+                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                            />
+                          )
                         ) : (
                           <ScrollZoomImage
                             src={getImgUrl(p)}

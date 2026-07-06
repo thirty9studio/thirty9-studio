@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { WebsiteProject } from "../../types";
 import { ChevronLeft, Globe, Monitor, Smartphone, Tablet, ChevronRight, Check, ArrowUpRight, ShieldCheck, Award, Activity, Code, Sparkles, ChevronDown } from "lucide-react";
-import { motion, useScroll, useTransform, useSpring, AnimatePresence, useMotionValue } from "motion/react";
+import { motion, useScroll, useTransform, useSpring, AnimatePresence, useMotionValue, useInView } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import LazyImage from "../LazyImage";
@@ -75,6 +75,11 @@ function TiltCard({ children, className = "" }: { children: React.ReactNode; cla
 
 export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseStudyViewProps) {
   const heroRef = useRef<HTMLDivElement>(null);
+  const video1ContainerRef = useRef<HTMLDivElement>(null);
+  const video2ContainerRef = useRef<HTMLDivElement>(null);
+  const isVideo1InView = useInView(video1ContainerRef, { once: true, margin: "200px" });
+  const isVideo2InView = useInView(video2ContainerRef, { once: true, margin: "200px" });
+
   const { scrollYProgress: heroScrollProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -210,18 +215,22 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
           </div>
 
           {/* Right Curated Core Graphics Showcase Frame */}
-          <div className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
+          <div ref={video1ContainerRef} className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
             <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-zinc-800/80 text-[8px] font-mono tracking-widest text-[#e9262a]">
               VISUAL PROFILE COMPILATION
             </div>
-            <video
-              src={websiteProjectVideo}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
-            />
+            {isVideo1InView ? (
+              <video
+                src={websiteProjectVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+              />
+            ) : (
+              <div className="w-full aspect-[16/10] bg-zinc-950/40 animate-pulse" />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 pointer-events-none" />
             <div className="absolute bottom-4 right-4 font-mono text-[7px] text-zinc-500 tracking-[0.2em] uppercase">
               THIRTY9 RECORD CO. // PLATINUM MATRIX
@@ -487,7 +496,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                     )}
 
                     {/* Screenshot frame (Dynamic rounding for phone vs tablet vs desktop) */}
-                    <div className={`flex-1 w-full overflow-hidden bg-zinc-950 relative ${
+                    <div ref={video2ContainerRef} className={`flex-1 w-full overflow-hidden bg-zinc-950 relative ${
                       simulatorMode === "mobile" 
                         ? "rounded-[32px] pt-4" 
                         : simulatorMode === "tablet" 
@@ -496,14 +505,18 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                     }`}>
                       <div className="w-full h-full relative">
                         {activeProject.id === "kliq-store" ? (
-                          <video
-                            src={kliqVideo}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                            className="w-full h-full object-cover"
-                          />
+                          isVideo2InView ? (
+                            <video
+                              src={kliqVideo}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
                         ) : (
                           <LazyImage
                             src={
