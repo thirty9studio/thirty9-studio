@@ -10,10 +10,10 @@ import pnakajImg from "./assets/images/about-us/pnakaj.jpeg";
 export const PROJECTS_DATA: Project[] = [
   {
     id: "aether-carbon",
-    title: "LOGO",
+    title: "Logo",
     category: "Branding",
     tagline: "An identity to own.",
-    description: "A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint.",
+    description: "The first word in every conversation a brand will ever have. We make each symbol speak and every mark meaningful.",
     challenge: "A brand's identity is its very first handshake with the world. Designing the LOGO identity required us to distill complex corporate visions, dynamic infrastructure networks, and sensory hydration science into singular, timeless visual marks that retain mathematical precision and look luxurious across digital, physical, and print mediums.",
     approach: "We centered on creating geometric harmony paired with custom lettering structures. Rather than chasing temporary, fleeting stylistic trends, we crafted distinct corporate systems across three major sub-brands, validating visual presence across beautiful physical cards.",
     result: "Unified visual posture across three core high-end market verticals, resulting in outstanding user recall values and corporate reverence.",
