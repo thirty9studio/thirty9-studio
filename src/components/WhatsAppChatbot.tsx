@@ -31,19 +31,22 @@ export default function WhatsAppChatbot() {
   ]);
 
   const presets = [
-    "I want to inquire about Branding.",
-    "I'm interested in UI/UX & Web Dev.",
-    "Let's discuss a Motion/CGI project.",
-    "How can I start a project?"
+    "Hey Thirty9! I'd love to inquire about Branding & Visuals.",
+    "Hi team! I'm interested in UI/UX & Web Development.",
+    "Hey! Let's discuss a potential Motion/CGI project.",
+    "Hi! I want to start a creative project with your studio."
   ];
 
   const whatsAppNumber = "919326126355";
+
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.innerHeight + window.scrollY;
       const threshold = document.documentElement.scrollHeight - 520;
       setIsFooterVisible(scrollPosition >= threshold);
+      setShowScrollToTop(window.scrollY > 450);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -65,8 +68,12 @@ export default function WhatsAppChatbot() {
     setMessages((prev) => [...prev, { role: "user", text: textToSend }]);
     setInput("");
 
+    // Dynamically append the current page URL to the message payload
+    const currentPageUrl = window.location.href;
+    const finalMessage = `${textToSend}\n\n(Sent from: ${currentPageUrl})`;
+
     // Build WhatsApp URL and redirect in new tab
-    const encodedText = encodeURIComponent(textToSend);
+    const encodedText = encodeURIComponent(finalMessage);
     const whatsappUrl = `https://wa.me/${whatsAppNumber}?text=${encodedText}`;
     
     setTimeout(() => {
@@ -77,7 +84,9 @@ export default function WhatsAppChatbot() {
   return (
     <>
       {/* Floating Action Button */}
-      <div className="fixed bottom-6 right-6 z-50 select-none">
+      <div className={`fixed z-50 select-none transition-all duration-300 ease-out right-6 sm:right-8 ${
+        showScrollToTop ? "bottom-20 sm:bottom-24" : "bottom-6 sm:bottom-8"
+      }`}>
         <button
           id="whatsapp-trigger-btn"
           onClick={() => setIsOpen(!isOpen)}
