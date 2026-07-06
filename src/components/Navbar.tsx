@@ -234,14 +234,16 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
 
           {/* Right actions container */}
           <div className="flex items-center gap-3">
-            <Button
-              id="header-start-journey"
-              onClick={() => setCurrentTab("contact")}
-              className="hidden sm:flex bg-white hover:bg-[#e9262a] text-black hover:text-white border-transparent shadow hover:shadow-lg font-medium"
-              icon={<ArrowUpRight className="w-3 h-3" />}
-            >
-              {language === "HI" ? "शुरुआत करें" : "Start Journey"}
-            </Button>
+            <div className="hidden lg:block">
+              <Button
+                id="header-start-journey"
+                onClick={() => setCurrentTab("contact")}
+                className="bg-white hover:bg-[#e9262a] text-black hover:text-white border-transparent shadow hover:shadow-lg font-medium"
+                icon={<ArrowUpRight className="w-3 h-3" />}
+              >
+                {language === "HI" ? "शुरुआत करें" : "Start Journey"}
+              </Button>
+            </div>
 
             {/* Mobile menu trigger */}
             <button
@@ -325,9 +327,9 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
                   setCurrentTab("contact");
                   setIsMenuOpen(false);
                 }}
-                className="w-full py-3.5 bg-[#e9262a] hover:bg-[#e9262a] text-white font-mono tracking-widest text-xs uppercase flex items-center justify-center gap-2 rounded-full transition-all cursor-pointer min-h-[44px] shadow"
+                className="w-full py-3.5 bg-white hover:bg-[#e9262a] text-black hover:text-white font-mono tracking-widest text-xs uppercase flex items-center justify-center gap-2 rounded-full transition-all cursor-pointer min-h-[44px] shadow font-medium"
               >
-                {language === "HI" ? "निर्देशक से पूछताछ करें" : "Inquire With Director"}
+                {language === "HI" ? "शुरुआत करें" : "Start Journey"}
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
