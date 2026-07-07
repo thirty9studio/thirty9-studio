@@ -10,7 +10,7 @@ import fs from "fs";
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Initialize GoogleGenAI client
 const apiKey = process.env.GEMINI_API_KEY;
@@ -723,8 +723,8 @@ async function configureServer() {
     console.log("Production assets mounted from " + distPath);
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Thirty9 Studio Full-Stack Node Server listening at http://0.0.0.0:${PORT}`);
+  app.listen(PORT, () => {
+    console.log(`Thirty9 Studio Full-Stack Node Server listening on port ${PORT}`);
   });
 }
 
