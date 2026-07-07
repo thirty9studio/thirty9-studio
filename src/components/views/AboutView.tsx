@@ -122,7 +122,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   : "Fortunately for our clients, the arguments usually lead to better ideas."}
               </p>
 
-              {/* <div className="pt-4">
+              <div className="pt-4">
                 <Button
                   id="about-view-showreel-cta"
                   onClick={() => setShowreelOpen(true)}
@@ -132,7 +132,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                 >
                   {language === "HI" ? "39 लोगो के बारे में" : "ABOUT 39 LOGO"}
                 </Button>
-              </div> */}
+              </div>
             </motion.div>
 
             <div className="lg:col-span-6 w-full">
