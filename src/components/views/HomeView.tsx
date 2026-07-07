@@ -1891,9 +1891,10 @@ export default function HomeView({
     const heading = headingRef.current;
     if (!hero || !heading) return;
 
+    const words = heading.querySelectorAll(".word");
     const mm = gsap.matchMedia();
 
-    // Desktop/Tablet: Pin the section and zoom/fade heading with pinSpacing: false for parallax slide-over
+    // Desktop/Tablet: Pin the section and zoom/fade heading words with pinSpacing: false for parallax slide-over
     mm.add("(min-width: 768px)", () => {
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -1907,12 +1908,18 @@ export default function HomeView({
         }
       });
 
-      // Zoom and fade out heading smoothly over 75% of the scroll
-      tl.to(heading, {
-        scale: 7.5, // High final scale for complete screen-exit, but scaled smoothly
+      // Zoom and fade out heading words one by one smoothly over 75% of the scroll
+      tl.to(words, {
+        scale: 6.5,
+        z: 350,
+        yPercent: -150,
+        rotationX: -15,
         opacity: 0,
-        duration: 0.75,
-        ease: "power2.in" // Ease-in curve starts slow and accelerates, preventing initial scrolling jumps
+        stagger: {
+          amount: 0.35
+        },
+        duration: 0.45,
+        ease: "power2.in"
       });
 
       // Keep pinned and empty for the remaining 25% of scroll while next section slides up
@@ -1937,12 +1944,18 @@ export default function HomeView({
         }
       });
 
-      // Zoom and fade out heading smoothly over 75% of mobile scroll
-      tl.to(heading, {
-        scale: 2.8, // Slightly lower final scale for fluid mobile momentum scroll
+      // Zoom and fade out heading words one by one smoothly over 75% of mobile scroll
+      tl.to(words, {
+        scale: 2.8,
+        z: 150,
+        yPercent: -100,
+        rotationX: -10,
         opacity: 0,
-        duration: 0.75,
-        ease: "power2.in" // Ease-in curve for smooth initial scroll transition
+        stagger: {
+          amount: 0.35
+        },
+        duration: 0.45,
+        ease: "power2.in"
       });
 
       tl.to({}, { duration: 0.25 });
