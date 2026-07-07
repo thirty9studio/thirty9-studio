@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import { TeamMember } from "../../types";
-import { Sparkles, ArrowUpRight, Film } from "lucide-react";
+import { Sparkles, ArrowUpRight } from "lucide-react";
 import { motion, Variants, AnimatePresence } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
@@ -12,6 +11,7 @@ import { Button } from "../Button";
 import aanandImg from "../../assets/images/about-us/aanandi-founder.png";
 import harshImg from "../../assets/images/about-us/harsh-co-founder.png";
 import aboutVideo from "../../assets/images/about-us/39-studio.mp4";
+
 
 
 interface AboutViewProps {
@@ -27,21 +27,8 @@ const toSentenceCase = (str: string) => {
 export default function AboutView({ team, setCurrentTab, language = "EN" }: AboutViewProps) {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const [hoveredMember, setHoveredMember] = useState<TeamMember | null>(team[0] || null);
-  const [showreelOpen, setShowreelOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
 
-  // Close showreel modal on ESC keypress
-  useEffect(() => {
-    if (!showreelOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setShowreelOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [showreelOpen]);
 
   const strategyReveal = useTextReveal(
     language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy.",
@@ -122,54 +109,94 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   : "Fortunately for our clients, the arguments usually lead to better ideas."}
               </p>
 
-              <div className="pt-4">
-                <Button
-                  id="about-view-showreel-cta"
-                  onClick={() => setShowreelOpen(true)}
-                  className="bg-black/60 backdrop-blur-sm border-white/[0.12] hover:border-[#e9262a] text-white hover:bg-[#e9262a]/10 shadow hover:shadow-[0_0_20px_rgba(233,38,42,0.25)]"
-                  icon={<Film className="w-3.5 h-3.5" />}
-                  iconPosition="left"
-                >
-                  {language === "HI" ? "39 लोगो के बारे में" : "ABOUT 39 LOGO"}
-                </Button>
-              </div>
             </motion.div>
 
-            <div className="lg:col-span-6 w-full">
+            <div className="lg:col-span-6 w-full flex flex-col gap-6">
               <Parallax speed={-1} className="w-full">
-                <motion.div
-                  variants={itemVariants}
-                  className="relative w-full grid grid-cols-2 gap-4 items-start pb-0"
-                >
-                  {/* Aanandi — Founder */}
-                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-5">
-                    <img
-                      src={aanandImg}
-                      alt="Aanandi Lalla — Founder"
-                      title="Aanandi Lalla — Founder"
-                      className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
-                      <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">FOUNDER</span>
-                      <span className="text-white text-xs font-black uppercase tracking-tight block">Aanandi Lalla</span>
-                    </div>
-                  </div>
+                <div className="relative w-full overflow-hidden min-h-[360px] md:min-h-[440px]">
+                  <AnimatePresence mode="wait">
+                    {activeSlide === 0 ? (
+                      <motion.div
+                        key="images-slide"
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -50 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="w-full grid grid-cols-2 gap-4 items-start pb-0"
+                      >
+                        {/* Aanandi — Founder */}
+                        <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-5">
+                          <img
+                            src={aanandImg}
+                            alt="Aanandi Lalla — Founder"
+                            title="Aanandi Lalla — Founder"
+                            className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
+                            <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">FOUNDER</span>
+                            <span className="text-white text-xs font-black uppercase tracking-tight block">Aanandi Lalla</span>
+                          </div>
+                        </div>
 
-                  {/* Harsh — Co-Founder — offset downward */}
-                  <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-15">
-                    <img
-                      src={harshImg}
-                      alt="Harsh Panchal — Co-Founder"
-                      title="Harsh Panchal — Co-Founder"
-                      className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
-                      <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">CO–FOUNDER</span>
-                      <span className="text-white text-xs font-black uppercase tracking-tight block">Harsh Panchal</span>
-                    </div>
-                  </div>
-                </motion.div>
+                        {/* Harsh — Co-Founder — offset downward */}
+                        <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-15">
+                          <img
+                            src={harshImg}
+                            alt="Harsh Panchal — Co-Founder"
+                            title="Harsh Panchal — Co-Founder"
+                            className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left">
+                            <span className="text-[8px] font-mono text-[#e9262a] font-bold block uppercase tracking-widest">CO–FOUNDER</span>
+                            <span className="text-white text-xs font-black uppercase tracking-tight block">Harsh Panchal</span>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="video-slide"
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -50 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="w-full aspect-[4/3] rounded-2xl overflow-hidden border border-zinc-900 bg-black shadow-lg relative flex items-center justify-center mt-5"
+                      >
+                        <video
+                          src={aboutVideo}
+                          className="w-full h-full object-contain"
+                          controls
+                          autoPlay
+                          loop
+                          playsInline
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </Parallax>
+
+              {/* Slider Controls */}
+              <div className="flex items-center justify-center gap-6 mt-2 relative z-20">
+                <button
+                  onClick={() => setActiveSlide(0)}
+                  className="flex flex-col items-center gap-1 group focus:outline-none cursor-pointer"
+                >
+                  <span className={`text-[9px] font-mono tracking-widest font-black transition-colors duration-300 ${activeSlide === 0 ? "text-[#e9262a]" : "text-zinc-500 hover:text-zinc-300"}`}>
+                    {language === "HI" ? "01 // संस्थापक" : "01 // FOUNDERS"}
+                  </span>
+                  <div className={`h-0.5 rounded-full transition-all duration-300 ${activeSlide === 0 ? "w-12 bg-[#e9262a]" : "w-4 bg-zinc-800 group-hover:bg-zinc-600"}`} />
+                </button>
+
+                <button
+                  onClick={() => setActiveSlide(1)}
+                  className="flex flex-col items-center gap-1 group focus:outline-none cursor-pointer"
+                >
+                  <span className={`text-[9px] font-mono tracking-widest font-black transition-colors duration-300 ${activeSlide === 1 ? "text-[#e9262a]" : "text-zinc-500 hover:text-zinc-300"}`}>
+                    {language === "HI" ? "02 // शोरील" : "02 // SHOWREEL"}
+                  </span>
+                  <div className={`h-0.5 rounded-full transition-all duration-300 ${activeSlide === 1 ? "w-12 bg-[#e9262a]" : "w-4 bg-zinc-800 group-hover:bg-zinc-600"}`} />
+                </button>
+              </div>
             </div>
           </div>
         </motion.section>
@@ -428,56 +455,6 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
       {/* Global Mind Directory Detail Drawer Overlay */}
       <TeamMemberModal member={selectedMember} onClose={() => setSelectedMember(null)} />
-
-      {/* VIDEO PREVIEW SHOWREEL MODAL */}
-      {typeof document !== "undefined" && createPortal(
-        <AnimatePresence>
-          {showreelOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowreelOpen(false)}
-              className="fixed inset-0 bg-black/95 z-[500] flex items-center justify-center p-4 md:p-8"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-5xl h-[55vh] min-h-[320px] md:h-auto md:aspect-video bg-[#111111] rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between"
-              >
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 bg-black border-b border-zinc-900 font-mono text-[10px] text-zinc-400">
-                  <span>THIRTY9 STUDIO VISUAL ARCHIVE REFERENCE</span>
-                  <button
-                    onClick={() => setShowreelOpen(false)}
-                    className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-white rounded hover:bg-zinc-800 cursor-pointer"
-                  >
-                    CLOSE [X]
-                  </button>
-                </div>
-
-                {/* Video frame */}
-                <div className="flex-1 bg-black flex items-center justify-center relative w-full h-full overflow-hidden">
-                  <video
-                    src={aboutVideo}
-                    className="w-full h-full object-contain"
-                    controls
-                    loop
-                    autoPlay
-                    playsInline
-                  />
-                </div>
-
-                {/* Footer */}
-                <div className="p-4 bg-black border-t border-zinc-900 flex justify-between items-center text-[9px] font-mono text-[#e9262a]">
-                  <span>STREAM RATE: REALTIME // DYNAMIC RHYTHM</span>
-                  <span className="text-zinc-500 font-normal">PRESS ESC TO CLOSE</span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
     </div>
   );
 }
