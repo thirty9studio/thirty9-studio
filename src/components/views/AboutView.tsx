@@ -130,7 +130,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   icon={<Film className="w-3.5 h-3.5" />}
                   iconPosition="left"
                 >
-                  {language === "HI" ? "39 लोगो के बारे में" : "ABOUT 39"}
+                  {language === "HI" ? "39 लोगो के बारे में" : "ABOUT 39 LOGO"}
                 </Button>
               </div>
             </motion.div>
