@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { TeamMember } from "../../types";
-import { Sparkles, ArrowUpRight } from "lucide-react";
-import { motion, Variants } from "motion/react";
+import { Sparkles, ArrowUpRight, Film } from "lucide-react";
+import { motion, Variants, AnimatePresence } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import { useTextReveal } from "../../hooks/useTextReveal";
@@ -10,6 +11,8 @@ import GlitchHeading from "../GlitchHeading";
 import { Button } from "../Button";
 import aanandImg from "../../assets/images/about-us/aanandi-founder.png";
 import harshImg from "../../assets/images/about-us/harsh-co-founder.png";
+import aboutVideo from "../../assets/images/about-us/39-studio.mp4";
+
 
 interface AboutViewProps {
   team: TeamMember[];
@@ -24,12 +27,28 @@ const toSentenceCase = (str: string) => {
 export default function AboutView({ team, setCurrentTab, language = "EN" }: AboutViewProps) {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const [hoveredMember, setHoveredMember] = useState<TeamMember | null>(team[0] || null);
+  const [showreelOpen, setShowreelOpen] = useState(false);
+
+  // Close showreel modal on ESC keypress
+  useEffect(() => {
+    if (!showreelOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowreelOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showreelOpen]);
+
   const strategyReveal = useTextReveal(
-    language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy.", 
+    language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy.",
     { align: "left" }
   );
   const executionReveal = useTextReveal(
-    language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution.", 
+    language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution.",
     { startIndex: 4, align: "left" }
   );
 
@@ -70,7 +89,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
       {/* 1. EDITORIAL INTRO HERO */}
       <ParallaxZoom>
-        <motion.section 
+        <motion.section
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
@@ -78,8 +97,8 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           className="max-w-7xl mx-auto px-6 relative z-10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <motion.div 
-              variants={itemVariants} 
+            <motion.div
+              variants={itemVariants}
               className="lg:col-span-6 space-y-6 flex flex-col items-start justify-start text-left"
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none">
@@ -93,15 +112,27 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                 <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
               </h1>
               <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
-                {language === "HI" 
-                  ? "ब्रांडिंग और मार्केटिंग में 15+ वर्षों के बाद भी, हम अभी तक इस बात पर सहमत नहीं हो पाए हैं कि कौन क्या है।" 
+                {language === "HI"
+                  ? "ब्रांडिंग और मार्केटिंग में 15+ वर्षों के बाद भी, हम अभी तक इस बात पर सहमत नहीं हो पाए हैं कि कौन क्या है।"
                   : "After 15+ years in branding and marketing, we still haven't agreed on who's who."}
               </p>
               <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
-                {language === "HI" 
-                  ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं।" 
+                {language === "HI"
+                  ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं।"
                   : "Fortunately for our clients, the arguments usually lead to better ideas."}
               </p>
+
+              <div className="pt-4">
+                <Button
+                  id="about-view-showreel-cta"
+                  onClick={() => setShowreelOpen(true)}
+                  className="bg-black/60 backdrop-blur-sm border-white/[0.12] hover:border-[#e9262a] text-white hover:bg-[#e9262a]/10 shadow hover:shadow-[0_0_20px_rgba(233,38,42,0.25)]"
+                  icon={<Film className="w-3.5 h-3.5" />}
+                  iconPosition="left"
+                >
+                  {language === "HI" ? "39 लोगो के बारे में" : "ABOUT 39"}
+                </Button>
+              </div>
             </motion.div>
 
             <div className="lg:col-span-6 w-full">
@@ -146,7 +177,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
       {/* 2. OUR GENESIS STORY */}
       <ParallaxZoom>
-        <motion.section 
+        <motion.section
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-120px" }}
@@ -156,12 +187,12 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           {/* Subtle background scrolling text watermark - edge to edge from top to bottom and sides */}
           <div className="absolute inset-0 flex flex-col justify-between py-4 select-none pointer-events-none z-0 opacity-[0.015] overflow-hidden">
             {Array.from({ length: 5 }).map((_, index) => (
-              <div 
+              <div
                 key={index}
                 className="w-full whitespace-nowrap"
               >
                 <Parallax speed={index % 2 === 0 ? -1.2 : 1.2}>
-                  <div 
+                  <div
                     className="font-sans font-black uppercase text-[12vw] leading-none tracking-widest text-white whitespace-nowrap"
                     style={{
                       transform: `translateX(${(index % 2 === 0 ? -15 : -40) + (index * 5)}%)`
@@ -177,13 +208,13 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
             <div className="md:col-span-5 space-y-4">
               <span className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold">01 // THE STORY OF THIRTY9</span>
-              <GlitchHeading 
-                text="Every Agency Says They're Passionate" 
-                as="h3" 
-                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left" 
+              <GlitchHeading
+                text="Every Agency Says They're Passionate"
+                as="h3"
+                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left"
               />
             </div>
-            
+
             <div className="md:col-span-7 text-sm sm:text-base text-zinc-400 leading-relaxed font-light space-y-6">
               <p className="font-semibold text-white text-lg sm:text-xl uppercase tracking-tight text-editorial-headline">
                 We'd rather say we're curious.
@@ -214,7 +245,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
       <ParallaxZoom>
         <section className="max-w-7xl mx-auto px-6 py-12 text-left relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            
+
             {/* Left Column (Sticky Sidebar & Large Interactive Portrait Frame) */}
             <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8">
               <div className="space-y-3">
@@ -233,7 +264,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
               <div className="hidden lg:block relative aspect-[4/5] rounded-2xl overflow-hidden border border-zinc-900 bg-[#0c0c0c] group shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent z-10 pointer-events-none" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/25 to-transparent z-10 pointer-events-none" />
-                
+
                 {/* Underlay Grid Watermark */}
                 <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:40px_40px] z-0" />
 
@@ -265,7 +296,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
                 {/* Dynamic Left Footer overlay */}
                 {hoveredMember && (
-                  <motion.div 
+                  <motion.div
                     key={`label-${hoveredMember.id}`}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -279,7 +310,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                 )}
               </div>
             </div>
- 
+
             {/* Right Column (Minimalist Large Text Row Iteration) */}
             <div className="lg:col-span-7 space-y-1">
               <div className="border-t border-zinc-900/60 lg:mt-4" />
@@ -301,7 +332,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                       <span className="font-mono text-xs text-[#e9262a]/70 group-hover:text-[#e9262a] font-bold mt-0.5 md:mt-0 transition-colors duration-300">
                         [{String(index + 1).padStart(2, '0')}]
                       </span>
-                      
+
                       <div className="space-y-1">
                         <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-[#e9262a] transition-all duration-300 uppercase">
                           {member.name}
@@ -314,7 +345,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                         </p>
                       </div>
                     </div>
- 
+
                     <div className="flex items-center gap-6 self-end md:self-center">
                       <span className="hidden md:inline-block text-[10px] font-mono tracking-widest text-zinc-500 font-semibold text-right max-w-[140px] truncate leading-none">
                         {toSentenceCase(member.role)}
@@ -341,7 +372,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
       {/* 4. CAREER OPPORTUNITY SECTION */}
       <ParallaxZoom>
         <section className="max-w-6xl mx-auto px-6 pt-12 pb-0 text-left">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -353,31 +384,31 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
             </span>
             <div className="flex flex-wrap sm:flex-col items-start justify-start gap-x-[0.25em] gap-y-0 sm:gap-1">
               <div className="inline-flex sm:block">
-                <GlitchHeading 
-                  text="Whether it's a design, a campaign," 
-                  as="h2" 
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                <GlitchHeading
+                  text="Whether it's a design, a campaign,"
+                  as="h2"
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
                 />
               </div>
               <div className="inline-flex sm:block">
-                <GlitchHeading 
-                  text="a strategy, or a process, we like" 
-                  as="h2" 
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                <GlitchHeading
+                  text="a strategy, or a process, we like"
+                  as="h2"
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
                 />
               </div>
               <div className="inline-flex sm:block">
-                <GlitchHeading 
-                  text="people who leave things better" 
-                  as="h2" 
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                <GlitchHeading
+                  text="people who leave things better"
+                  as="h2"
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
                 />
               </div>
               <div className="inline-flex sm:block">
-                <GlitchHeading 
-                  text="than they found them." 
-                  as="h2" 
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left" 
+                <GlitchHeading
+                  text="than they found them."
+                  as="h2"
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
                 />
               </div>
             </div>
@@ -397,6 +428,56 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
       {/* Global Mind Directory Detail Drawer Overlay */}
       <TeamMemberModal member={selectedMember} onClose={() => setSelectedMember(null)} />
+
+      {/* VIDEO PREVIEW SHOWREEL MODAL */}
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {showreelOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowreelOpen(false)}
+              className="fixed inset-0 bg-black/95 z-[500] flex items-center justify-center p-4 md:p-8"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-5xl h-[55vh] min-h-[320px] md:h-auto md:aspect-video bg-[#111111] rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between"
+              >
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 bg-black border-b border-zinc-900 font-mono text-[10px] text-zinc-400">
+                  <span>THIRTY9 STUDIO VISUAL ARCHIVE REFERENCE</span>
+                  <button
+                    onClick={() => setShowreelOpen(false)}
+                    className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-white rounded hover:bg-zinc-800 cursor-pointer"
+                  >
+                    CLOSE [X]
+                  </button>
+                </div>
+
+                {/* Video frame */}
+                <div className="flex-1 bg-black flex items-center justify-center relative w-full h-full overflow-hidden">
+                  <video
+                    src={aboutVideo}
+                    className="w-full h-full object-contain"
+                    controls
+                    loop
+                    autoPlay
+                    playsInline
+                  />
+                </div>
+
+                {/* Footer */}
+                <div className="p-4 bg-black border-t border-zinc-900 flex justify-between items-center text-[9px] font-mono text-[#e9262a]">
+                  <span>STREAM RATE: REALTIME // DYNAMIC RHYTHM</span>
+                  <span className="text-zinc-500 font-normal">PRESS ESC TO CLOSE</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 }
