@@ -192,7 +192,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   className="flex flex-col items-center gap-1 group focus:outline-none cursor-pointer"
                 >
                   <span className={`text-[9px] font-mono tracking-widest font-black transition-colors duration-300 ${activeSlide === 1 ? "text-[#e9262a]" : "text-zinc-500 hover:text-zinc-300"}`}>
-                    {language === "HI" ? "02 // शोरील" : "02 // SHOWREEL"}
+                    {language === "HI" ? "02 // 3 और 9" : "02 // ABOUT 3 & 9"}
                   </span>
                   <div className={`h-0.5 rounded-full transition-all duration-300 ${activeSlide === 1 ? "w-12 bg-[#e9262a]" : "w-4 bg-zinc-800 group-hover:bg-zinc-600"}`} />
                 </button>
