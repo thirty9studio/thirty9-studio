@@ -11,8 +11,8 @@ export default function HeroVideoBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mounted, setMounted] = useState(false);
-  // Detect mobile to skip Three.js entirely on small screens
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  // Detect mobile/tablet to skip Three.js entirely on touch devices and small screens (improves mobile/tablet performance)
+  const isMobile = typeof window !== "undefined" && (window.innerWidth < 1024 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0));
   const isInViewportRef = useRef(true);
 
   useEffect(() => {

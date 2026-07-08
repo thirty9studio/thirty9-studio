@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import Lenis from "lenis";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -13,18 +13,18 @@ import ClientTicker from "./components/ClientTicker";
 import ScrollToTop from "./components/ScrollToTop";
 import AmbientLightBleed from "./components/AmbientLightBleed";
 
-// Views
-import HomeView from "./components/views/HomeView";
-import AboutView from "./components/views/AboutView";
-import ServicesView from "./components/views/ServicesView";
-import ProjectsView from "./components/views/ProjectsView";
-import CareersView from "./components/views/CareersView";
-import BlogView from "./components/views/BlogView";
-import ContactView from "./components/views/ContactView";
-import PrivacyPolicyView from "./components/views/PrivacyPolicyView";
-import TermsOfServiceView from "./components/views/TermsOfServiceView";
-import SitemapView from "./components/views/SitemapView";
-import NotFoundView from "./components/views/NotFoundView";
+// Views (lazy loaded for maximum performance and code splitting)
+const HomeView = React.lazy(() => import("./components/views/HomeView"));
+const AboutView = React.lazy(() => import("./components/views/AboutView"));
+const ServicesView = React.lazy(() => import("./components/views/ServicesView"));
+const ProjectsView = React.lazy(() => import("./components/views/ProjectsView"));
+const CareersView = React.lazy(() => import("./components/views/CareersView"));
+const BlogView = React.lazy(() => import("./components/views/BlogView"));
+const ContactView = React.lazy(() => import("./components/views/ContactView"));
+const PrivacyPolicyView = React.lazy(() => import("./components/views/PrivacyPolicyView"));
+const TermsOfServiceView = React.lazy(() => import("./components/views/TermsOfServiceView"));
+const SitemapView = React.lazy(() => import("./components/views/SitemapView"));
+const NotFoundView = React.lazy(() => import("./components/views/NotFoundView"));
 
 // Data
 import {
@@ -675,68 +675,70 @@ export default function App() {
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="w-full"
               >
-                {currentTab === "home" && (
-                  <HomeView
-                    projects={PROJECTS_DATA}
-                    services={SERVICE_CATEGORIES_DATA}
-                    stats={STUDIO_STATS}
-                    process={PROCESS_STEPS}
-                    testimonials={TESTIMONIALS_DATA}
-                    setSelectedProject={setSelectedProject}
-                    setCurrentTab={setCurrentTab}
-                    brandingImg={brandingMockup}
-                    uiuxImg={uxMockup}
-                    motionImg={motionMockup}
-                    language={language}
-                    isLoaderDone={transitionState === "done"}
-                    isPortalStarted={true}
-                  />
-                )}
-                {currentTab === "services" && (
-                  <ServicesView
-                    services={SERVICE_CATEGORIES_DATA}
-                    setCurrentTab={setCurrentTab}
-                  />
-                )}
-                {currentTab === "about-us" && (
-                  <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
-                )}
-                {currentTab === "projects" && (
-                  <ProjectsView
-                    projects={PROJECTS_DATA}
-                    setSelectedProject={setSelectedProject}
-                    brandingImg={brandingMockup}
-                    uiuxImg={uxMockup}
-                    motionImg={motionMockup}
-                    initialProjectSlug={initialProjectSlug}
-                  />
-                )}
-                {currentTab === "careers" && (
-                  <CareersView positions={CAREER_POSITIONS_DATA} />
-                )}
-                {currentTab === "blog" && (
-                  <BlogView
-                    posts={BLOG_POSTS_DATA}
-                    brandingImg={brandingMockup}
-                    uiuxImg={uxMockup}
-                    motionImg={motionMockup}
-                  />
-                )}
-                {currentTab === "contact" && (
-                  <ContactView />
-                )}
-                {currentTab === "privacy-policy" && (
-                  <PrivacyPolicyView />
-                )}
-                {currentTab === "terms-of-service" && (
-                  <TermsOfServiceView />
-                )}
-                {currentTab === "sitemap" && (
-                  <SitemapView setCurrentTab={setCurrentTab} />
-                )}
-                {currentTab === "not-found" && (
-                  <NotFoundView setCurrentTab={setCurrentTab} />
-                )}
+                <Suspense fallback={null}>
+                  {currentTab === "home" && (
+                    <HomeView
+                      projects={PROJECTS_DATA}
+                      services={SERVICE_CATEGORIES_DATA}
+                      stats={STUDIO_STATS}
+                      process={PROCESS_STEPS}
+                      testimonials={TESTIMONIALS_DATA}
+                      setSelectedProject={setSelectedProject}
+                      setCurrentTab={setCurrentTab}
+                      brandingImg={brandingMockup}
+                      uiuxImg={uxMockup}
+                      motionImg={motionMockup}
+                      language={language}
+                      isLoaderDone={transitionState === "done"}
+                      isPortalStarted={true}
+                    />
+                  )}
+                  {currentTab === "services" && (
+                    <ServicesView
+                      services={SERVICE_CATEGORIES_DATA}
+                      setCurrentTab={setCurrentTab}
+                    />
+                  )}
+                  {currentTab === "about-us" && (
+                    <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
+                  )}
+                  {currentTab === "projects" && (
+                    <ProjectsView
+                      projects={PROJECTS_DATA}
+                      setSelectedProject={setSelectedProject}
+                      brandingImg={brandingMockup}
+                      uiuxImg={uxMockup}
+                      motionImg={motionMockup}
+                      initialProjectSlug={initialProjectSlug}
+                    />
+                  )}
+                  {currentTab === "careers" && (
+                    <CareersView positions={CAREER_POSITIONS_DATA} />
+                  )}
+                  {currentTab === "blog" && (
+                    <BlogView
+                      posts={BLOG_POSTS_DATA}
+                      brandingImg={brandingMockup}
+                      uiuxImg={uxMockup}
+                      motionImg={motionMockup}
+                    />
+                  )}
+                  {currentTab === "contact" && (
+                    <ContactView />
+                  )}
+                  {currentTab === "privacy-policy" && (
+                    <PrivacyPolicyView />
+                  )}
+                  {currentTab === "terms-of-service" && (
+                    <TermsOfServiceView />
+                  )}
+                  {currentTab === "sitemap" && (
+                    <SitemapView setCurrentTab={setCurrentTab} />
+                  )}
+                  {currentTab === "not-found" && (
+                    <NotFoundView setCurrentTab={setCurrentTab} />
+                  )}
+                </Suspense>
               </motion.div>
             )}
           </AnimatePresence>
