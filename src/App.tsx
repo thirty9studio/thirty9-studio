@@ -129,6 +129,10 @@ export default function App() {
 
   // Initialize unified Lenis momentum physics smooth-scrolling engine for buttery fluid zoom parallax
   useEffect(() => {
+    // Skip Lenis entirely on touch devices and small screens for 100% native lag-free momentum scroll
+    const isMobile = window.innerWidth < 1024 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    if (isMobile) return;
+
     const lenisInstance = new Lenis({
       lerp: 0.09,
       orientation: "vertical",
@@ -389,9 +393,27 @@ export default function App() {
     };
     window.addEventListener("resize", handleResize);
 
+    // Scroll throttling to eliminate lag from fragment shader loops during scrolls
+    let isScrolling = false;
+    let scrollTimeout: number;
+    const onScroll = () => {
+      isScrolling = true;
+      window.clearTimeout(scrollTimeout);
+      scrollTimeout = window.setTimeout(() => {
+        isScrolling = false;
+      }, 100) as any;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     const tick = () => {
       // Pause updates and drawing if tab is in the background
       if (document.hidden) {
+        animationFrameId = requestAnimationFrame(tick);
+        return;
+      }
+
+      // Skip heavy background drawing during active scrolls to conserve GPU resources
+      if (isScrolling) {
         animationFrameId = requestAnimationFrame(tick);
         return;
       }
@@ -454,6 +476,7 @@ export default function App() {
     return () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
