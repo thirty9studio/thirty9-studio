@@ -46,6 +46,7 @@ import { ShieldCheck, Cpu, Aperture, Sparkles, Sliders, ArrowUpRight } from "luc
 import brandingMockup from "./assets/images/thirty9_branding_mockup_1779700253461.png";
 import uxMockup from "./assets/images/thirty9_ux_mockup_1779700274556.png";
 import motionMockup from "./assets/images/thirty9_motion_mockup_1779700295426.png";
+import logoUrl from "./assets/images/logo.png";
 
 export default function App() {
   // Derive initial tab from URL path so refresh / deep links work
@@ -500,7 +501,7 @@ export default function App() {
         setTransitionState("done");
         (window as any).THIRTY9_LOADER_DONE = true;
         window.dispatchEvent(new CustomEvent("loaderDone"));
-      }, 3500);
+      }, 800);
       return () => clearTimeout(timeout);
     }
   }, [transitionState]);
@@ -773,137 +774,38 @@ export default function App() {
         </AnimatePresence>
       </motion.div>
 
-      {/* 3. CINEMATIC MULTI-PANEL DOOR PRELOADER OVERLAY */}
+      {/* Ferrari-style Brand Loader Overlay */}
       <AnimatePresence>
         {loading && (
           <motion.div
-            key="door-loader-container"
+            key="brand-loader-container"
+            initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45 }}
-            style={{ perspective: "1600px", transformStyle: "preserve-3d" }}
-            className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
+            transition={{ duration: 0.4, ease: "easeInOut" }}
+            className="fixed inset-0 bg-black flex items-center justify-center z-[100] pointer-events-auto select-none"
           >
-            {/* Left Door Panel */}
             <motion.div
-              initial={{ rotateY: 0 }}
+              initial={{ opacity: 0 }}
               animate={
-                transitionState === "portal"
-                  ? { rotateY: -105, opacity: [1, 1, 0.9, 0] }
-                  : { rotateY: 0, opacity: 1 }
+                transitionState === "loading"
+                  ? { opacity: 1 }
+                  : { opacity: 0 }
               }
               transition={{
-                rotateY: { duration: 3.2, ease: [0.3, 0.05, 0.1, 1.0] },
-                opacity: { duration: 3.2, times: [0, 0.7, 0.9, 1], ease: "linear" },
-                delay: 0.1
-              }}
-              style={{ transformOrigin: "left center" }}
-              className="absolute left-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-r border-[#e9262a]/25 overflow-hidden flex items-center justify-end shadow-[25px_0_60px_rgba(0,0,0,0.9)]"
-            >
-              {/* Luxury Inset Panel Border for tactile physical look */}
-              <div className="absolute inset-8 sm:inset-12 border border-white/[0.02] pointer-events-none rounded-lg" />
-              <div className="absolute inset-16 sm:inset-24 border border-white/[0.01] pointer-events-none rounded" />
-
-              {/* Symmetrical grid backdrop for left door */}
-              <div
-                className="absolute inset-0 opacity-[0.03] pointer-events-none"
-                style={{
-                  backgroundImage: "linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px)",
-                  backgroundSize: "44px 44px",
-                  backgroundPosition: "right center"
-                }}
-              />
-              <div className="absolute top-12 left-12 text-left hidden sm:block">
-                <span className="font-mono text-[9px] tracking-[0.4em] text-white/40 block mb-1 uppercase font-semibold">
-                  Thirty9 Studio
-                </span>
-                <span className="font-sans font-light text-[8px] text-zinc-400 tracking-[0.2em] block uppercase">
-                  CREATIVE PATHWAYS // LVL39
-                </span>
-              </div>
-
-              {/* Vertical blueprint divider light bleed detail with glow */}
-              <div className="h-full w-[2px] bg-gradient-to-b from-transparent via-[#e9262a] to-transparent absolute right-0 top-0 shadow-[0_0_15px_rgba(233,38,42,0.95),_0_0_5px_rgba(233,38,42,0.8)]" />
-            </motion.div>
-
-            {/* Right Door Panel */}
-            <motion.div
-              initial={{ rotateY: 0 }}
-              animate={
-                transitionState === "portal"
-                  ? { rotateY: 105, opacity: [1, 1, 0.9, 0] }
-                  : { rotateY: 0, opacity: 1 }
-              }
-              transition={{
-                rotateY: { duration: 3.2, ease: [0.3, 0.05, 0.1, 1.0] },
-                opacity: { duration: 3.2, times: [0, 0.7, 0.9, 1], ease: "linear" },
-                delay: 0.1
-              }}
-              style={{ transformOrigin: "right center" }}
-              onAnimationComplete={() => {
-                if (transitionState === "portal") {
-                  setLoading(false);
-                  setTransitionState("done");
+                opacity: {
+                  duration: transitionState === "loading" ? 0.5 : 0.8,
+                  delay: transitionState === "loading" ? 0.4 : 0,
+                  ease: "easeInOut"
                 }
               }}
-              className="absolute right-0 top-0 w-1/2 h-full bg-[#050505] pointer-events-auto border-l border-[#e9262a]/25 overflow-hidden flex items-center justify-start shadow-[-25px_0_60px_rgba(0,0,0,0.9)]"
+              className="flex flex-col items-center justify-center"
             >
-              {/* Luxury Inset Panel Border for tactile physical look */}
-              <div className="absolute inset-8 sm:inset-12 border border-white/[0.02] pointer-events-none rounded-lg" />
-              <div className="absolute inset-16 sm:inset-24 border border-white/[0.01] pointer-events-none rounded" />
-
-              {/* Symmetrical grid backdrop for right door */}
-              <div
-                className="absolute inset-0 opacity-[0.03] pointer-events-none"
-                style={{
-                  backgroundImage: "linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px)",
-                  backgroundSize: "44px 44px",
-                  backgroundPosition: "left center"
-                }}
+              <img
+                src={logoUrl}
+                alt="Thirty9 Studio"
+                className="h-16 sm:h-20 w-auto object-contain brightness-100"
               />
-              <div className="absolute top-12 right-12 text-right hidden sm:block font-mono text-[8px] tracking-[0.2em] text-zinc-500 uppercase">
-                WELCOME // EXPLORE
-              </div>
-
-              {/* Vertical blueprint divider light bleed detail with glow */}
-              <div className="h-full w-[2px] bg-gradient-to-b from-transparent via-[#e9262a] to-transparent absolute left-0 top-0 shadow-[0_0_15px_rgba(233,38,42,0.95),_0_0_5px_rgba(233,38,42,0.8)]" />
             </motion.div>
-
-            {/* Centerpiece Floating Loader Card */}
-            <AnimatePresence>
-              {transitionState === "loading" && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85, filter: "blur(12px)" }}
-                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-full max-w-md sm:max-w-lg px-6 pointer-events-auto"
-                >
-                  <div className="relative relative-3d-glow flex flex-col items-center justify-center bg-[#070707] border border-white/[0.035] rounded-3xl p-8 sm:p-12 md:p-14 shadow-[0_45px_95px_rgba(0,0,0,0.9)] text-center">
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/[0.01] to-transparent rounded-3xl pointer-events-none" />
-                    <div className="absolute -inset-4 bg-[#e9262a]/15 rounded-full blur-[40px] pointer-events-none" />
-
-                    <div className="relative z-10 text-white font-sans text-base sm:text-lg md:text-xl lg:text-2xl tracking-[0.05em] font-black uppercase leading-tight select-none">
-                      Oh! So you are <br />
-                      <span className="text-[#e9262a]">finally here.</span>
-                    </div>
-
-                    {/* Slender progression track */}
-                    <div className="mt-10 w-full flex flex-col items-center gap-3 relative z-10">
-                      <div className="w-full h-[1.5px] bg-[#1a1a1a] overflow-hidden relative rounded-full">
-                        <div
-                          className="bg-[#e9262a] h-full transition-all duration-150 ease-out"
-                          style={{ width: `${loadProgress}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center gap-2 font-mono text-[8.5px] tracking-[0.25em] text-zinc-500 uppercase mt-1">
-                        <span className="w-1.5 h-1.5 bg-[#e9262a] rounded-full animate-pulse" />
-                        <span>{loadingText} // {loadProgress}%</span>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </motion.div>
         )}
       </AnimatePresence>
