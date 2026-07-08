@@ -117,6 +117,24 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   <AnimatePresence mode="wait">
                     {activeSlide === 0 ? (
                       <motion.div
+                        key="video-slide"
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -50 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="w-full aspect-[4/3] rounded-2xl overflow-hidden border border-zinc-900 bg-black shadow-lg relative flex items-center justify-center mt-5"
+                      >
+                        <video
+                          src={aboutVideo}
+                          className="w-full h-full object-contain"
+                          controls
+                          autoPlay
+                          loop
+                          playsInline
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div
                         key="images-slide"
                         initial={{ opacity: 0, x: 50 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -152,24 +170,6 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                           </div>
                         </div>
                       </motion.div>
-                    ) : (
-                      <motion.div
-                        key="video-slide"
-                        initial={{ opacity: 0, x: 50 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -50 }}
-                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                        className="w-full aspect-[4/3] rounded-2xl overflow-hidden border border-zinc-900 bg-black shadow-lg relative flex items-center justify-center mt-5"
-                      >
-                        <video
-                          src={aboutVideo}
-                          className="w-full h-full object-contain"
-                          controls
-                          autoPlay
-                          loop
-                          playsInline
-                        />
-                      </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
@@ -182,17 +182,17 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   className="flex flex-col items-center gap-1 group focus:outline-none cursor-pointer"
                 >
                   <span className={`text-[9px] font-mono tracking-widest font-black transition-colors duration-300 ${activeSlide === 0 ? "text-[#e9262a]" : "text-zinc-500 hover:text-zinc-300"}`}>
-                    {language === "HI" ? "01 // संस्थापक" : "01 // FOUNDERS"}
+                    {language === "HI" ? "01 // 3 और 9" : "01 // ABOUT 3 & 9"}
                   </span>
                   <div className={`h-0.5 rounded-full transition-all duration-300 ${activeSlide === 0 ? "w-12 bg-[#e9262a]" : "w-4 bg-zinc-800 group-hover:bg-zinc-600"}`} />
                 </button>
 
                 <button
                   onClick={() => setActiveSlide(1)}
-                  className="flex flex-col items-center gap-1 group focus:outline-none cursor-pointer"
+                  className="flex flex-col items-center gap-1 group group focus:outline-none cursor-pointer"
                 >
                   <span className={`text-[9px] font-mono tracking-widest font-black transition-colors duration-300 ${activeSlide === 1 ? "text-[#e9262a]" : "text-zinc-500 hover:text-zinc-300"}`}>
-                    {language === "HI" ? "02 // 3 और 9" : "02 // ABOUT 3 & 9"}
+                    {language === "HI" ? "02 // संस्थापक" : "02 // FOUNDERS"}
                   </span>
                   <div className={`h-0.5 rounded-full transition-all duration-300 ${activeSlide === 1 ? "w-12 bg-[#e9262a]" : "w-4 bg-zinc-800 group-hover:bg-zinc-600"}`} />
                 </button>
