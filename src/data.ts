@@ -444,15 +444,17 @@ export interface ServiceGridItem {
 }
 
 export const SERVICES_GRID_DATA: ServiceGridItem[] = [
-  { num: "01", name: "Branding", tagline: "Crafting identities that are distinct, memorable and consistence" },
+  { num: "01", name: "Branding", tagline: "Crafting identities that are distinct, memorable and consistent" },
   { num: "02", name: "Social Media", tagline: "Building and growing brand presence across platforms" },
   { num: "03", name: "Graphic Design", tagline: "Designing visuals that communicate and captivate" },
-  { num: "04", name: "Motion Graphics/Video Editing", tagline: "Creating cinematic motion designs, visual effects, and high-impact video edits" },
-  { num: "05", name: "UI/UX Design & Web Development", tagline: "Designing aesthetic, high-performing websites with intuitive user journeys and seamless experiences that drive conversions" },
-  { num: "06", name: "Content Creation", tagline: "Creating strategic, high-quality content across formats – podcasts, webinars & AV’s designed to engage & perform." },
-  { num: "07", name: "SEO/GEO", tagline: "Driving organic visibility and long-term search performance" },
-  { num: "08", name: "Paid Media", tagline: "Running high-performance campaigns on Google, Meta, and beyond" },
-  { num: "09", name: "Events", tagline: "Conceptualising and executing brand events that leave lasting impressions" }
+  { num: "04", name: "Motion Graphics", tagline: "Creating cinematic motion designs, keynotes and typography animations" },
+  { num: "05", name: "Video Editing", tagline: "Crafting high-impact video edits, visual effects and promotional cuts" },
+  { num: "06", name: "UI/UX Design", tagline: "Designing aesthetic interfaces and intuitive user journeys with seamless transitions" },
+  { num: "07", name: "Web Development", tagline: "Building high-performance custom responsive websites and web applications" },
+  { num: "08", name: "Content Creation", tagline: "Creating strategic, high-quality content across formats – podcasts, webinars & AV’s designed to engage & perform." },
+  { num: "09", name: "SEO/GEO", tagline: "Driving organic visibility and long-term search performance" },
+  { num: "10", name: "Paid Media", tagline: "Running high-performance campaigns on Google, Meta, and beyond" },
+  { num: "11", name: "Events", tagline: "Conceptualising and executing brand events that leave lasting impressions" }
 ];
 
 export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [

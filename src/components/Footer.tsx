@@ -126,21 +126,18 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
 
           {/* Brand Philosophy */}
-          <div className="space-y-4">
+          <div className="col-span-12 md:col-span-6 lg:col-span-3 space-y-4">
             <Thirty9Logo iconSize="sm" textSize="sm" interactive={false} textColor="text-white" subtextColor="text-zinc-500" />
-            <p className="text-zinc-400 text-xs md:text-sm max-w-sm">
-              We are a premium multidisciplinary Mumbai-based creative agency. We build legendary brands, highly crafted physical & digital experiences, and visionary architectures.
-            </p>
             <div className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase flex items-center gap-1.5 pt-2 font-bold select-none">
               DESIGNING TOMORROW’S IDENTITY
             </div>
           </div>
 
           {/* Quick Navigation Pages */}
-          <div>
+          <div className="col-span-6 md:col-span-3 lg:col-span-2">
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">NAVIGATION</span>
             <ul className="space-y-2 text-sm font-mono tracking-wider">
               {["Home", "About Us", "Projects", "Services", "Careers", "Blog", "Contact Us"].map((label) => {
@@ -161,7 +158,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </div>
 
           {/* Legal Pages Section */}
-          <div>
+          <div className="col-span-6 md:col-span-3 lg:col-span-2">
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">LEGAL</span>
             <ul className="space-y-2 text-sm font-mono tracking-wider">
               {[
@@ -183,28 +180,26 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </div>
 
           {/* Curation Studios Map */}
-          <div>
+          <div className="col-span-12 md:col-span-6 lg:col-span-3">
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">LOCATIONS</span>
             <ul className="space-y-4 text-xs font-mono text-zinc-500 leading-relaxed">
               <li className="space-y-1">
                 <span className="text-zinc-300 flex items-center gap-1 font-bold animate-pulse">
                   <MapPin className="w-3.5 h-3.5 text-[#e9262a]" /> MUMBAI STUDIO (HQ)
                 </span>
-                <span className="block text-zinc-400 pl-4">
-                  B-1003, Raheja Serenity,{" "}
-                  <br className="hidden md:inline" />
-                  Thakur Village, Kandivali (E),{" "}
-                  <br className="hidden md:inline" />
-                  Mumbai 400101{" "}
-                  <br className="hidden md:inline" />
-                  India
+                <span className="block text-zinc-400 pl-4 leading-relaxed">
+                  B-1003, Raheja Serenity,
+                  <br />
+                  Thakur Village, Kandivali (E),
+                  <br />
+                  Mumbai 400101, India
                 </span>
               </li>
             </ul>
           </div>
 
           {/* Direct channels */}
-          <div>
+          <div className="col-span-12 md:col-span-6 lg:col-span-2">
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">CHANNELS</span>
             <ul className="space-y-3 text-xs font-mono text-zinc-500">
               <li className="flex items-center gap-2">

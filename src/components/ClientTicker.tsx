@@ -111,12 +111,8 @@ export default function ClientTicker() {
       <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-black to-transparent z-20 pointer-events-none" />
 
       {/* Header index marker */}
-      <div className="max-w-7xl mx-auto px-6 mb-4 flex items-center justify-between text-[8px] font-mono tracking-[0.3em] text-zinc-500 uppercase">
-        <div className="flex items-center gap-1.5">
-          <span className="w-1 h-1 bg-[#e9262a] rounded-full animate-ping" />
-          <span>REAL-TIME COMPLIANCE LOGOS</span>
-        </div>
-        <span>TRUSTED ALLIANCES // ACTIVE CONNECTION MARQUEE</span>
+      <div className="max-w-7xl mx-auto px-6 mb-4 flex items-center text-[8px] font-mono tracking-[0.3em] text-zinc-500 uppercase">
+        <span>TRUSTED ALLIANCES</span>
       </div>
 
       <div className="flex overflow-hidden w-full relative">

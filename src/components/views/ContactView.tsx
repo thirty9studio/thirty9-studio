@@ -149,9 +149,9 @@ export default function ContactView() {
             STUDIO INTAKE GATEWAY // CHANNEL ASSIGNMENTS
           </span>
           <GlitchHeading 
-            text="Ready to build something worth talking about?" 
+            text={"Ready to build something\nworth talking about?"} 
             as="h1" 
-            className="text-4xl sm:text-6xl font-black normal-case tracking-tight leading-none font-sans text-white text-editorial-headline text-center max-w-4xl" 
+            className="text-3xl sm:text-4xl md:text-[50px] lg:text-[54px] font-black normal-case tracking-tight leading-[1.1] font-sans text-white text-editorial-headline text-center max-w-5xl" 
           />
         </motion.section>
       </ParallaxZoom>

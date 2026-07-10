@@ -199,12 +199,14 @@ export default function HeroVideoBackground() {
       className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-black overflow-hidden"
       style={{ perspective: "1000px" }}
     >
-      {/* Mobile/Tablet: cinematic static cover frame with slow CSS zoom-out */}
-      <div
-        className="hero-video-zoom absolute inset-0 w-full h-full bg-cover bg-center block md:hidden"
-        style={{
-          backgroundImage: "url('/images/home-banner-bg/00001.png')"
-        }}
+      {/* Mobile/Tablet: Auto-playing cinematic video background */}
+      <video
+        className="absolute inset-0 w-full h-full object-cover block md:hidden z-0"
+        autoPlay
+        loop
+        muted
+        playsInline
+        src="/images/home-banner-bg-mobile.mov"
       />
 
       {/* Desktop: Smooth Canvas 2D with hardware-accelerated transforms */}

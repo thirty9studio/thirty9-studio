@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { TeamMember } from "../../types";
 import { Sparkles, ArrowUpRight } from "lucide-react";
 import { motion, Variants, AnimatePresence } from "motion/react";
@@ -28,6 +28,24 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const [hoveredMember, setHoveredMember] = useState<TeamMember | null>(team[0] || null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Pause video to prevent background audio leaks when switching slide tabs
+  useEffect(() => {
+    if (activeSlide !== 0 && videoRef.current) {
+      videoRef.current.pause();
+    }
+  }, [activeSlide]);
+
+  // Halt audio thread and clear source completely upon component unmount
+  useEffect(() => {
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.src = "";
+      }
+    };
+  }, []);
 
 
   const strategyReveal = useTextReveal(
@@ -86,29 +104,71 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <motion.div
               variants={itemVariants}
-              className="lg:col-span-6 space-y-6 flex flex-col items-start justify-start text-left"
+              className="lg:col-span-6 space-y-6 flex flex-col justify-center text-left min-h-[350px]"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none">
-                <Sparkles className="w-3 h-3 text-[#e9262a]" />
-                <span className="text-[9px] font-mono tracking-widest text-zinc-400 uppercase font-black">
-                  DIRECTIVE // STATEMENT OF FOCUS
-                </span>
-              </div>
-              <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white normal-case text-editorial-headline text-left flex flex-col items-start justify-start gap-1">
-                <GlitchHeading text={language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
-                <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
-              </h1>
-              <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
-                {language === "HI"
-                  ? "ब्रांडिंग और मार्केटिंग में 15+ वर्षों के बाद भी, हम अभी तक इस बात पर सहमत नहीं हो पाए हैं कि कौन क्या है।"
-                  : "After 15+ years in branding and marketing, we still haven't agreed on who's who."}
-              </p>
-              <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
-                {language === "HI"
-                  ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं।"
-                  : "Fortunately for our clients, the arguments usually lead to better ideas."}
-              </p>
-
+              <AnimatePresence mode="wait">
+                {activeSlide === 0 ? (
+                  <motion.div
+                    key="about-content"
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -15 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-6 flex flex-col items-start justify-start text-left"
+                  >
+                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none">
+                      <Sparkles className="w-3 h-3 text-[#e9262a]" />
+                      <span className="text-[9px] font-mono tracking-widest text-zinc-400 uppercase font-black">
+                        {language === "HI" ? "निर्देश // फोकस का विवरण" : "DIRECTIVE // STATEMENT OF FOCUS"}
+                      </span>
+                    </div>
+                    <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white normal-case text-editorial-headline text-left flex flex-col items-start justify-start gap-1">
+                      <GlitchHeading text={language === "HI" ? "हममें से एक को रणनीति पसंद है。" : "One of us loves strategy."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
+                      <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है。" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
+                    </h1>
+                    <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
+                      {language === "HI"
+                        ? "ब्रांडिंग और मार्केटिंग में 15+ वर्षों के बाद भी, हम अभी तक इस बात पर सहमत नहीं हो पाए हैं कि कौन क्या है。"
+                        : "After 15+ years in branding and marketing, we still haven't agreed on who's who."}
+                    </p>
+                    <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
+                      {language === "HI"
+                        ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं。"
+                        : "Fortunately for our clients, the arguments usually lead to better ideas."}
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="founders-content"
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -15 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-6 flex flex-col items-start justify-start text-left"
+                  >
+                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none">
+                      <Sparkles className="w-3 h-3 text-[#e9262a]" />
+                      <span className="text-[9px] font-mono tracking-widest text-zinc-400 uppercase font-black">
+                        {language === "HI" ? "निर्देश // नेतृत्व प्रोफ़ाइल" : "DIRECTIVE // LEADERSHIP PROFILE"}
+                      </span>
+                    </div>
+                    <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white normal-case text-editorial-headline text-left flex flex-col items-start justify-start gap-1">
+                      <GlitchHeading text={language === "HI" ? "आनंदी लल्ला और" : "Aanandi Lalla &"} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
+                      <GlitchHeading text={language === "HI" ? "हर्ष पंचाल" : "Harsh Panchal"} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
+                    </h1>
+                    <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
+                      {language === "HI"
+                        ? "पूरक कौशल वाले दो निदेशक। आनंदी ब्रांड पोजिशनिंग के लिए बाजार अंतर्दृष्टि के साथ एमबीए रणनीति का संयोजन करती हैं, जबकि हर्ष दृश्य आख्यानों के लिए 13+ वर्षों का रचनात्मक निर्देशन लाते हैं।"
+                        : "Two directors with complementary skill sets. Aanandi combines MBA strategy with market insights to build brand positioning, while Harsh brings 13+ years of creative direction to forge visual narratives."}
+                    </p>
+                    <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
+                      {language === "HI"
+                        ? "हाई-एंड रचनात्मक निर्देशन के साथ व्यावसायिक उद्देश्यों को जोड़ना।"
+                        : "BRIDGING BUSINESS OBJECTIVES WITH HIGH-END CREATIVE DIRECTION."}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
 
             <div className="lg:col-span-6 w-full flex flex-col gap-6">
@@ -125,6 +185,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                         className="w-full aspect-[4/3] rounded-2xl overflow-hidden border border-zinc-900 bg-black shadow-lg relative flex items-center justify-center mt-5"
                       >
                         <video
+                          ref={videoRef}
                           src={aboutVideo}
                           className="w-full h-full object-contain"
                           controls
@@ -235,10 +296,17 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
             <div className="md:col-span-5 space-y-4">
               <span className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold">01 // THE STORY OF THIRTY9</span>
+              {/* Mobile Heading (single line flow) */}
               <GlitchHeading
                 text="Every Agency Says They're Passionate"
                 as="h3"
-                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left"
+                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left md:hidden"
+              />
+              {/* Desktop Heading (split with newline) */}
+              <GlitchHeading
+                text={"Every Agency\nSays They're Passionate"}
+                as="h3"
+                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left hidden md:inline-flex"
               />
             </div>
 

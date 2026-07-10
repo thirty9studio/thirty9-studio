@@ -215,8 +215,8 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
                   key={tab.id}
                   id={`nav-tab-${tab.id}`}
                   onClick={() => setCurrentTab(tab.id)}
-                  className={`relative px-4 py-2.5 text-[10px] font-mono tracking-wider uppercase transition-all duration-300 rounded-full cursor-pointer font-medium ${
-                    isActive ? "text-[#e9262a] font-semibold" : "text-zinc-400 hover:text-white"
+                  className={`relative px-4 py-2.5 text-[10px] font-mono tracking-wider uppercase transition-all duration-300 rounded-full cursor-pointer font-medium border border-transparent ${
+                    isActive ? "text-[#e9262a] font-semibold" : "text-zinc-400 hover:text-[#e9262a] hover:bg-white/[0.05] hover:border-white/[0.1]"
                   }`}
                 >
                   {isActive && (
@@ -289,7 +289,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
                         <span className="text-xs font-mono text-[#e9262a] font-semibold">0{index + 1}</span>
                         <span
                           className={`text-lg font-bold tracking-widest uppercase transition-all duration-300 ${
-                            isActive ? "text-[#e9262a] translate-x-2 font-black" : "text-zinc-400 group-hover:text-white"
+                            isActive ? "text-[#e9262a] translate-x-2 font-black" : "text-zinc-400 group-hover:text-[#e9262a]"
                           }`}
                         >
                           {tab.label}
@@ -297,7 +297,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
                       </div>
                       <ArrowUpRight
                         className={`w-4 h-4 transition-transform duration-300 ${
-                          isActive ? "text-[#e9262a] translate-x-1" : "text-zinc-500 group-hover:text-white group-hover:translate-x-1"
+                          isActive ? "text-[#e9262a] translate-x-1" : "text-zinc-500 group-hover:text-[#e9262a] group-hover:translate-x-1"
                         }`}
                       />
                     </button>
