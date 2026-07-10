@@ -95,7 +95,7 @@ function CylinderItem({ item, index, animatedIndex, totalItems, itemHeight }: Cy
         justifyContent: "center",
         transformOrigin: "center",
       }}
-      className="text-[clamp(1.1rem,4.2vw,2.5rem)] md:text-[clamp(1.6rem,5.5vw,4.2rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-[0.85] text-center px-4 w-full"
+      className="text-[clamp(1.0rem,3.8vw,2.0rem)] md:text-[clamp(1.4rem,4.5vw,3.2rem)] font-extrabold uppercase tracking-tighter font-sans cursor-default select-none transition-colors duration-300 leading-[0.85] text-center px-4 w-full"
     >
       {item}
     </motion.div>
@@ -406,7 +406,7 @@ export default function ServicesView({
           </div>
 
           {/* Cylinder section — full width, centered */}
-          <div className="relative z-10 w-full max-w-5xl mx-auto px-6 md:px-12 flex flex-col items-center">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-center">
 
             {/* Badge header */}
             <div className="mb-6">

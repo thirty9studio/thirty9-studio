@@ -635,10 +635,11 @@ type InnerCardProps = {
   item: ServiceCategory;
   idx: number;
   isHovered: boolean;
+  isActive?: boolean;
   getIcon: (name: string) => React.ReactNode;
 };
 
-function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
+function InnerCardContent({ item, idx, isHovered, isActive = false, getIcon }: InnerCardProps) {
   const customHashtagsMap: Record<string, string[]> = {
     "brand-graphics": ["Branding", "Graphic Design"],
     "interactive-motion": ["Content Strategy", "Content Creation"],
@@ -653,14 +654,22 @@ function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
     <>
       {/* Soft crimson aesthetic background glow spot when hovered */}
       <div 
-        className="absolute -right-20 -top-20 w-48 h-48 bg-[#e9262a]/10 rounded-full blur-[45px] pointer-events-none transition-all duration-700 ease-out group-hover:bg-[#e9262a]/20 group-hover:scale-110" 
+        className={`absolute -right-20 -top-20 w-48 h-48 rounded-full blur-[45px] pointer-events-none transition-all duration-700 ease-out ${
+          isActive 
+            ? "bg-[#e9262a]/20 scale-110" 
+            : "bg-[#e9262a]/10 group-hover:bg-[#e9262a]/20 group-hover:scale-110"
+        }`} 
       />
       
       {/* Futuristic technical radar grid pattern in background */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(233,38,42,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(233,38,42,0.02)_1px,transparent_1px)] bg-[size:16px_16px] opacity-40 pointer-events-none rounded-2xl" />
  
       {/* Illuminated precise linear accent border */}
-      <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#e9262a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div 
+        className={`absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#e9262a]/30 to-transparent transition-opacity duration-500 ${
+          isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+        }`} 
+      />
       
       {/* Content Columns */}
       <div className="flex flex-col justify-between h-full relative z-10">
@@ -669,13 +678,19 @@ function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
             <span className="font-mono text-[9px] tracking-widest text-[#e9262a] uppercase font-bold bg-[#e9262a]/10 border border-[#e9262a]/20 px-2 py-0.5 rounded leading-none select-none backdrop-blur-sm">
               SYSTEM PHASE 0{idx + 1}
             </span>
-            <div className="p-2.5 rounded-xl bg-zinc-950 border border-white/[0.04] group-hover:border-[#e9262a]/30 group-hover:bg-[#e9262a]/5 transition-all duration-500">
+            <div className={`p-2.5 rounded-xl bg-zinc-950 border transition-all duration-500 ${
+              isActive 
+                ? "border-[#e9262a]/30 bg-[#e9262a]/5" 
+                : "border-white/[0.04] group-hover:border-[#e9262a]/30 group-hover:bg-[#e9262a]/5"
+            }`}>
               {getIcon(item.icon)}
             </div>
           </div>
  
           <div className="space-y-1.5 text-left bg-black/30 backdrop-blur-sm p-3 rounded-xl border border-white/[0.01]">
-            <h4 className="text-base font-bold text-white group-hover:text-[#e9262a] transition-colors leading-tight uppercase font-sans tracking-wide [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
+            <h4 className={`text-base font-bold transition-colors leading-tight uppercase font-sans tracking-wide [text-shadow:0_2px_8px_rgba(0,0,0,0.9)] ${
+              isActive ? "text-[#e9262a]" : "text-white group-hover:text-[#e9262a]"
+            }`}>
               {item.name}
             </h4>
             <p className="text-zinc-350 text-xs leading-relaxed font-light line-clamp-3 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
@@ -699,8 +714,10 @@ function InnerCardContent({ item, idx, isHovered, getIcon }: InnerCardProps) {
               ))}
             </div>
           </div>
-
-          <div className="flex items-center justify-between text-zinc-400 text-[8.5px] tracking-widest uppercase group-hover:text-white transition-colors pt-1">
+ 
+          <div className={`flex items-center justify-between text-[8.5px] tracking-widest uppercase transition-colors pt-1 ${
+            isActive ? "text-white" : "text-zinc-400 group-hover:text-white"
+          }`}>
             <span>Explore Projects</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#e9262a]" />
           </div>
@@ -901,11 +918,13 @@ function TabletCard({
 function MobileCard({ 
   item, 
   idx, 
+  isActive,
   setCurrentTab 
 }: { 
   key?: React.Key;
   item: ServiceCategory;
   idx: number;
+  isActive: boolean;
   setCurrentTab: (tab: string) => void;
 }) {
   const getCategoryIcon = (iconName: string) => {
@@ -920,29 +939,22 @@ function MobileCard({
   };
 
   return (
-    <motion.div
+    <div
       onClick={() => setCurrentTab("projects")}
-      initial={{ opacity: 0, y: 90, rotateX: 20, rotateY: -8, scale: 0.92 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-5% 0px" }}
-      transition={{ 
-        duration: 0.8, 
-        ease: [0.16, 1, 0.3, 1], 
-        delay: idx * 0.08 
-      }}
-      style={{
-        perspective: 1000,
-        transformStyle: "preserve-3d",
-      }}
-      className="snap-center shrink-0 w-[285px] bg-[#0A0A0A]/95 border border-zinc-800 rounded-2xl p-6 flex flex-col justify-between h-[330px] text-left hover:border-[#e9262a]/40 transition-all duration-300 cursor-pointer relative group"
+      className={`snap-center shrink-0 w-[285px] border rounded-2xl p-6 flex flex-col justify-between h-[330px] text-left transition-all duration-300 cursor-pointer relative group ${
+        isActive 
+          ? "border-[#e9262a]/50 bg-black shadow-[0_20px_50px_rgba(233,38,42,0.08)]" 
+          : "border-zinc-800 bg-[#0A0A0A]/95 hover:border-[#e9262a]/40"
+      }`}
     >
       <InnerCardContent 
         item={item} 
         idx={idx} 
-        isHovered={false} 
+        isHovered={isActive} 
+        isActive={isActive}
         getIcon={getCategoryIcon} 
       />
-    </motion.div>
+    </div>
   );
 }
 
@@ -1805,6 +1817,38 @@ export default function HomeView({
   // States
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [showreelSrc, setShowreelSrc] = useState<string>("https://youtu.be/-TqO6svV3hY?si=dt-RZpCt3QogsLu0");
+  const [activeMobileCard, setActiveMobileCard] = useState(0);
+
+  // Track active scrolled card in mobile carousel to enable static active highlights
+  useEffect(() => {
+    const el = servicesScrollRef.current;
+    if (!el) return;
+
+    const handleScroll = () => {
+      const rect = el.getBoundingClientRect();
+      const containerCenter = rect.left + rect.width / 2;
+
+      const cards = Array.from(el.children);
+      let closestIndex = 0;
+      let minDistance = Infinity;
+
+      cards.forEach((card, idx) => {
+        const cardRect = card.getBoundingClientRect();
+        const cardCenter = cardRect.left + cardRect.width / 2;
+        const distance = Math.abs(cardCenter - containerCenter);
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestIndex = idx;
+        }
+      });
+
+      setActiveMobileCard(closestIndex);
+    };
+
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); // Initial active card calculation on mount
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Close showreel modal on ESC keypress
   useEffect(() => {
@@ -2219,54 +2263,59 @@ export default function HomeView({
 
         {/* Premium Scroll Indicator */}
         <div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer z-30 group opacity-60 hover:opacity-100 transition-opacity duration-300 hero-scroll-indicator"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer z-30 group opacity-90 hover:opacity-100 transition-opacity duration-300 hero-scroll-indicator"
           onClick={() => window.scrollBy({ top: window.innerHeight, behavior: "smooth" })}
         >
           {/* Label */}
-          <span className="text-[8px] font-mono tracking-[0.4em] text-white/30 uppercase group-hover:text-white/60 transition-colors duration-300">
+          <span className="text-[9px] font-mono tracking-[0.4em] text-white/70 uppercase group-hover:text-[#e9262a] transition-colors duration-300">
             SCROLL
           </span>
 
           {/* Mouse scroll pill */}
           <div className="relative flex items-center justify-center">
+            {/* Soft pulsing glow behind the mouse icon */}
+            <div className="absolute w-12 h-12 bg-[#e9262a]/20 rounded-full blur-md animate-pulse-glow pointer-events-none z-[-1]" />
+
             {/* Rotating dashed ring */}
             <svg
               width="48" height="48" viewBox="0 0 48 48"
-              className="absolute"
+              className="absolute animate-spin-slow origin-center"
+              style={{ transformOrigin: 'center' }}
             >
               <circle
                 cx="24" cy="24" r="22"
                 fill="none"
                 stroke="#e9262a"
-                strokeWidth="0.75"
+                strokeWidth="1.25"
                 strokeDasharray="4 6"
                 strokeLinecap="round"
-                opacity="0.5"
+                opacity="0.8"
+                className="drop-shadow-[0_0_6px_rgba(233,38,42,0.65)]"
               />
             </svg>
 
-            {/* Static outer ring */}
-            <div className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center group-hover:border-[#e9262a]/40 transition-colors duration-500">
+            {/* Static outer ring with hover glow */}
+            <div className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center group-hover:border-[#e9262a] group-hover:shadow-[0_0_15px_rgba(233,38,42,0.4)] transition-all duration-500">
               {/* Mouse body */}
-              <div className="w-4 h-6 rounded-full border border-white/30 flex justify-center pt-1.5 group-hover:border-white/50 transition-colors duration-300">
-                {/* Static scroll dot */}
+              <div className="w-4 h-6 rounded-full border border-white/40 flex justify-center pt-1 group-hover:border-[#e9262a] transition-colors duration-300">
+                {/* Animated scroll dot */}
                 <div
-                  className="w-[3px] h-[3px] rounded-full bg-[#e9262a] mt-1"
+                  className="w-[3px] h-[3px] rounded-full bg-[#e9262a] animate-scroll-wheel shadow-[0_0_4px_#e9262a]"
                 />
               </div>
             </div>
           </div>
 
-          {/* Short vertical line */}
+          {/* Glowing vertical line that expands on hover */}
           <div
-            className="w-px h-5 bg-gradient-to-b from-[#e9262a]/60 to-transparent opacity-60"
+            className="w-px h-6 bg-gradient-to-b from-[#e9262a] to-transparent opacity-80 group-hover:h-10 transition-all duration-300 shadow-[0_0_6px_#e9262a]"
           />
         </div>
 
       </section>
       {/* 2. VISIONARY MANIFESTO INTRODUCTION */}
       <div className="w-full bg-black relative z-10">
-        <ParallaxZoom>
+        <ParallaxZoom disableY={true}>
           <section className="pt-16 pb-8 md:pt-20 md:pb-10 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center border-t border-white/[0.05] relative z-10">
             <Parallax speed={-1.5} className="md:col-span-7">
               <div className="text-left">
@@ -2300,7 +2349,7 @@ export default function HomeView({
 
 
       {/* 3. STUDIO SERVICES ARCHITECTURE INTERACTIVE BLUEPRINT */}
-      <ParallaxZoom>
+      <ParallaxZoom disableY={true}>
         <section 
           ref={sectionRef}
           onMouseMove={handleSectionMouseMove}
@@ -2431,6 +2480,7 @@ export default function HomeView({
                 key={item.id}
                 item={item}
                 idx={idx}
+                isActive={idx === activeMobileCard}
                 setCurrentTab={setCurrentTab}
               />
             ))}
@@ -2445,7 +2495,7 @@ export default function HomeView({
       </ParallaxZoom>
 
       {/* 4. LUXURY ANNUAL REPORT METRICS */}
-      <ParallaxZoom>
+      <ParallaxZoom disableY={true}>
         <section className="py-24 bg-[#e9262a] text-white relative z-10 overflow-hidden">
         {/* Subtle geometry background textures */}
         <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:24px_24px] opacity-40 pointer-events-none" />
@@ -2496,7 +2546,7 @@ export default function HomeView({
       </ParallaxZoom>
 
       {/* 6. TESTIMONIALS MANIFESTO */}
-      <ParallaxZoom>
+      <ParallaxZoom disableY={true}>
         <section className="py-24 bg-[#070707] border-t border-white/[0.05] px-6 relative z-10 leading-none overflow-hidden">
           <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">EDITORIAL ACCREDITATION</span>
@@ -2524,7 +2574,7 @@ export default function HomeView({
 
 
       {/* 8. STRONG CLOSING CTA */}
-      <ParallaxZoom>
+      <ParallaxZoom disableY={true}>
         <section 
           onMouseMove={handleCtaMouseMove}
           onMouseLeave={handleCtaMouseLeave}

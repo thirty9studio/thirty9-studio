@@ -277,7 +277,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   };
 
   return (
-    <div className="space-y-16 pb-28 pt-20 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
+    <div className="pb-28 pt-20 font-sans text-zinc-300 bg-transparent overflow-hidden relative">
       {/* Background Parallax Watermark for aesthetic grid continuity */}
       <div className="absolute inset-x-0 top-[600px] pointer-events-none select-none z-0 opacity-[0.03] flex justify-center overflow-hidden">
         <Parallax speed={-3}>
@@ -330,12 +330,10 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
             })}
           </div>
 
-          {/* Space separator */}
-          <div className="pt-4" />
+
         </motion.section>
       </ParallaxZoom>
 
-      {/* 2. PROJECTS ARCHIVE DISPLAY AREA */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeFilter}
@@ -343,10 +341,10 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="!mt-10 md:!mt-12"
         >
-          <ParallaxZoom>
-            <section className="max-w-7xl mx-auto px-6 relative z-10 text-left space-y-16">
-              <div className="border-t border-zinc-900/60" />
+          <ParallaxZoom disableY={true}>
+            <section className="max-w-7xl mx-auto px-6 relative z-10 text-left pt-0">
               
               {/* SLIGHTLY SPACIOUS PORTFOLIO CARDS GRID TO FACILITATE Premium 3D TILT PARALLAX */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">

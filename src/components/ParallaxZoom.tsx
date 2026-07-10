@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useSpring } from "motion/react";
 interface ParallaxZoomProps {
   children: React.ReactNode;
   className?: string;
+  disableY?: boolean;
 }
 
 /**
@@ -12,7 +13,7 @@ interface ParallaxZoomProps {
  * and opacity of major sections continuously to scroll updates. Backed by highly optimized 
  * spring kinematics for fluid cinematic 60fps tracking.
  */
-export default function ParallaxZoom({ children, className = "" }: ParallaxZoomProps) {
+export default function ParallaxZoom({ children, className = "", disableY = false }: ParallaxZoomProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -40,7 +41,7 @@ export default function ParallaxZoom({ children, className = "" }: ParallaxZoomP
 
   // Calculate high-fidelity parallax transformations with subtle, safe bounds to prevent scroll gaps
   const y = useTransform(smoothProgress, (p) => {
-    if (typeof window === "undefined") return 0;
+    if (disableY || typeof window === "undefined") return 0;
     const offset = window.innerWidth < 768 ? 10 : 25;
     return (1 - p) * offset;
   });
