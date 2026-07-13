@@ -345,6 +345,11 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
             })}
           </div>
 
+          <div className="max-w-3xl mx-auto text-center mt-8 px-4">
+            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-light font-sans">
+              A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint.
+            </p>
+          </div>
 
         </motion.section>
       </ParallaxZoom>
