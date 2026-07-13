@@ -73,6 +73,7 @@ export default function App() {
     const path = (tab === "home" ? "/" : `/${tab}`) + (urlParams ? `?${urlParams}` : "");
     window.history.pushState({ tab }, "", path);
     setCurrentTabState(tab);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: { tab } }));
   };
 
   // Keep in sync with browser back / forward buttons
