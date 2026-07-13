@@ -163,7 +163,7 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
           transform: "translateZ(10px)",
           transformStyle: "preserve-3d",
         }}
-        className="w-full h-full flex flex-col justify-between relative z-10"
+        className="w-full h-full flex flex-col justify-start relative z-10"
       >
         {children}
       </div>
@@ -345,11 +345,23 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
             })}
           </div>
 
-          <div className="max-w-3xl mx-auto text-center mt-8 px-4">
-            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-light font-sans">
-              A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint.
-            </p>
-          </div>
+          <AnimatePresence mode="wait">
+            {activeFilter !== "All" && (
+              <motion.div
+                key={activeFilter}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+                className="max-w-3xl mx-auto text-center mt-8 px-4"
+              >
+                <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-light font-sans">
+                  {activeFilter === "Brands & Visuals" && "A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint."}
+                  {activeFilter === "UI & UX" && "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception."}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
         </motion.section>
       </ParallaxZoom>
@@ -392,7 +404,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       </span>
 
                       {/* Header Specs info */}
-                      <div className="space-y-4 z-10 pt-2" style={{ transform: "translateZ(15px)" }}>
+                      <div className="space-y-4 z-10 pt-2 min-h-[110px]" style={{ transform: "translateZ(15px)" }}>
                         <div className="flex items-center justify-between">
                           <span className="px-2.5 py-1 bg-zinc-900/90 rounded text-zinc-400 font-mono text-[8px] tracking-widest uppercase font-bold border border-zinc-800">
                             {p.category}
@@ -407,7 +419,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                           <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-[#e9262a] transition-colors duration-300 uppercase tracking-tight leading-snug">
                             {p.title}
                           </h3>
-                          <p className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold">
+                          <p className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold line-clamp-2">
                             &bull; {p.tagline}
                           </p>
                         </div>
@@ -416,39 +428,23 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       {/* Panoramic media visual inside the tile */}
                       <div className="my-6 relative aspect-[16/10] overflow-hidden rounded-xl border border-zinc-900 group-hover:border-zinc-800/80 bg-zinc-950/40 z-10" style={{ transform: "translateZ(30px)" }}>
                         {p.id === "aether-carbon" ? (
-                          hoveredCardId === p.id ? (
-                            <video
-                              src={logoProjectVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                            />
-                          ) : (
-                            <LazyImage
-                              src={brandingImg}
-                              alt={p.title}
-                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                            />
-                          )
+                          <video
+                            src={logoProjectVideo}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                          />
                         ) : p.id === "website-project" ? (
-                          hoveredCardId === p.id ? (
-                            <video
-                              src={websiteProjectVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                            />
-                          ) : (
-                            <LazyImage
-                              src={uiuxImg}
-                              alt={p.title}
-                              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
-                            />
-                          )
+                          <video
+                            src={websiteProjectVideo}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                          />
                         ) : (
                           <ScrollZoomImage
                             src={getImgUrl(p)}

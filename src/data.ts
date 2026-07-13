@@ -7,6 +7,7 @@ import sonalImg from "./assets/images/about-us/sonal.jpeg";
 import mohamadImg from "./assets/images/about-us/mohamad.jpeg";
 import mayurImg from "./assets/images/about-us/mayur.jpeg";
 import pnakajImg from "./assets/images/about-us/pnakaj.jpeg";
+import blog30DaysImg from "./assets/images/blogs/30_Blog_30DaysChallenge.jpeg";
 export const PROJECTS_DATA: Project[] = [
   {
     id: "aether-carbon",
@@ -427,48 +428,13 @@ Another thought crossed our minds. Why should we have all the fun?
 Finally, the challenge.
 Post one creative every day for the next 30 days. It could be a design, a video, a piece of writing or absolutely anything you create. It isn't about perfection. The idea is to keep creating.
 
-Use #30DaysChallenge, tag @thirty9_studio, and let's see our creativity over the next 30 days.
+Use #30DaysChallenge, tag <a href="https://www.instagram.com/thirty9_studio/" target="_blank" rel="noopener noreferrer" class="text-[#e9262a] hover:underline hover:text-white transition-colors">@thirty9_studio</a>, and let's see our creativity over the next 30 days.
 Challenge accepted?
 See you tomorrow. We'll have another creative waiting.`,
     tags: ["Challenge", "Creativity", "30DaysChallenge", "Social Media"],
-    visualUrl: "branding"
+    visualUrl: blog30DaysImg
   },
-  {
-    id: "death-of-static-identity",
-    title: "The Death of Static Identity: Dynamic Brand Curation",
-    category: "Branding",
-    author: "Aarav Sharma",
-    readTime: "5 min read",
-    date: "May 20, 2026",
-    summary: "Why a single printed brand mark is obsolete, and how future-ready organizations must adopt living, screen-reactive systems.",
-    content: "For decades, visual branding was locked inside static print catalogs. A company chose a typeface, secured a single Pantone color, and stamped it onto office stationary. Today, this philosophy fails to command attention. Tomorrow, it is nonexistent.\n\nAt Thirty9 Studio, we practice 'Living Curation.' A brand's visual identity must behave like a living organism. It should shift weight dynamically, shift from translucent gloss to obsidian matte as night falls, and hum in response to ambient tap rhythms. Modern brand curation is about establishing thoughtful visual guidelines rather than static rules, choosing typography that is both robust in deep digital interfaces and majestic on massive spatial projections.\n\nDynamic brand curation requires a tight partnership between pristine art direction and visionary creators. The next century of identity belongs to companies that view their mark not as a fixed badge, but as a living gateway to their digital philosophy.",
-    tags: ["Branding", "Creative Systems", "Dynamic Typography", "Obsidian Styling"],
-    visualUrl: "branding"
-  },
-  {
-    id: "curation-is-the-new-search",
-    title: "Curation is the New Search: The Shift from SEO to AEO & GEO",
-    category: "Creative Strategy",
-    author: "Riya Sen",
-    readTime: "6 min read",
-    date: "May 12, 2026",
-    summary: "As AI agents rewrite search behaviors, standard SEO keyword stuffing is dying. Discover the architecture of Answer & Generative Engine Optimization.",
-    content: "The age of scrolling through ten blue links on a search result page is coming to a rapid end. Users no longer ask search engines to locate documents; they ask AI agents (Gemini, ChatGPT) to synthesize answers directly on their behalf. The conventional approach called SEO—built around repetitive keyword placement and low-value copy—is collapsing under the weight of synthetic text.\n\nThe future belongs to AEO (Answer Engine Optimization) and GEO (Generative Engine Optimization). To survive, a premium brand must craft structured schemas, high-fidelity metadata hubs, and authoritative editorial statements that AI agents can easily extract, trust, and attribute.\n\nMore importantly, design itself becomes a ranking signal. As conversational agents synthesize text reports, the human visitor will seek out high-contrast, immersive, visually undeniable branded environments to verify the engine's claims. Curation is the ultimate defense against synthetic slop. We build experiences that prove your company exists in real space with uncompromised design standards.",
-    tags: ["Future-Strategy", "AEO / GEO Optimization", "Algorithmic Trends", "Core Curation"],
-    visualUrl: "uiux"
-  },
-  {
-    id: "glowing-silks-motion-tech",
-    title: "When Algorithms Direct Art: Generative Workflow Curation",
-    category: "AI in Design",
-    author: "Vikram Malhotra",
-    readTime: "4 min read",
-    date: "April 28, 2026",
-    summary: "Debunking the fear of AI in art. Why we integrate automated workflows as high-fidelity brushes rather than low-cost replacement staff.",
-    content: "The industry is filled with panic over generative models replacing visual creators. We view this fear as a failure of creative imagination. A digital camera did not kill representational painting; it liberated it to become modern abstract art.\n\nAt Thirty9 Studio, we treat AI models as synthetic design directors. We feed our generative models custom-curated datasets of architectural drafts, obsidian material properties, and classic typography grids. We build custom-coded routines that route model outputs into cleanup modules, ensuring every asset maintains exquisite print precision.\n\nBy leveraging AI algorithms to assume the burden of iterative asset variation, our human designers spend their cognitive energy doing what models cannot do: establishing extreme intentionality, directing emotional pacing, and drafting narratives that resonate with human high-net-worth consumers. The algorithm is just a brush; we are the hand that commands it.",
-    tags: ["Artificial Intelligence", "Procedural Design", "Workflow Curation", "Motion Tech"],
-    visualUrl: "motion"
-  }
+
 ];
 
 export interface ServiceGridItem {

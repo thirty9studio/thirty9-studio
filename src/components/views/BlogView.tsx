@@ -104,13 +104,10 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
                     <LazyImage
                       src={getImgUrl(post)}
                       alt={post.title}
-                      className="w-full h-[120%] -translate-y-[10%] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="w-full h-full object-contain bg-zinc-950 transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </Parallax>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-80 pointer-events-none"></div>
-                  <span className="absolute top-4 left-4 px-2.5 py-1 bg-black rounded font-mono text-[9px] tracking-widest uppercase text-white border border-zinc-900 font-bold shadow-sm select-none">
-                    {post.category}
-                  </span>
                 </div>
 
                 <div className="p-6 space-y-3">
@@ -201,9 +198,11 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
                 {/* Actual Article content block */}
                 <div className="prose prose-red max-w-none text-sm md:text-base leading-relaxed text-zinc-300 font-sans space-y-6">
                   {selectedPost.content.split("\n\n").map((para, pIdx) => (
-                    <p key={pIdx} className="font-light text-zinc-300">
-                      {para}
-                    </p>
+                    <p 
+                      key={pIdx} 
+                      className="font-light text-zinc-300" 
+                      dangerouslySetInnerHTML={{ __html: para }} 
+                    />
                   ))}
                 </div>
 
