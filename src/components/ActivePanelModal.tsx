@@ -107,17 +107,20 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
   };
 
   const handleNextSlide = (brandId: string, totalSlides: number) => {
-    setCarouselSlides(prev => ({
-      ...prev,
-      [brandId]: (prev[brandId] + 1) % totalSlides
-    }));
+    setCarouselSlides(prev => {
+      const current = prev[brandId] || 0;
+      const next = current + 3;
+      return { ...prev, [brandId]: next >= totalSlides ? 0 : next };
+    });
   };
 
   const handlePrevSlide = (brandId: string, totalSlides: number) => {
-    setCarouselSlides(prev => ({
-      ...prev,
-      [brandId]: (prev[brandId] - 1 + totalSlides) % totalSlides
-    }));
+    setCarouselSlides(prev => {
+      const current = prev[brandId] || 0;
+      const maxStart = Math.floor((totalSlides - 1) / 3) * 3;
+      const prevStart = current - 3;
+      return { ...prev, [brandId]: prevStart < 0 ? maxStart : prevStart };
+    });
   };
 
   const isLogoProject = project.id === "aether-carbon";
@@ -223,7 +226,7 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
                 BRAND REGISTRY CHRONICLE
               </span>
               <h3 className="text-3xl font-sans font-black text-white uppercase tracking-tight">
-                The Three Core Logo Architectures
+                Logos, Decoded
               </h3>
               <p className="max-w-2xl text-xs sm:text-sm font-light text-zinc-400 leading-relaxed">
                 Click on each system case study tab to expand details. Each identity is engineered from the ground up for ultimate visual recall.
@@ -278,86 +281,46 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
                           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                           className="overflow-hidden"
                         >
-                          {/* Inner body content - 2 column layout: text info and 3:4 aspect ratio image carousel */}
-                          <div className="p-6 sm:p-8 pt-0 border-t border-zinc-900/60 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                          {/* Inner body content - Image Grid Layout */}
+                          <div className="p-6 sm:p-8 pt-0 border-t border-zinc-900/60 flex flex-col gap-6">
                             
-                            {/* Left Text Detail Column */}
-                            <div className="md:col-span-7 space-y-6 text-left self-center">
-                              <p className="text-zinc-400 text-sm leading-relaxed">
-                                {brand.description}
-                              </p>
-
-                              <div className="space-y-3 p-4 bg-zinc-900/40 border border-zinc-900 rounded-lg">
-                                <div className="flex justify-between items-center text-[9px] font-mono tracking-widest uppercase mb-1">
-                                  <span className="text-zinc-500 font-bold">CAROUSEL COMPONENT STATS:</span>
-                                  <span className="text-[#e9262a] font-black">
-                                    0{activeSlideIdx + 1} // 0{brand.slides.length}
-                                  </span>
-                                </div>
-                                <span className="text-[#e9262a] font-mono text-[9.5px] uppercase font-bold block leading-none">
-                                  {activeSlide.title}
-                                </span>
-                                <span className="text-white text-xs font-black uppercase tracking-tight leading-normal block">
-                                  {activeSlide.subtitle}
-                                </span>
-                              </div>
-
-                              {/* Slide Pagination micro navigation */}
-                              <div className="flex items-center gap-3">
-                                <button
-                                  onClick={() => handlePrevSlide(brand.id, brand.slides.length)}
-                                  className="p-2 rounded-full bg-zinc-900 hover:bg-[#e9262a] text-zinc-400 hover:text-white border border-zinc-800 transition-colors cursor-pointer"
-                                >
-                                  <ChevronLeft className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => handleNextSlide(brand.id, brand.slides.length)}
-                                  className="p-2 rounded-full bg-zinc-900 hover:bg-[#e9262a] text-zinc-400 hover:text-white border border-zinc-800 transition-colors cursor-pointer"
-                                >
-                                  <ChevronRight className="w-4 h-4" />
-                                </button>
-                                <div className="flex items-center gap-1.5 pl-2">
-                                  {brand.slides.map((_, sIdx) => (
-                                    <button
-                                      key={sIdx}
-                                      onClick={() => {
-                                        setCarouselSlides(prev => ({ ...prev, [brand.id]: sIdx }));
-                                      }}
-                                      className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                                        sIdx === activeSlideIdx ? "bg-[#e9262a] w-3" : "bg-zinc-800 hover:bg-zinc-650"
-                                      }`}
-                                    />
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Right Portrait 3:4 Image Carousel Column */}
-                            <div className="md:col-span-5 flex justify-center">
-                              <div className="relative aspect-[3/4] w-full max-w-[280px] rounded-xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-2xl">
-                                <AnimatePresence mode="wait">
+                            {/* 3-Column Grid */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                              <AnimatePresence mode="popLayout">
+                                {brand.slides.slice(0, activeSlideIdx + 3).map((slide, idx) => (
                                   <motion.div
-                                    key={activeSlideIdx}
-                                    initial={{ opacity: 0, x: 15 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -15 }}
-                                    transition={{ duration: 0.35 }}
-                                    className="absolute inset-0 w-full h-full"
+                                    key={idx}
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.95 }}
+                                    transition={{ duration: 0.35, delay: (idx % 3) * 0.1 }}
+                                    className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-2xl group"
                                   >
                                     <LazyImage
-                                      src={activeSlide.image}
-                                      alt={activeSlide.title}
-                                      className="w-full h-full object-cover brightness-[0.85]"
+                                      src={slide.image}
+                                      alt={slide.title}
+                                      className="w-full h-full object-cover brightness-[0.85] group-hover:brightness-100 transition-all duration-500"
                                     />
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/40 to-transparent pt-12 pb-4 px-4 z-10 text-left">
-                                      <span className="text-[7.5px] font-mono tracking-widest text-[#e9262a]/80 font-bold block uppercase mb-0.5">3:4 PORTRAIT DETAIL</span>
-                                      <h5 className="text-[10px] font-black font-sans uppercase text-white truncate">{activeSlide.subtitle}</h5>
+                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent pt-12 pb-4 px-4 z-10 text-left opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                                      <span className="text-[7.5px] font-mono tracking-widest text-[#e9262a] font-bold block uppercase mb-0.5">{slide.title}</span>
+                                      <h5 className="text-[10px] font-black font-sans uppercase text-white truncate">{slide.subtitle}</h5>
                                     </div>
                                   </motion.div>
-                                </AnimatePresence>
-                              </div>
+                                ))}
+                              </AnimatePresence>
                             </div>
 
+                            {/* Expand Grid micro navigation */}
+                            {brand.slides.length > activeSlideIdx + 3 && (
+                              <div className="flex justify-center items-center gap-3 w-full mt-4">
+                                <button
+                                  onClick={() => handleNextSlide(brand.id, brand.slides.length)}
+                                  className="p-2.5 rounded-full bg-zinc-900 hover:bg-[#e9262a] text-zinc-400 hover:text-white border border-zinc-800 transition-colors cursor-pointer"
+                                >
+                                  <ChevronDown className="w-5 h-5" />
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </motion.div>
                       )}
