@@ -228,7 +228,12 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   }, [projects]);
 
   const openProject = (p: Project) => {
-    if (p.id === "website-project") return;
+    if (p.id === "website-project") {
+      window.history.pushState({ tab: "projects", projectSlug: "website" }, "", `/projects/website`);
+      setShowWebsiteCaseStudy(true);
+      window.scrollTo(0, 0);
+      return;
+    }
     window.history.pushState({ tab: "projects", projectSlug: toSlug(p.title) }, "", `/projects/${toSlug(p.title)}`);
     setLocalSelectedProject(p);
     window.scrollTo(0, 0);
@@ -363,7 +368,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                     <ProjectTiltCard
                       key={p.id}
                       idx={idx}
-                      isClickable={p.id !== "website-project"}
+                      isClickable={true}
                       onClick={() => openProject(p)}
                       onMouseEnter={() => setHoveredCardId(p.id)}
                       onMouseLeave={() => setHoveredCardId(null)}
@@ -458,11 +463,9 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             {p.metrics?.[0] || "TACTICAL RELEASE"}
                           </span>
                           
-                          {p.id !== "website-project" && (
-                            <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300 flex-shrink-0">
-                              <ArrowUpRight className="w-3.5 h-3.5" />
-                            </div>
-                          )}
+                          <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300 flex-shrink-0">
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </div>
                         </div>
                         {p.description && (
                           <p className="text-[10px] text-zinc-450 leading-relaxed font-sans text-left mt-0.5 pr-8">
