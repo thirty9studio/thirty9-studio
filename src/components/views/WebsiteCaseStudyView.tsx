@@ -401,25 +401,6 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             {/* Right Column: Dynamic Morphed Viewport Frame */}
             <div className="lg:col-span-7 flex flex-col items-center gap-6">
               
-              {/* Device toggles at top */}
-              <div className="flex items-center gap-1.5 bg-zinc-950 p-1.5 border border-zinc-900 rounded-xl select-none">
-                {(["desktop", "tablet", "mobile"] as DeviceMode[]).map((mode) => {
-                  const Icon = mode === "desktop" ? Monitor : mode === "tablet" ? Tablet : Smartphone;
-                  const isActive = simulatorMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      onClick={() => setSimulatorMode(mode)}
-                      className={`px-4 py-2.5 rounded-lg transition-all duration-350 flex items-center gap-2 text-[9px] font-mono tracking-wider uppercase font-bold cursor-pointer ${
-                        isActive ? "bg-[#e9262a] text-white" : "text-zinc-500 hover:text-zinc-300"
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{mode}</span>
-                    </button>
-                  );
-                })}
-              </div>
 
               {/* Viewport Frame Container */}
               <div className="w-full h-[520px] bg-[#070709] border border-zinc-900 rounded-[32px] flex items-center justify-center p-6 relative overflow-hidden shadow-inner">

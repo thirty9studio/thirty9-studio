@@ -134,6 +134,9 @@ export default function Footer({ setCurrentTab }: FooterProps) {
             <div className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase flex items-center gap-1.5 pt-2 font-bold select-none">
               DESIGNING TOMORROW’S IDENTITY
             </div>
+            <p className="text-zinc-400 text-xs font-light leading-relaxed">
+              We mix content, design, and development to turn &ldquo;just an idea&rdquo; into something real. Hands-on with brands, businesses, and ideas that refuse to stay on paper.
+            </p>
           </div>
 
           {/* Quick Navigation Pages */}
