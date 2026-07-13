@@ -815,7 +815,7 @@ function DesktopScatterCard({
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={handleMouseLeave}
-          onClick={() => setCurrentTab("projects")}
+          onClick={() => setCurrentTab("projects", "filter=" + encodeURIComponent(item.id))}
           style={{
             perspective: 1200,
             transformStyle: "preserve-3d",
@@ -886,7 +886,7 @@ function TabletCard({
     <motion.div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onClick={() => setCurrentTab("projects")}
+      onClick={() => setCurrentTab("projects", "filter=" + encodeURIComponent(item.id))}
       initial={{ opacity: 0, y: 120, rotateX: 25, rotateY: -12, scale: 0.9 }}
       whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1 }}
       viewport={{ once: true, margin: "-10% 0px" }}
@@ -940,7 +940,7 @@ function MobileCard({
 
   return (
     <div
-      onClick={() => setCurrentTab("projects")}
+      onClick={() => setCurrentTab("projects", "filter=" + encodeURIComponent(item.id))}
       className={`snap-center shrink-0 w-[285px] border rounded-2xl p-6 flex flex-col justify-between h-[330px] text-left transition-all duration-300 cursor-pointer relative group ${
         isActive 
           ? "border-[#e9262a]/50 bg-black shadow-[0_20px_50px_rgba(233,38,42,0.08)]" 

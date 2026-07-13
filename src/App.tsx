@@ -69,9 +69,8 @@ export default function App() {
   const [language, setLanguage] = useState<"EN" | "HI">("EN");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  // Wrapper that updates both state and browser URL
-  const setCurrentTab = (tab: string) => {
-    const path = tab === "home" ? "/" : `/${tab}`;
+  const setCurrentTab = (tab: string, urlParams?: string) => {
+    const path = (tab === "home" ? "/" : `/${tab}`) + (urlParams ? `?${urlParams}` : "");
     window.history.pushState({ tab }, "", path);
     setCurrentTabState(tab);
   };
