@@ -11,7 +11,10 @@ import { Button } from "../Button";
 import aanandImg from "../../assets/images/about-us/aanandi-founder.png";
 import harshImg from "../../assets/images/about-us/harsh-co-founder.png";
 import aboutVideo from "../../assets/images/about-us/39-studio.mp4";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+gsap.registerPlugin(ScrollTrigger);
 
 
 interface AboutViewProps {
@@ -29,6 +32,64 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
   const [hoveredMember, setHoveredMember] = useState<TeamMember | null>(team[0] || null);
   const [activeSlide, setActiveSlide] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const strategyRef = useRef<HTMLDivElement>(null);
+  const executionRef = useRef<HTMLDivElement>(null);
+  const ctaHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // GSAP Wiltord-style coordinated 3D entrance animation for CTA Heading
+  useEffect(() => {
+    const heading = ctaHeadingRef.current;
+    if (!heading) return;
+
+    const chars = heading.querySelectorAll(".cta-char");
+    if (chars.length === 0) return;
+
+    // 1. Line level horizontal slide
+    const lineAnim = gsap.fromTo(
+      heading,
+      {
+        x: 400,
+        opacity: 0,
+      },
+      {
+        x: 0,
+        opacity: 1,
+        duration: 1.8,
+        ease: "power4.out",
+        scrollTrigger: {
+          trigger: heading.closest("section") || heading.closest("div.space-y-6"),
+          start: "top bottom-=10%",
+          toggleActions: "play reverse play reverse",
+        },
+      }
+    );
+
+    // 2. Character level alternating vertical slide and fade-in (zipper/weave effect)
+    const charsAnim = gsap.fromTo(
+      chars,
+      {
+        y: (i) => (i % 2 === 0 ? -250 : 250),
+        opacity: 0,
+      },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.85,
+        ease: "power3.out",
+        stagger: 0.03, // elegant rapid stagger
+        scrollTrigger: {
+          trigger: heading.closest("section") || heading.closest("div.space-y-6"),
+          start: "top bottom-=10%",
+          toggleActions: "play reverse play reverse",
+        },
+      }
+    );
+
+    return () => {
+      lineAnim.kill();
+      charsAnim.kill();
+    };
+  }, []);
 
   // Pause video to prevent background audio leaks when switching slide tabs
   useEffect(() => {
@@ -123,18 +184,18 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                       </span>
                     </div>
                     <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white normal-case text-editorial-headline text-left flex flex-col items-start justify-start gap-1">
-                      <GlitchHeading text={language === "HI" ? "हममें से एक को रणनीति पसंद है。" : "One of us loves strategy."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
-                      <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है。" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
+                      <GlitchHeading text={language === "HI" ? "रचनात्मकता के लिए ईंधन।" : "Fuel for Creativity."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
+                      <GlitchHeading text={language === "HI" ? "सामग्री, डिजाइन\nऔर विकास में।" : "Across Content,\nDesign\u00A0&\u00A0Development."} as="span" className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-black text-[#e9262a] text-left whitespace-pre-line leading-[1.1]" />
                     </h1>
                     <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
                       {language === "HI"
-                        ? "ब्रांडिंग और मार्केटिंग में 15+ वर्षों के बाद भी, हम अभी तक इस बात पर सहमत नहीं हो पाए हैं कि कौन क्या है。"
-                        : "After 15+ years in branding and marketing, we still haven't agreed on who's who."}
+                        ? "Thirty9 Studio, जहाँ विचार ऐसे ब्रांड बन जाते हैं जिन्हें लोग याद रखते हैं। अपना ब्रांड, व्यवसाय, या यहाँ तक कि सिर्फ एक विचार भी हमारे पास लाएँ। हम रणनीति को आकार देंगे और जो वह हकदार है उसे बनाएंगे।"
+                        : "Thirty9 Studio, where ideas become brands people remember. Bring us your brand, business, or even just a rough idea. We'll shape the strategy and build what it deserves."}
                     </p>
                     <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
                       {language === "HI"
-                        ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं。"
-                        : "Fortunately for our clients, the arguments usually lead to better ideas."}
+                        ? "हर कदम पर व्यावहारिक रूप से।"
+                        : "Hands-on at every step."}
                     </p>
                   </motion.div>
                 ) : (
@@ -153,18 +214,18 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                       </span>
                     </div>
                     <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white normal-case text-editorial-headline text-left flex flex-col items-start justify-start gap-1">
-                      <GlitchHeading text={language === "HI" ? "आनंदी लल्ला और" : "Aanandi Lalla &"} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
-                      <GlitchHeading text={language === "HI" ? "हर्ष पंचाल" : "Harsh Panchal"} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
+                      <GlitchHeading text={language === "HI" ? "हममें से एक को रणनीति पसंद है।" : "One of us loves strategy."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-left" />
+                      <GlitchHeading text={language === "HI" ? "तो दूसरे को क्रियान्वयन पसंद है।" : "The other loves execution."} as="span" className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl font-black text-[#e9262a] text-left" />
                     </h1>
                     <p className="text-zinc-300 text-sm sm:text-base leading-relaxed font-light max-w-xl text-left">
                       {language === "HI"
-                        ? "पूरक कौशल वाले दो निदेशक। आनंदी ब्रांड पोजिशनिंग के लिए बाजार अंतर्दृष्टि के साथ एमबीए रणनीति का संयोजन करती हैं, जबकि हर्ष दृश्य आख्यानों के लिए 13+ वर्षों का रचनात्मक निर्देशन लाते हैं।"
-                        : "Two directors with complementary skill sets. Aanandi combines MBA strategy with market insights to build brand positioning, while Harsh brings 13+ years of creative direction to forge visual narratives."}
+                        ? "ब्रांडिंग और मार्केटिंग में 15+ वर्षों के बाद भी, हम अभी तक इस बात पर सहमत नहीं हो पाए हैं कि कौन क्या है।"
+                        : "After 15+ years in branding and marketing, we still haven't agreed on who's who."}
                     </p>
                     <p className="text-[#e9262a] text-xs font-mono uppercase tracking-wider font-bold max-w-xl pt-2 text-left">
                       {language === "HI"
-                        ? "हाई-एंड रचनात्मक निर्देशन के साथ व्यावसायिक उद्देश्यों को जोड़ना।"
-                        : "BRIDGING BUSINESS OBJECTIVES WITH HIGH-END CREATIVE DIRECTION."}
+                        ? "सौभाग्य से हमारे ग्राहकों के लिए, इन बहसों से हमेशा बेहतर विचार ही सामने आते हैं।"
+                        : "Fortunately for our clients, the arguments usually lead to better ideas."}
                     </p>
                   </motion.div>
                 )}
@@ -312,7 +373,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
 
             <div className="md:col-span-7 text-sm sm:text-base text-zinc-400 leading-relaxed font-light space-y-6">
               <p className="font-semibold text-white text-lg sm:text-xl uppercase tracking-tight text-editorial-headline">
-                We'd rather say we're curious.
+                We'd rather say we're <span className="text-[#e9262a]">curious.</span>
               </p>
               <p>
                 Curious about businesses, about people, about why some brands connect instantly while others struggle to be remembered.
@@ -351,7 +412,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                   <GlitchHeading text={language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."} as="span" className="text-3xl md:text-4xl font-extrabold text-left" />
                 </h2>
                 <p className="text-zinc-500 text-xs sm:text-sm font-light leading-relaxed max-w-sm">
-                  Hover or select any name to view key profiles. Click any coordinator row to access complete project archives and individual studio contributions.
+                  Hover or select any name to view key profiles.
                 </p>
               </div>
 
@@ -477,35 +538,44 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               04 // JOIN THE ALLIANCE
             </span>
-            <div className="flex flex-wrap sm:flex-col items-start justify-start gap-x-[0.25em] gap-y-0 sm:gap-1">
-              <div className="inline-flex sm:block">
-                <GlitchHeading
-                  text="Whether it's a design, a campaign,"
-                  as="h2"
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
-                />
-              </div>
-              <div className="inline-flex sm:block">
-                <GlitchHeading
-                  text="a strategy, or a process, we like"
-                  as="h2"
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
-                />
-              </div>
-              <div className="inline-flex sm:block">
-                <GlitchHeading
-                  text="people who leave things better"
-                  as="h2"
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
-                />
-              </div>
-              <div className="inline-flex sm:block">
-                <GlitchHeading
-                  text="than they found them."
-                  as="h2"
-                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left"
-                />
-              </div>
+            <div className="flex flex-wrap items-start justify-start gap-x-[0.25em] gap-y-1">
+              <motion.div 
+                style={{ transformStyle: "preserve-3d" }}
+                className="flex justify-start select-none overflow-hidden"
+              >
+                <h2 
+                  ref={ctaHeadingRef}
+                  className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-[1.15] font-sans text-editorial-headline text-left flex flex-wrap justify-start gap-x-[0.22em] gap-y-1 sm:gap-y-2"
+                >
+                  {"WHETHER IT'S A DESIGN, A CAMPAIGN, A STRATEGY, OR A PROCESS, WE LIKE PEOPLE WHO LEAVE THINGS BETTER THAN THEY FOUND THEM.".split(" ").map((word, wIdx) => (
+                    <span key={wIdx} className="inline-block word-parent" style={{ transformStyle: "preserve-3d" }}>
+                      <span className="inline-block word-char-wrap" style={{ display: "inline-block" }}>
+                        {word.split("").map((char, cIdx) => (
+                          <motion.span
+                            key={cIdx}
+                            className="inline-block origin-center cursor-pointer text-white will-change-[color,transform] cta-char"
+                            style={{ display: "inline-block", transformStyle: "preserve-3d" }}
+                            whileHover={{ 
+                              rotateY: 360,
+                              scale: 1.25,
+                              z: 60,
+                              color: "#e9262a",
+                              textShadow: "0 0 25px rgba(233,38,42,0.95)"
+                            }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 120,
+                              damping: 10
+                            }}
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                      </span>
+                    </span>
+                  ))}
+                </h2>
+              </motion.div>
             </div>
             <div className="pt-4">
               <Button

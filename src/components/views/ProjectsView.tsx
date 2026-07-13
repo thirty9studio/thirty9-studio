@@ -183,7 +183,17 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
 export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
   // Show approved listed projects
   const allowedProjects = projects.filter((p) => p.id === "aether-carbon" || p.id === "website-project");
-  const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
+
+  // Determine initial filter based on URL query parameter
+  const searchParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
+  const filterParam = searchParams.get("filter");
+  const getInitialFilter = (): FilterCategory => {
+    if (filterParam === "creative-development" || filterParam === "uiux") return "UI & UX";
+    if (filterParam === "brand-graphics") return "Brands & Visuals";
+    return "All"; // Default for all other categories like events, motion graphics, etc.
+  };
+
+  const [activeFilter, setActiveFilter] = useState<FilterCategory>(getInitialFilter());
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
 
   // URL slug helper — derives clean slug from project title (e.g. "LOGO" → "logo")
