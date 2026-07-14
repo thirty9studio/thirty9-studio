@@ -87,4 +87,10 @@ export interface WebsiteProject {
   category: string;
   techStack: string[];
   screenshotUrl: string;
+  challengeTitle?: string;
+  challengeDesc?: string;
+  approachTitle?: string;
+  approachDesc?: string;
+  resultTitle?: string;
+  resultDesc?: string;
 }
