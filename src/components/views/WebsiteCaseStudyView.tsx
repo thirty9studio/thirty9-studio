@@ -706,9 +706,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   05 // THE CHALLENGE
                 </span>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">Template Fatigue</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeProject?.challengeTitle || "Template Fatigue"}</h3>
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  Most websites fail because they treat design and development as separate disciplines. Clients come to us after experiencing template fatigue — cookie-cutter layouts that look like everything else, slow load times that frustrate users, and interfaces that don't translate the brand's true identity into a digital experience worth remembering.
+                  {activeProject?.challengeDesc || "Most websites fail because they treat design and development as separate disciplines. Clients come to us after experiencing template fatigue — cookie-cutter layouts that look like everything else, slow load times that frustrate users, and interfaces that don't translate the brand's true identity into a digital experience worth remembering."}
                 </p>
                 {/* Background Watermark index */}
                 <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
@@ -723,9 +723,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   06 // THE APPROACH
                 </span>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">Raw Code Architecture</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeProject?.approachTitle || "Raw Code Architecture"}</h3>
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  We build every website from the ground up — no templates, no page builders, no shortcuts. Our process starts with deep brand immersion, mapping user journeys, and architecting information hierarchies. Then we hand-code every interaction, every animation, every responsive breakpoint. The result is a website that feels like a natural extension of the brand itself.
+                  {activeProject?.approachDesc || "We build every website from the ground up — no templates, no page builders, no shortcuts. Our process starts with deep brand immersion, mapping user journeys, and architecting information hierarchies. Then we hand-code every interaction, every animation, every responsive breakpoint. The result is a website that feels like a natural extension of the brand itself."}
                 </p>
                 <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
                   02
@@ -739,9 +739,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   07 // THE RESULT
                 </span>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">Sub-Second Hydration</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeProject?.resultTitle || "Sub-Second Hydration"}</h3>
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action.
+                  {activeProject?.resultDesc || "Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action."}
                 </p>
                 <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
                   03
@@ -763,7 +763,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
               08 // CORE TECHNOLOGIES
             </span>
             <div className="flex flex-wrap justify-center gap-4 text-[10px] font-mono font-bold uppercase">
-              {["React", "TypeScript", "Vite", "Motion", "GSAP", "Lenis"].map((tech) => (
+              {(activeProject?.techStack || []).map((tech) => (
                 <TiltCard key={tech} className="px-6 py-4 bg-zinc-950/40 border border-zinc-900 hover:border-[#e9262a]/30 rounded-xl text-zinc-400 min-w-[130px] flex items-center justify-center">
                   <span style={{ transform: "translateZ(10px)" }}>{tech}</span>
                 </TiltCard>

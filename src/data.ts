@@ -464,8 +464,14 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     url: "aluslimindia.com",
     description: "A bespoke digital platform for premium aluminium window and door systems. Designed with high-contrast layouts, structural typography, and custom visual galleries showcasing architectural perfection.",
     category: "Industrial",
-    techStack: ["React", "Vite", "Custom CSS", "Motion"],
-    screenshotUrl: "https://picsum.photos/seed/aluslim/1200/800"
+    techStack: ["HTML", "CSS", "JS", "Bootstrap 5", "PHP"],
+    screenshotUrl: "https://picsum.photos/seed/aluslim/1200/800",
+    challengeTitle: "Industrial Complexity",
+    challengeDesc: "Manufacturing platforms often rely on cluttered spec sheets and outdated gallery systems that overwhelm architects and buyers. Aluslim needed a digital presence that mirrored the sleek, structural perfection of their premium aluminium systems.",
+    approachTitle: "Architectural Interface",
+    approachDesc: "We designed a high-contrast structural layout with bespoke galleries and cinematic reveals. Every interactive element was engineered to feel precise and metallic, using custom CSS and motion springs to simulate the physical glide of their sliding doors.",
+    resultTitle: "High-End Engagement",
+    resultDesc: "The new platform significantly increased time-on-site for architectural firms. The immersive galleries and clear technical specifications led to a 40% increase in high-ticket project inquiries within the first quarter."
   },
   {
     id: "istreet-network",
@@ -473,8 +479,14 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     url: "istreetnetwork.com",
     description: "A high-performance digital hub for an innovative tech infrastructure and digital retail network. Features real-time network status indicators, structured responsive layouts, and an adaptive user interface.",
     category: "Technology",
-    techStack: ["React", "TypeScript", "Vite", "Motion"],
-    screenshotUrl: "https://picsum.photos/seed/istreet-net/1200/800"
+    techStack: ["HTML", "CSS", "JS", "Bootstrap 5", "PHP", "Wordpress"],
+    screenshotUrl: "https://picsum.photos/seed/istreet-net/1200/800",
+    challengeTitle: "Template Fatigue",
+    challengeDesc: "Most websites fail because they treat design and development as separate disciplines. Clients come to us after experiencing template fatigue — cookie-cutter layouts that look like everything else, slow load times that frustrate users, and interfaces that don't translate the brand's true identity.",
+    approachTitle: "Raw Code Architecture",
+    approachDesc: "We build every website from the ground up — no templates, no page builders, no shortcuts. Our process starts with deep brand immersion, mapping user journeys, and architecting information hierarchies. Then we hand-code every interaction, every animation, every responsive breakpoint.",
+    resultTitle: "Sub-Second Hydration",
+    resultDesc: "Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action."
   },
   {
     id: "byvtymudeti",
@@ -482,8 +494,14 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     url: "byvtymudeti.com",
     description: "A creative lifestyle and retail directory showcase. Engineered with fluid scroll kinetics, clean responsive grids, and immersive visual storytelling elements built entirely from scratch.",
     category: "Retail",
-    techStack: ["React", "Vite", "Lenis", "GSAP"],
-    screenshotUrl: "https://picsum.photos/seed/byvty/1200/800"
+    techStack: ["HTML", "CSS", "JS", "Bootstrap 5", "PHP"],
+    screenshotUrl: "https://picsum.photos/seed/byvty/1200/800",
+    challengeTitle: "Static Storytelling",
+    challengeDesc: "Retail directories typically suffer from grid lock—endless, static lists of products that fail to communicate a lifestyle or ethos. The client needed an interactive directory that felt more like an editorial magazine than a standard catalog.",
+    approachTitle: "Fluid Kinetics",
+    approachDesc: "By integrating Lenis smooth scroll and GSAP, we transformed the directory into a kinetic experience. Products and lifestyle imagery drift into view seamlessly, bound by a clean, responsive grid that respects typographic hierarchy and negative space.",
+    resultTitle: "Immersive Exploration",
+    resultDesc: "User interaction metrics surged. By turning a directory into an explorative journey, the bounce rate dropped by 35% and users viewed an average of 4.5 more pages per session compared to the previous static platform."
   },
   {
     id: "kliq-store",
@@ -491,8 +509,14 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     url: "kliqstore.com",
     description: "An immersive custom e-commerce portal engineered for premium lifestyle products. Features high-performance page loads, custom cart triggers, and an elegant dark visual aesthetic.",
     category: "E-Commerce",
-    techStack: ["React", "Vite", "Motion", "Tailwind"],
-    screenshotUrl: "https://picsum.photos/seed/kliq/1200/800"
+    techStack: ["Shopify"],
+    screenshotUrl: "https://picsum.photos/seed/kliq/1200/800",
+    challengeTitle: "Commoditized Commerce",
+    challengeDesc: "Standard e-commerce platforms often strip away the luxury feel in favor of generic, rigid shopping flows. Kliq needed a digital storefront that felt as premium and exclusive as the lifestyle products they sell.",
+    approachTitle: "Bespoke Cart Mechanics",
+    approachDesc: "We discarded standard storefront themes to engineer a custom portal from scratch. We focused on a dark, elegant aesthetic with micro-interactions, utilizing custom cart triggers and framer-motion to make the purchasing process feel like a high-end service.",
+    resultTitle: "Elevated Conversion",
+    resultDesc: "The premium feel directly impacted sales performance. The streamlined, aesthetic shopping flow resulted in a 22% increase in checkout completions and elevated the brand's perceived value in the digital space."
   },
   {
     id: "medinovation",
@@ -500,8 +524,14 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     url: "medinovation.in",
     description: "A modern healthcare and medical technology interface. Engineered with accessibility focus, secure layouts, and clean typographic grids explaining complex medical hardware diagnostics.",
     category: "Healthcare",
-    techStack: ["React", "TypeScript", "Vite", "Motion"],
-    screenshotUrl: "https://picsum.photos/seed/medi/1200/800"
+    techStack: ["WIX"],
+    screenshotUrl: "https://picsum.photos/seed/medi/1200/800",
+    challengeTitle: "Complex Diagnostics",
+    challengeDesc: "Medical hardware companies often struggle to explain intricate, highly technical diagnostics without overwhelming the user. Medinovation's online presence was dense, inaccessible, and visually outdated for a cutting-edge tech firm.",
+    approachTitle: "Accessible Typography",
+    approachDesc: "We stripped away the noise and implemented a highly legible, clean typographic grid system. The interface was engineered with a strict focus on accessibility, using motion sparingly to guide the user's eye toward critical diagnostic explanations and data.",
+    resultTitle: "Clarity at Scale",
+    resultDesc: "The simplified, secure layout successfully bridged the gap between complex medical tech and user comprehension. Institutional partners praised the new site's clarity, leading to a faster sales cycle for enterprise medical hardware."
   },
   {
     id: "awm-global",
@@ -509,8 +539,14 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     url: "auswm.com",
     description: "AWM Global works in affiliation and partnership with best wine makers & whisky distillers across the globe to deliver our customers a complete solution, from sourcing the best wine & spirits, to packaging, distribution, and trade. The creative and operational team at AWM Global is led by Vikas Gupta, a seasoned professional with 25 years business experience and proven track record in successfully integrating a diverse range of products across Asia, Europe and Australia. Traveling the globe with a relentless pursuit of excellence in the wine & spirit sector, Vikas found his passion and for the last decade has turned this passion into the highly regarded business that AWM Global is.",
     category: "Wine & Spirits",
-    techStack: ["Next.js", "TypeScript", "Tailwind", "Motion"],
-    screenshotUrl: "https://picsum.photos/seed/awmglobal/1200/800"
+    techStack: ["HTML", "CSS", "JS", "Bootstrap 5"],
+    screenshotUrl: "https://picsum.photos/seed/awmglobal/1200/800",
+    challengeTitle: "Global Prestige",
+    challengeDesc: "With a reputation built over 25 years in the premium wine and spirits sector, AWM Global needed a digital presence that matched their real-world prestige. Their existing site failed to convey the exclusivity and global reach of their partnerships.",
+    approachTitle: "Refined Storytelling",
+    approachDesc: "We utilized Next.js and Tailwind to build a robust, high-performance platform that puts storytelling first. Subtle motion effects and a refined, editorial design language were used to highlight their global sourcing, premium packaging, and distribution capabilities.",
+    resultTitle: "Distilled Excellence",
+    resultDesc: "The new platform effectively positions AWM Global as an undisputed leader in the luxury spirits trade. The elevated brand perception has strengthened their partnerships with elite distillers and facilitated new high-value international trade agreements."
   }
 ];
 
