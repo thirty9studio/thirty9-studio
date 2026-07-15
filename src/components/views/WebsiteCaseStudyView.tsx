@@ -8,6 +8,7 @@ import LazyImage from "../LazyImage";
 import { Button } from "../Button";
 import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
 import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
+import aluslimVideo from "../../assets/images/projects/Websites/aluslimindia.mp4";
 
 
 interface WebsiteCaseStudyViewProps {
@@ -489,6 +490,19 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                           isVideo2InView ? (
                             <video
                               src={kliqVideo}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "aluslim-india" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={aluslimVideo}
                               autoPlay
                               muted
                               loop

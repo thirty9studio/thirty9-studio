@@ -385,8 +385,8 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                     <ProjectTiltCard
                       key={p.id}
                       idx={idx}
-                      isClickable={true}
-                      onClick={() => openProject(p)}
+                      isClickable={p.id !== "website-project"}
+                      onClick={() => { if (p.id !== "website-project") openProject(p) }}
                       onMouseEnter={() => setHoveredCardId(p.id)}
                       onMouseLeave={() => setHoveredCardId(null)}
                       className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
@@ -407,10 +407,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       <div className="space-y-4 z-10 pt-2 min-h-[110px]" style={{ transform: "translateZ(15px)" }}>
                         <div className="flex items-center justify-between">
                           <span className="px-2.5 py-1 bg-zinc-900/90 rounded text-zinc-400 font-mono text-[8px] tracking-widest uppercase font-bold border border-zinc-800">
-                            {p.category}
-                          </span>
-                          <span className="text-[10px] font-mono text-zinc-500 font-bold group-hover:text-[#e9262a] transition-colors uppercase">
-                            {p.id === "website-project" ? "WEBSITE //" : "VIEW CASE //"}
+                            {mapProjectCategoryToFilter(p.category)}
                           </span>
                         </div>
 
@@ -420,7 +417,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             {p.title}
                           </h3>
                           <p className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold line-clamp-2">
-                            &bull; {p.tagline}
+                            {p.tagline}
                           </p>
                         </div>
                       </div>
@@ -458,20 +455,19 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       </div>
 
                       {/* Bottom descriptive footer specs of the tile division */}
-                      <div className="pt-2 border-t border-zinc-900/60 flex flex-col gap-1.5 z-10 pb-2" style={{ transform: "translateZ(10px)" }}>
-                        <div className="flex items-center justify-between w-full">
-                          <span className="text-white text-xs font-black font-mono tracking-tight leading-none">
-                            {p.metrics?.[0] || "TACTICAL RELEASE"}
-                          </span>
-                          
-                          <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-[#e9262a] group-hover:text-white group-hover:border-transparent transition-all duration-300 flex-shrink-0">
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </div>
-                        </div>
+                      <div className="pt-2 border-t border-zinc-900/60 flex flex-col gap-3 z-10 pb-2" style={{ transform: "translateZ(10px)" }}>
                         {p.description && (
-                          <p className="text-[10px] text-zinc-450 leading-relaxed font-sans text-left mt-0.5 pr-8">
+                          <p className="text-[10px] text-zinc-450 leading-relaxed font-sans text-left mt-0.5">
                             {p.description}
                           </p>
+                        )}
+                        {p.id !== "website-project" && (
+                          <div className="flex items-center gap-2 text-zinc-400 group-hover:text-white transition-colors mt-2 ml-auto">
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider">View Case</span>
+                            <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 group-hover:bg-[#e9262a] group-hover:border-transparent transition-all duration-300 flex-shrink-0">
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </div>
+                          </div>
                         )}
                       </div>
 
