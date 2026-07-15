@@ -94,6 +94,8 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
     thirsty: 0
   });
 
+  const [fancyboxImage, setFancyboxImage] = useState<string | null>(null);
+
   // Resolve image paths carefully
   const getImgUrl = () => {
     if (project.visualUrl === "branding") return brandingImg;
@@ -175,7 +177,7 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
             </h1>
             
             <h2 className="text-xl sm:text-2xl font-mono text-[#e9262a] font-bold tracking-tight uppercase">
-              &bull; {project.tagline}
+              {project.tagline}
             </h2>
             
             <p className="text-zinc-400 text-base sm:text-lg leading-relaxed font-light">
@@ -185,9 +187,6 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
 
           {/* Right Curated Core Graphics Showcase Frame */}
           <div className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
-            <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-zinc-800/80 text-[8px] font-mono tracking-widest text-[#e9262a]">
-              VISUAL PROFILE COMPILATION
-            </div>
             {isLogoProject ? (
               <video
                 src={logoProjectVideo}
@@ -208,9 +207,6 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 pointer-events-none" />
-            <div className="absolute bottom-4 right-4 font-mono text-[7px] text-zinc-500 tracking-[0.2em] uppercase">
-              THIRTY9 RECORD CO. // PLATINUM MATRIX
-            </div>
           </div>
 
         </div>
@@ -284,17 +280,18 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
                           {/* Inner body content - Image Grid Layout */}
                           <div className="p-6 sm:p-8 pt-0 border-t border-zinc-900/60 flex flex-col gap-6">
                             
-                            {/* 3-Column Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                            {/* Slider (Horizontal Scroll) */}
+                            <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 w-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                               <AnimatePresence mode="popLayout">
-                                {brand.slides.slice(0, activeSlideIdx + 3).map((slide, idx) => (
+                                {brand.slides.slice(carouselSlides[brand.id] || 0, (carouselSlides[brand.id] || 0) + 3).map((slide, idx) => (
                                   <motion.div
-                                    key={idx}
+                                    key={(carouselSlides[brand.id] || 0) + idx}
                                     initial={{ opacity: 0, scale: 0.95 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.95 }}
                                     transition={{ duration: 0.35, delay: (idx % 3) * 0.1 }}
-                                    className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-2xl group"
+                                    onClick={() => setFancyboxImage(slide.image)}
+                                    className="relative shrink-0 w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] aspect-[3/4] rounded-xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-2xl group snap-center cursor-pointer"
                                   >
                                     <LazyImage
                                       src={slide.image}
@@ -310,17 +307,39 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
                               </AnimatePresence>
                             </div>
 
-                            {/* Expand Grid micro navigation */}
-                            {brand.slides.length > activeSlideIdx + 3 && (
-                              <div className="flex justify-center items-center gap-3 w-full mt-4">
+                            {/* Slider Navigation (Arrows & Dots) */}
+                            <div className="flex items-center justify-between pt-2 border-t border-zinc-900/50 mt-2">
+                              {/* Dots */}
+                              <div className="flex items-center gap-1.5">
+                                {Array.from({ length: Math.ceil(brand.slides.length / 3) }).map((_, i) => (
+                                  <button
+                                    key={i}
+                                    onClick={() => setCarouselSlides(prev => ({ ...prev, [brand.id]: i * 3 }))}
+                                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                                      Math.floor((carouselSlides[brand.id] || 0) / 3) === i 
+                                        ? "w-6 bg-[#e9262a]" 
+                                        : "w-1.5 bg-zinc-700 hover:bg-zinc-500"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                              
+                              {/* Arrows */}
+                              <div className="flex items-center gap-2">
                                 <button
-                                  onClick={() => handleNextSlide(brand.id, brand.slides.length)}
-                                  className="p-2.5 rounded-full bg-zinc-900 hover:bg-[#e9262a] text-zinc-400 hover:text-white border border-zinc-800 transition-colors cursor-pointer"
+                                  onClick={(e) => { e.stopPropagation(); handlePrevSlide(brand.id, brand.slides.length); }}
+                                  className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors cursor-pointer"
                                 >
-                                  <ChevronDown className="w-5 h-5" />
+                                  <ChevronLeft className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={(e) => { e.stopPropagation(); handleNextSlide(brand.id, brand.slides.length); }}
+                                  className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors cursor-pointer"
+                                >
+                                  <ChevronRight className="w-4 h-4" />
                                 </button>
                               </div>
-                            )}
+                            </div>
                           </div>
                         </motion.div>
                       )}
@@ -362,10 +381,7 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
       </div>
 
       {/* Floating Call to Action Footer */}
-      <div className="max-w-7xl mx-auto px-6 w-full mt-16 pt-8 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <span className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase">
-          Let us align your commercial posture with premium aesthetics.
-        </span>
+      <div className="max-w-7xl mx-auto px-6 w-full mt-16 pt-8 border-t border-zinc-900 flex items-center justify-center">
         <button
           id={`modal-cta-${project.id}`}
           onClick={onClose}
@@ -375,6 +391,28 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
           <ArrowUpRight className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {/* Fancybox Lightbox Modal */}
+      {fancyboxImage && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 cursor-zoom-out backdrop-blur-sm"
+          onClick={() => setFancyboxImage(null)}
+        >
+          <button
+            onClick={() => setFancyboxImage(null)}
+            className="absolute top-6 right-6 p-3 bg-zinc-900/80 hover:bg-[#e9262a] rounded-full text-white transition-colors cursor-pointer z-[101]"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={fancyboxImage}
+            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl border border-zinc-800 relative z-[101]"
+            alt="Expanded view"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+
 
     </motion.div>
   );
