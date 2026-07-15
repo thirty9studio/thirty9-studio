@@ -703,39 +703,6 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
         </section>
       </ParallaxZoom>
 
-      {/* ================================================================ */}
-      {/* 5. ARCHITECTURAL Q&A ACCORDION (NEW SECTION) */}
-      {/* ================================================================ */}
-      <ParallaxZoom>
-        <section className="py-24 max-w-5xl mx-auto px-6 border-t border-zinc-900 text-left">
-          <div className="space-y-4 mb-12 text-center flex flex-col items-center">
-            <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-              04 // FREQUENT INQUIRIES
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none text-center">
-              Technical FAQ
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {[
-              { q: "Why hand-code rather than use template sites?", a: "Templates inject excessive wrapper divs, duplicate CSS rules, and render-blocking scripts that kill load speeds. Hand-coding allows us to deliver sub-second hydration times, flawless responsive adaptiveness, and 99+ score audits." },
-              { q: "How do you achieve 99+ Core Web Vitals rating?", a: "We compress all graphics into modern formats, lazy-load assets conditionally, prevent layout shifts (CLS) using absolute size allocations, and compile clean components using Vite/TypeScript." },
-              { q: "What scroll engine is integrated?", a: "We integrate Lenis smooth scroll alongside framer-motion/motion springs. This links physics-driven inertia to scroll coordinates, enabling gorgeous cinematic parallax effects." },
-            ].map((faq, index) => (
-              <div key={index} className="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 space-y-2 hover:border-zinc-800 transition-colors duration-300">
-                <h4 className="text-sm font-black text-white uppercase tracking-tight flex gap-2">
-                  <span className="text-[#e9262a] font-mono font-bold">Q:</span>
-                  {faq.q}
-                </h4>
-                <p className="text-zinc-450 text-xs sm:text-sm font-light leading-relaxed pl-5">
-                  {faq.a}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </ParallaxZoom>
 
       {/* ================================================================ */}
       {/* 5. CASE SPECIFICATIONS (Challenge, Approach, Result) */}
@@ -817,17 +784,48 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
         </section>
       </ParallaxZoom>
 
+
+
+      {/* ================================================================ */}
+      {/* 5. ARCHITECTURAL Q&A ACCORDION (NEW SECTION) */}
+      {/* ================================================================ */}
+      <ParallaxZoom>
+        <section className="py-24 max-w-5xl mx-auto px-6 border-t border-zinc-900 text-left">
+          <div className="space-y-4 mb-12 text-center flex flex-col items-center">
+            <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
+              04 // FREQUENT INQUIRIES
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none text-center">
+              Technical FAQ
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              { q: "Why hand-code rather than use template sites?", a: "Templates inject excessive wrapper divs, duplicate CSS rules, and render-blocking scripts that kill load speeds. Hand-coding allows us to deliver sub-second hydration times, flawless responsive adaptiveness, and 99+ score audits." },
+              { q: "How do you achieve 99+ Core Web Vitals rating?", a: "We compress all graphics into modern formats, lazy-load assets conditionally, prevent layout shifts (CLS) using absolute size allocations, and compile clean components using Vite/TypeScript." },
+              { q: "What scroll engine is integrated?", a: "We integrate Lenis smooth scroll alongside framer-motion/motion springs. This links physics-driven inertia to scroll coordinates, enabling gorgeous cinematic parallax effects." },
+            ].map((faq, index) => (
+              <div key={index} className="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 space-y-2 hover:border-zinc-800 transition-colors duration-300">
+                <h4 className="text-sm font-black text-white uppercase tracking-tight flex gap-2">
+                  <span className="text-[#e9262a] font-mono font-bold">Q:</span>
+                  {faq.q}
+                </h4>
+                <p className="text-zinc-450 text-xs sm:text-sm font-light leading-relaxed pl-5">
+                  {faq.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </ParallaxZoom>
+
       {/* ================================================================ */}
       {/* 7. CLOSING MANIFESTO & CTA */}
       {/* ================================================================ */}
       <ParallaxZoom>
         <section className="py-24 text-center space-y-8 max-w-4xl mx-auto px-6 select-none">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white uppercase tracking-tighter leading-none">
-            Let's build something inevitable.
-          </h2>
-          <p className="text-zinc-550 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto font-mono">
-            Ready to replace your generic template with a digital experience that actually represents who you are? Let's build a clean custom web portal.
-          </p>
+
           <Button
             onClick={onClose}
             className="bg-[#e9262a] hover:bg-white text-white hover:text-black border-transparent shadow-lg shadow-red-950/20"
