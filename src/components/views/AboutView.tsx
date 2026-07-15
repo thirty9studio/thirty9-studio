@@ -248,9 +248,8 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                         <video
                           ref={videoRef}
                           src={aboutVideo}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-contain cursor-pointer"
                           controls
-                          autoPlay
                           loop
                           playsInline
                         />
