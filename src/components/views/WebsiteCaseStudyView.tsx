@@ -93,6 +93,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   // Interactive Device Simulator State
   const [simulatorMode, setSimulatorMode] = useState<DeviceMode>("desktop");
   const [simulatorProjectIdx, setSimulatorProjectIdx] = useState(0);
+  const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
   const activeProject = websites[simulatorProjectIdx];
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -112,8 +113,41 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
 
 
 
+  // Global Sticky Banner State
+  const bannerTriggerRef = useRef<HTMLDivElement>(null);
+  const [showStickyBanner, setShowStickyBanner] = useState(false);
+  const [isScrollingUp, setIsScrollingUp] = useState(false);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      if (bannerTriggerRef.current) {
+        const rect = bannerTriggerRef.current.getBoundingClientRect();
+        if (rect.top <= 1) {
+          setShowStickyBanner(true);
+        } else {
+          setShowStickyBanner(false);
+        }
+      }
+
+      // Track scroll direction for header offset
+      if (currentScrollY < lastScrollYRef.current - 2) {
+        setIsScrollingUp(true);
+      } else if (currentScrollY > lastScrollYRef.current + 2) {
+        setIsScrollingUp(false);
+      }
+      lastScrollYRef.current = currentScrollY;
+    };
+    
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   // Interactive Vitals Audit Simulator State
-  const [auditState, setAuditState] = useState<"idle" | "running" | "complete">("idle");
+  const [auditState, setAuditState] = useState<"idle" | "running" | "running_live" | "complete">("idle");
   const [auditScores, setAuditScores] = useState({ perf: 0, access: 0, best: 0, seo: 0 });
   const auditIntervalRef = useRef<any>(null);
 
@@ -153,6 +187,49 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
     }, 15);
   };
 
+  const runLiveVitalsAudit = async (projectIndex: number) => {
+    let url = websites[projectIndex]?.url;
+    if (!url) return runVitalsAudit(projectIndex);
+
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = `https://${url}`;
+    }
+
+    // Clear any running interval
+    if (auditIntervalRef.current) {
+      clearInterval(auditIntervalRef.current);
+    }
+    setAuditState("running_live");
+    setAuditScores({ perf: 0, access: 0, best: 0, seo: 0 });
+
+    try {
+      // Fetch data from Google PageSpeed Insights API
+      const apiEndpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=accessibility&category=best-practices&category=seo&strategy=desktop`;
+      
+      const response = await fetch(apiEndpoint);
+      if (!response.ok) throw new Error("API failed");
+      
+      const data = await response.json();
+      const categories = data?.lighthouseResult?.categories;
+      
+      if (categories) {
+        setAuditScores({
+          perf: Math.round((categories.performance?.score || 0) * 100),
+          access: Math.round((categories.accessibility?.score || 0) * 100),
+          best: Math.round((categories["best-practices"]?.score || 0) * 100),
+          seo: Math.round((categories.seo?.score || 0) * 100)
+        });
+        setAuditState("complete");
+      } else {
+        throw new Error("Invalid format");
+      }
+    } catch (err) {
+      console.warn("Live audit failed, falling back to simulated data", err);
+      // Fallback to simulated data gracefully
+      runVitalsAudit(projectIndex);
+    }
+  };
+
   // Automatically trigger / re-run vitals audit animation when active project selection changes
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -168,32 +245,12 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   }, [simulatorProjectIdx]);
 
   return (
-    <div className="w-full min-h-screen bg-[#030303] text-zinc-300 relative overflow-x-hidden select-none font-sans">
+    <div className="w-full min-h-screen bg-[#030303] text-zinc-300 relative select-none font-sans">
 
       {/* ================================================================ */}
-      {/* STICKY TOP NAVIGATION BAR */}
+      {/* 1. HERO PRESENTATION BLOCK */}
       {/* ================================================================ */}
-      <div className="border-b border-zinc-900 bg-black/60 backdrop-blur-xl sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <button
-            id="website-case-back"
-            onClick={onClose}
-            className="flex items-center gap-2 group text-[10px] font-mono tracking-[0.25em] text-zinc-400 hover:text-white transition-colors duration-200 uppercase font-bold cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4 text-[#e9262a] group-hover:-translate-x-1 transition-transform" />
-            BACK TO DIRECTORY
-          </button>
-          <div className="flex items-center gap-4 text-[9px] font-mono text-zinc-500 tracking-widest uppercase hidden sm:flex">
-            <span>MUM-STUDIO // CASE DEPLOYMENT: WEBSITE</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e9262a] animate-pulse" />
-          </div>
-        </div>
-      </div>
-
-      {/* ================================================================ */}
-      {/* 1. HERO PRESENTATION BLOCK (Matching Logo Case Study layout) */}
-      {/* ================================================================ */}
-      <div className="max-w-7xl mx-auto px-6 w-full pt-20 md:pt-28 pb-12 relative z-10">
+      <div ref={heroRef} className="max-w-7xl mx-auto px-6 pt-32 pb-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           {/* Left Headline Information */}
@@ -207,19 +264,16 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             </h1>
             
             <h2 className="text-xl sm:text-2xl font-mono text-[#e9262a] font-bold tracking-tight uppercase">
-              &bull; THOUGHTFUL DESIGN AND SEAMLESS DEVELOPMENT.
+              Worth every visit.
             </h2>
             
             <p className="text-zinc-400 text-base sm:text-lg leading-relaxed font-light font-sans">
-              The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception.
+              The place where a brand truly comes to life. Each section unfolds with purpose, every interaction adds to the experience.
             </p>
           </div>
 
           {/* Right Curated Core Graphics Showcase Frame */}
           <div ref={video1ContainerRef} className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
-            <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-zinc-800/80 text-[8px] font-mono tracking-widest text-[#e9262a]">
-              VISUAL PROFILE COMPILATION
-            </div>
             {isVideo1InView ? (
               <video
                 src={websiteProjectVideo}
@@ -233,13 +287,12 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
               <div className="w-full aspect-[16/10] bg-zinc-950/40 animate-pulse" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 pointer-events-none" />
-            <div className="absolute bottom-4 right-4 font-mono text-[7px] text-zinc-500 tracking-[0.2em] uppercase">
-              THIRTY9 RECORD CO. // PLATINUM MATRIX
-            </div>
           </div>
 
         </div>
       </div>
+
+
 
       {/* ================================================================ */}
       {/* 2. RESPONSIVE PORTAL SIMULATOR SECTION (DETAILED WORKSPACE) */}
@@ -247,156 +300,113 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       <section className="py-20 bg-[#030303] border-t border-zinc-900 relative">
         <div className="max-w-7xl mx-auto px-6 space-y-12">
           
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start relative">
             
             {/* Left Column: Project controller & details */}
-            <div className="lg:col-span-5 text-left space-y-8">
+            <div className="lg:col-span-5 text-left space-y-8 lg:sticky lg:top-32 z-40">
               <div className="space-y-3">
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   01 // CONTROLLER HUB
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none">
-                  Build Selector
+                  Where Ideas <br />
+                  <span className="text-[#e9262a]">Go Live.</span>
                 </h2>
                 <p className="text-zinc-550 text-xs font-light leading-relaxed">
                   Select a live directory compile from below to inspect details and responsive behavior.
                 </p>
               </div>
-
-              {/* Website Selector List (Desktop) */}
-              <div className="hidden lg:block space-y-2 select-none">
+              {/* Website Selector Accordion */}
+              <div className="flex flex-col gap-2 select-none w-full">
                 {websites.map((site, index) => {
-                  const isActive = simulatorProjectIdx === index;
+                  const isActive = expandedIdx === index;
+                  const isSimulatorActive = simulatorProjectIdx === index;
+                  
                   return (
-                    <button
+                    <div
                       key={site.id}
-                      onClick={() => setSimulatorProjectIdx(index)}
-                      className={`w-full px-5 py-4 rounded-xl border flex items-center justify-between transition-all duration-350 cursor-pointer ${
-                        isActive
-                          ? "bg-zinc-950 border-[#e9262a]/30 text-white"
-                          : "bg-transparent border-zinc-900 text-zinc-450 hover:border-zinc-800 hover:text-white"
+                      className={`w-full rounded-xl border transition-all duration-350 overflow-hidden ${
+                        isActive || isSimulatorActive
+                          ? "bg-zinc-950 border-[#e9262a]/30"
+                          : "bg-transparent border-zinc-900 hover:border-zinc-800"
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className={`text-[10px] font-mono font-bold ${isActive ? "text-[#e9262a]" : "text-zinc-650"}`}>
-                          0{index + 1}
-                        </span>
-                        <span className="text-xs font-black uppercase tracking-wide">{site.name}</span>
-                      </div>
-                      {isActive && <Check className="w-4 h-4 text-[#e9262a]" />}
-                    </button>
+                      <button
+                        onClick={() => {
+                          setSimulatorProjectIdx(index);
+                          setExpandedIdx(isActive ? null : index);
+                        }}
+                        className={`w-full px-5 py-4 flex items-center justify-between cursor-pointer ${isActive || isSimulatorActive ? "bg-zinc-950" : "bg-transparent"}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`text-[10px] font-mono font-bold ${isActive || isSimulatorActive ? "text-[#e9262a]" : "text-zinc-650"}`}>
+                            0{index + 1}
+                          </span>
+                          <span className={`text-xs font-black uppercase tracking-wide ${isActive || isSimulatorActive ? "text-white" : "text-zinc-450"}`}>
+                            {site.name}
+                          </span>
+                        </div>
+                        {(isActive || isSimulatorActive) && <Check className="w-4 h-4 text-[#e9262a]" />}
+                      </button>
+
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-5 pb-5 space-y-4">
+                              <div className="h-px w-full bg-zinc-900/50 mb-2" />
+                              <div className="space-y-1.5">
+                                <span className="text-[8px] font-mono text-zinc-500 tracking-widest uppercase block font-bold">
+                                  {site.category} // ARCHIVE SPEC
+                                </span>
+                                
+                                <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-lg">
+                                  <Globe className="w-3.5 h-3.5 text-[#e9262a]" />
+                                  <span className="text-[10px] font-mono tracking-wider text-zinc-300 font-bold uppercase select-text">
+                                    {site.url}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed font-light">
+                                {site.description}
+                              </p>
+
+                              <div className="flex flex-wrap gap-2 pt-2 select-none">
+                                {site.techStack.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="px-2 py-0.5 bg-zinc-900 text-[8px] font-mono text-zinc-500 rounded uppercase font-bold"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+
+                              <div className="pt-2">
+                                <Button
+                                  href={`https://${site.url}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="bg-[#e9262a] hover:bg-red-700 text-white border-transparent"
+                                  icon={<ArrowUpRight className="w-3.5 h-3.5" />}
+                                >
+                                  VISIT LIVE SITE
+                                </Button>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   );
                 })}
               </div>
-
-              {/* Website Selector Dropdown (Mobile) */}
-              <div className="block lg:hidden relative select-none" ref={dropdownRef}>
-                <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="w-full px-5 py-4 bg-zinc-950 border border-zinc-900 text-white rounded-xl flex items-center justify-between cursor-pointer focus:border-[#e9262a]/45 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono font-bold text-[#e9262a]">
-                      0{simulatorProjectIdx + 1}
-                    </span>
-                    <span className="text-xs font-black uppercase tracking-wide">
-                      {activeProject.name}
-                    </span>
-                  </div>
-                  <ChevronDown className={`w-4 h-4 text-zinc-550 transition-transform duration-300 ${isDropdownOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                <AnimatePresence>
-                  {isDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute left-0 right-0 mt-2 bg-zinc-950 border border-zinc-900 rounded-xl overflow-hidden shadow-2xl z-50 p-2 space-y-1 max-h-64 overflow-y-auto"
-                    >
-                      {websites.map((site, index) => {
-                        const isActive = simulatorProjectIdx === index;
-                        return (
-                          <button
-                            key={site.id}
-                            onClick={() => {
-                              setSimulatorProjectIdx(index);
-                              setIsDropdownOpen(false);
-                            }}
-                            className={`w-full px-4 py-3 rounded-lg text-left transition-colors duration-200 flex items-center justify-between cursor-pointer ${
-                              isActive
-                                ? "bg-[#e9262a]/10 text-white font-bold"
-                                : "text-zinc-450 hover:bg-zinc-900 hover:text-white"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className={`text-[10px] font-mono font-bold ${isActive ? "text-[#e9262a]" : "text-zinc-650"}`}>
-                                0{index + 1}
-                              </span>
-                              <span className="text-xs uppercase tracking-wide">{site.name}</span>
-                            </div>
-                            {isActive && <Check className="w-3.5 h-3.5 text-[#e9262a]" />}
-                          </button>
-                        );
-                      })}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Active Website Detail Dossier Box */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeProject.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.35 }}
-                  className="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 space-y-4"
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[8px] font-mono text-zinc-500 tracking-widest uppercase block font-bold">
-                      {activeProject.category} // ARCHIVE SPEC
-                    </span>
-                    
-                    {/* URL display — text only, no clickable link */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-lg">
-                      <Globe className="w-3.5 h-3.5 text-[#e9262a]" />
-                      <span className="text-[10px] font-mono tracking-wider text-zinc-300 font-bold uppercase select-text">
-                        {activeProject.url}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed font-light">
-                    {activeProject.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 pt-2 select-none">
-                    {activeProject.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-0.5 bg-zinc-900 text-[8px] font-mono text-zinc-500 rounded uppercase font-bold"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="pt-2">
-                    <Button
-                      href={`https://${activeProject.url}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-[#e9262a] hover:bg-red-700 text-white border-transparent"
-                      icon={<ArrowUpRight className="w-3.5 h-3.5" />}
-                    >
-                      VISIT LIVE SITE
-                    </Button>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
             </div>
 
             {/* Right Column: Dynamic Morphed Viewport Frame */}
@@ -546,6 +556,24 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       </section>
 
       {/* ================================================================ */}
+      {/* GLOBAL STICKY ACTIVE PROJECT BANNER (Visible starting from Core Web Vitals) */}
+      {/* ================================================================ */}
+      <div ref={bannerTriggerRef} className="w-full h-px opacity-0" />
+      <div 
+        className={`fixed left-0 z-[100] w-full bg-[#030303]/90 backdrop-blur-md border-b border-[#e9262a]/30 shadow-2xl transition-all duration-300 ${
+          showStickyBanner ? "opacity-100 visible" : "opacity-0 invisible"
+        } ${isScrollingUp ? "top-20" : "top-0"}`}
+      >
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+           <div className="flex items-center gap-4">
+             <span className="text-[#e9262a] text-xs font-mono font-bold">0{simulatorProjectIdx + 1}</span>
+             <span className="text-white text-sm font-black uppercase tracking-wide">{activeProject.name}</span>
+           </div>
+           <Check className="w-4 h-4 text-[#e9262a]" />
+        </div>
+      </div>
+
+      {/* ================================================================ */}
       {/* 3. INTERACTIVE VITALS AUDIT SIMULATOR (NEW INTERACTIVE SECTION) */}
       {/* ================================================================ */}
       <ParallaxZoom>
@@ -567,9 +595,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
               </div>
 
               <Button
-                onClick={() => runVitalsAudit(simulatorProjectIdx)}
-                isLoading={auditState === "running"}
-                loadingText="Diagnosing..."
+                onClick={() => runLiveVitalsAudit(simulatorProjectIdx)}
+                isLoading={auditState === "running" || auditState === "running_live"}
+                loadingText={auditState === "running_live" ? "Diagnosing Live (10-20s)..." : "Diagnosing..."}
                 className="bg-zinc-950 hover:bg-[#e9262a] border border-zinc-900 hover:border-transparent text-zinc-400 hover:text-white"
                 icon={<ArrowUpRight className="w-3.5 h-3.5" />}
               >
@@ -635,7 +663,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
 
           </div>
         </section>
-      </ParallaxZoom>      {/* ================================================================ */}
+      </ParallaxZoom>
+
+
       {/* 4. WORK SCOPE & DELIVERABLES CHECKLIST GRID (NEW SECTION) */}
       {/* ================================================================ */}
       <ParallaxZoom>
