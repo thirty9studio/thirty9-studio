@@ -152,7 +152,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
             >
               {/* Sticky dialog control header */}
               <div className="p-5 bg-[#0a0a0a] border-b border-zinc-900 flex items-center justify-between text-white font-mono text-xs select-none">
-                <span className="text-[#e9262a] tracking-widest uppercase font-bold">Thirty9 Journal // From the Writer's Desk</span>
+                <span className="text-[#e9262a] tracking-widest uppercase font-bold">From the Writer's Desk</span>
                 <button
                   id={`article-close-${selectedPost.id}`}
                   onClick={() => setSelectedPostId(null)}
