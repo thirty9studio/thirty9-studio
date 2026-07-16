@@ -185,6 +185,20 @@ export default function ServicesView({
   // Intercept scroll wheel events to cycle through categories (desktop only)
   const lastScrollTime = useRef(0);
   const deltaAccumulator = useRef(0);
+  const lastScrollYRef = useRef(0);
+
+  // Sync native scroll lock on mobile when lenis is disabled
+  useEffect(() => {
+    const lenis = (window as any).lenis;
+    if (!lenis) {
+      if (isLocked) {
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = "";
+      }
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [isLocked]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -305,7 +319,10 @@ export default function ServicesView({
 
       const rect = container.getBoundingClientRect();
       const lenis = (window as any).lenis;
-      if (!lenis) return;
+      
+      const currentScrollY = window.scrollY;
+      const scrollDirection = lenis ? lenis.direction : (currentScrollY > lastScrollYRef.current ? 1 : -1);
+      lastScrollYRef.current = currentScrollY;
 
       // If we are currently unlocked
       if (!isLocked) {
@@ -328,19 +345,25 @@ export default function ServicesView({
         const thresholdTop = window.innerWidth < 768 ? 25 : 12;
         const thresholdBottom = window.innerWidth < 768 ? -90 : -50;
 
-        // If scrolling down and the cylinder container's top reaches the top of the viewport
-        if (rect.top <= thresholdTop && rect.top >= thresholdBottom && lenis.direction === 1) {
+        const triggerLock = () => {
           setIsLocked(true);
+          if (lenis) {
+            lenis.stop();
+            lenis.scrollTo(container, { immediate: true });
+          } else {
+            window.scrollTo({ top: container.offsetTop, behavior: "instant" });
+          }
+        };
+
+        // If scrolling down and the cylinder container's top reaches the top of the viewport
+        if (rect.top <= thresholdTop && rect.top >= thresholdBottom && scrollDirection === 1) {
           setActiveIndex(0);
-          lenis.stop();
-          lenis.scrollTo(container, { immediate: true });
+          triggerLock();
         }
         // If scrolling up and the cylinder container's top reaches the top of the viewport
-        else if (rect.top <= thresholdTop && rect.top >= thresholdBottom && lenis.direction === -1 && window.scrollY > 200) {
-          setIsLocked(true);
+        else if (rect.top <= thresholdTop && rect.top >= thresholdBottom && scrollDirection === -1 && window.scrollY > 200) {
           setActiveIndex(CYLINDER_HEADINGS.length - 1);
-          lenis.stop();
-          lenis.scrollTo(container, { immediate: true });
+          triggerLock();
         }
       }
     };
