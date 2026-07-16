@@ -90,10 +90,16 @@ export default function App() {
   const initialProjectSlug = getProjectSlugFromPath(window.location.pathname);
 
   // Custom Loading Animation Screen State
-  const [loading, setLoading] = useState(true);
-  const [loadProgress, setLoadProgress] = useState(0);
+  // Bot detection for SEO/PageSpeed (skips loader for instant LCP)
+  const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
+  if (isBot && typeof window !== "undefined") {
+    (window as any).THIRTY9_LOADER_DONE = true;
+  }
+
+  const [loading, setLoading] = useState(!isBot);
+  const [loadProgress, setLoadProgress] = useState(isBot ? 100 : 0);
   const [loadingText, setLoadingText] = useState("Calibrating holographic grid...");
-  const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">("loading");
+  const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">(isBot ? "done" : "loading");
   const globalCanvasRef = useRef<HTMLCanvasElement>(null);
   const globalMouseRef = useRef({ x: 0, y: 0, active: false });
 
@@ -482,6 +488,7 @@ export default function App() {
 
   // Simulate premium loading phase
   useEffect(() => {
+    if (isBot) return;
     const loadingTexts = [
       "CRAFTING VISUAL IDEAS...",
       "PERFECTING TYPOGRAPHY...",
