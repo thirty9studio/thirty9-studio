@@ -134,6 +134,9 @@ export default function ServicesView({
 
   // Dynamic sizing based on viewport to avoid text cutoff and math misalignment
   const [dimensions, setDimensions] = useState({ itemHeight: 120, viewportHeight: 480 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const justUnlockedRef = useRef<"up" | "down" | null>(null);
+  const isLockedRef = useRef(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -202,7 +205,7 @@ export default function ServicesView({
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (!isLocked) return;
+      if (!isLockedRef.current) return;
 
       // Lock standard page scrolling
       e.preventDefault();
@@ -223,6 +226,7 @@ export default function ServicesView({
           } else {
             // Unlock scroll to continue down
             setIsLocked(false);
+            isLockedRef.current = false;
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
             justUnlockedRef.current = "down";
@@ -235,6 +239,7 @@ export default function ServicesView({
           } else {
             // Unlock scroll to scroll up to header section
             setIsLocked(false);
+            isLockedRef.current = false;
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
             justUnlockedRef.current = "up";
@@ -255,12 +260,12 @@ export default function ServicesView({
 
   useEffect(() => {
     const handleTouchStart = (e: TouchEvent) => {
-      if (!isLocked) return;
+      if (!isLockedRef.current) return;
       touchStartY.current = e.touches[0].clientY;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (!isLocked) return;
+      if (!isLockedRef.current) return;
 
       e.preventDefault();
 
@@ -281,6 +286,7 @@ export default function ServicesView({
           } else {
             // Unlock page scroll
             setIsLocked(false);
+            isLockedRef.current = false;
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
             justUnlockedRef.current = "down";
@@ -293,6 +299,7 @@ export default function ServicesView({
           } else {
             // Unlock page scroll to scroll up to header section
             setIsLocked(false);
+            isLockedRef.current = false;
             const lenis = (window as any).lenis;
             if (lenis) lenis.start();
             justUnlockedRef.current = "up";
@@ -325,7 +332,7 @@ export default function ServicesView({
       lastScrollYRef.current = currentScrollY;
 
       // If we are currently unlocked
-      if (!isLocked) {
+      if (!isLockedRef.current) {
         // Check if we need to clear the unlock block
         if (justUnlockedRef.current === "down") {
           if (rect.top < -120 || rect.top > 80) {
@@ -347,6 +354,7 @@ export default function ServicesView({
 
         const triggerLock = () => {
           setIsLocked(true);
+          isLockedRef.current = true;
           if (lenis) {
             lenis.stop();
             lenis.scrollTo(container, { immediate: true });
