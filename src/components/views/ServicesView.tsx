@@ -320,13 +320,18 @@ export default function ServicesView({
 
   // Listen for scroll events to lock when the cylinder section is scrolled into top of viewport
   useEffect(() => {
-    const handleScroll = () => {
+    let ticking = false;
+
+    const updateScroll = () => {
       const container = containerRef.current;
-      if (!container) return;
+      if (!container) {
+        ticking = false;
+        return;
+      }
 
       const rect = container.getBoundingClientRect();
       const lenis = (window as any).lenis;
-
+      
       const currentScrollY = window.scrollY;
       const scrollDirection = lenis ? lenis.direction : (currentScrollY > lastScrollYRef.current ? 1 : -1);
       lastScrollYRef.current = currentScrollY;
@@ -338,12 +343,14 @@ export default function ServicesView({
           if (rect.top < -120 || rect.top > 80) {
             justUnlockedRef.current = null;
           } else {
+            ticking = false;
             return; // Skip locking if we just unlocked downwards and are still in the range
           }
         } else if (justUnlockedRef.current === "up") {
           if (rect.top > 120 || rect.top < -80) {
             justUnlockedRef.current = null;
           } else {
+            ticking = false;
             return; // Skip locking if we just unlocked upwards and are still in the range
           }
         }
@@ -374,10 +381,20 @@ export default function ServicesView({
           triggerLock();
         }
       }
+      ticking = false;
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [isLocked, CYLINDER_HEADINGS.length]);
 
   const handleItemClick = (index: number) => {
