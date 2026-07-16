@@ -266,6 +266,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                         {/* Aanandi — Founder */}
                         <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-5">
                           <img
+                            loading="lazy" decoding="async"
                             src={aanandImg}
                             alt="Aanandi Lalla — Founder"
                             title="Aanandi Lalla — Founder"
@@ -280,6 +281,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                         {/* Harsh — Co-Founder — offset downward */}
                         <div className="relative rounded-2xl overflow-hidden border border-zinc-900 shadow-lg bg-zinc-950 aspect-[3/4] group mt-15">
                           <img
+                            loading="lazy" decoding="async"
                             src={harshImg}
                             alt="Harsh Panchal — Co-Founder"
                             title="Harsh Panchal — Co-Founder"
@@ -427,6 +429,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                 <div className="absolute inset-0 w-full h-full overflow-hidden">
                   {hoveredMember ? (
                     <motion.img
+                      loading="lazy" decoding="async"
                       key={hoveredMember.id}
                       src={hoveredMember.image}
                       alt={hoveredMember.name}
@@ -440,6 +443,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                     />
                   ) : team[0] && (
                     <img
+                      loading="lazy" decoding="async"
                       src={team[0].image}
                       alt={team[0].name}
                       title={team[0].name}

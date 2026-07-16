@@ -53,7 +53,7 @@ export default function App() {
   const getTabFromPath = (path: string): string => {
     const segment = path.replace(/^\//, "").split("/")[0];
     if (segment === "") return "home";
-    const valid = ["home", "services", "about-us", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
+    const valid = ["home", "services", "about", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
     return valid.includes(segment) ? segment : "not-found";
   };
 
@@ -547,7 +547,7 @@ export default function App() {
         title: "Services - Design | Branding | Web Development",
         desc: "Discover how we help brands through strategy, design, websites, content, and creative thinking."
       },
-      "about-us": {
+      "about": {
         title: "About - Our Story | Thirty9 Studio",
         desc: "Meet the people, ideas, and values behind Thirty9 Studio. Learn how our approach turns business goals into meaningful creative work."
       },
@@ -723,7 +723,7 @@ export default function App() {
                       setCurrentTab={setCurrentTab}
                     />
                   )}
-                  {currentTab === "about-us" && (
+                  {currentTab === "about" && (
                     <AboutView team={TEAM_MEMBERS_DATA} setCurrentTab={setCurrentTab} language={language} />
                   )}
                   {currentTab === "projects" && (
@@ -769,7 +769,7 @@ export default function App() {
         </main>
 
         {/* Trusted Client logos infinite running strip ticker - home page only */}
-        {currentTab === "home" && <ClientTicker />}
+        {currentTab === "home" && <ClientTicker setCurrentTab={setCurrentTab} />}
 
         {/* Exclusive Global Footer */}
         <Footer setCurrentTab={setCurrentTab} />

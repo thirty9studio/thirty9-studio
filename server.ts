@@ -717,8 +717,59 @@ async function configureServer() {
         }
       }
     }));
+    // Basic SEO static injection helper for Googlebot
+    const getStaticSEOContent = (reqPath: string) => {
+      if (reqPath.startsWith("/services")) {
+        return `
+          <h1>Services - Design | Branding | Web Development</h1>
+          <p>Thirty9 Studio offers comprehensive creative services: Branding & Identity, UI/UX & Digital Products, Cinematic Motion Design, AI Creative Workflows, and Spatial Activations.</p>
+          <p>We transform ambitious ideas into brands people remember through strategy, creativity, and technology.</p>
+        `;
+      } else if (reqPath.startsWith("/projects") || reqPath.startsWith("/work")) {
+        return `
+          <h1>Branding Portfolio | Thirty9 Studio</h1>
+          <p>Explore our creativity across branding, websites, social media, and visual identity. View our trusted alliances and successful project case studies.</p>
+        `;
+      } else if (reqPath.startsWith("/about")) {
+        return `
+          <h1>About - Our Story | Thirty9 Studio</h1>
+          <p>Thirty9 Studio is an elite multidisciplinary creative agency based in Mumbai & Bangalore, India. We blend luxury styling, cybernetic minimalism, and premium brand craftsmanship.</p>
+        `;
+      }
+      // Default homepage content
+      return `
+        <h1>Thirty9 Studio | Creative Design & Branding Agency</h1>
+        <p>Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression.</p>
+        <h2>Our Core Services</h2>
+        <ul>
+          <li>Branding & Identity</li>
+          <li>UI/UX & Digital Products</li>
+          <li>Cinematic Motion Design</li>
+          <li>AI Creative Workflows</li>
+        </ul>
+      `;
+    };
+
+    // 301 Redirects for SEO and legacy links
+    app.get("/about-us", (req, res) => {
+      res.redirect(301, "/about");
+    });
+    
+    app.get("/work", (req, res) => {
+      res.redirect(301, "/projects");
+    });
+
     app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+      const htmlPath = path.join(distPath, "index.html");
+      if (fs.existsSync(htmlPath)) {
+        let html = fs.readFileSync(htmlPath, "utf-8");
+        const seoHtml = getStaticSEOContent(req.path);
+        // Inject SEO content directly into root div so it's readable by scrapers and replaced by React
+        html = html.replace('<div id="root"></div>', `<div id="root">${seoHtml}</div>`);
+        res.send(html);
+      } else {
+        res.status(404).send("Not Found");
+      }
     });
     console.log("Production assets mounted from " + distPath);
   }

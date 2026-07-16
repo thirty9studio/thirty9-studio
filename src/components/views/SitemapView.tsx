@@ -29,7 +29,7 @@ export default function SitemapView({ setCurrentTab }: SitemapViewProps) {
       description: "Direct navigational access to primary digital brand channels.",
       links: [
         { label: "Home Portal", tab: "home", desc: "Main landing keynotes and reels", icon: <Home className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "About Us", tab: "about-us", desc: "Genesis story and creator directive", icon: <Info className="w-4 h-4 text-[#e9262a]" /> },
+        { label: "About Us", tab: "about", desc: "Genesis story and creator directive", icon: <Info className="w-4 h-4 text-[#e9262a]" /> },
         { label: "Portfolio Works", tab: "projects", desc: "Redesigned case studies & blueprints", icon: <Folder className="w-4 h-4 text-[#e9262a]" /> },
         { label: "Services", tab: "services", desc: "All our creative service offerings", icon: <Layers className="w-4 h-4 text-[#e9262a]" /> },
         { label: "Careers Directory", tab: "careers", desc: "Join our creative alliance", icon: <UserCheck className="w-4 h-4 text-[#e9262a]" /> },

@@ -201,7 +201,7 @@ export default function HeroVideoBackground() {
     >
       {/* Mobile/Tablet: Auto-playing cinematic video background */}
       <video
-        className="absolute inset-0 w-full h-full object-cover block md:hidden z-0"
+        className="absolute inset-0 w-full h-full object-cover block lg:hidden z-0"
         autoPlay
         loop
         muted
@@ -212,7 +212,7 @@ export default function HeroVideoBackground() {
       {/* Desktop: Smooth Canvas 2D with hardware-accelerated transforms */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full opacity-100 hidden md:block transition-transform duration-300 ease-out will-change-transform"
+        className="absolute inset-0 w-full h-full opacity-100 hidden lg:block transition-transform duration-300 ease-out will-change-transform"
         style={{
           backfaceVisibility: "hidden",
           transformStyle: "flat",
