@@ -359,32 +359,18 @@ export default function ServicesView({
       {/* Editorial Intro Header Section */}
       <section className="relative w-full overflow-hidden bg-transparent">
 
-        <div className="max-w-7xl mx-auto px-6 pt-20 pb-10 relative z-10 text-center flex flex-col items-center justify-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full select-none text-[8.5px] font-mono tracking-widest text-[#e9262a] uppercase font-black">
-            <Sparkles className="w-3 h-3 text-[#e9262a]" />
-            STUDIO CAPABILITIES // CORE SERVICE DEPLOYMENT
-          </div>
-
+        <div className="max-w-7xl mx-auto px-6 pt-40 pb-10 relative z-10 text-center flex flex-col items-center justify-center space-y-6">
           <div className="space-y-4 w-full flex flex-col items-center justify-center">
             <GlitchHeading
-              text={"Your next chapter\nstarts here."}
+              text={"Things we're really good at."}
               as="h1"
               className="text-4xl sm:text-6xl font-black text-white tracking-tight max-w-5xl leading-[1.05] text-center"
             />
-            <p className="text-[#e9262a] text-sm sm:text-base font-mono uppercase tracking-wider font-bold max-w-3xl text-center mx-auto">
-              We transform ambitious ideas into brands people remember.
-            </p>
           </div>
 
           <p className="text-zinc-400 text-base sm:text-lg font-light leading-relaxed max-w-4xl pt-2 text-center mx-auto">
-            The future doesn't belong to brands that simply look good - it belongs to brands that connect, adapt and lead. Through strategy, creativity and technology, we build identities, experiences and campaigns that move businesses forward with confidence.
+            And yes, we've spent an unhealthy amount of time getting good at them.
           </p>
-
-          <div className="flex items-center justify-center gap-3 pt-6 text-zinc-500 font-mono text-[9px] uppercase tracking-widest select-none mx-auto">
-            <span className="w-2 h-2 rounded-full bg-[#e9262a] animate-pulse" />
-            <span>Scroll to explore interactive modules</span>
-            <ChevronDown className="w-4 h-4 animate-bounce text-[#e9262a] mt-0.5" />
-          </div>
         </div>
       </section>
 
@@ -411,7 +397,6 @@ export default function ServicesView({
             {/* Badge header */}
             <div className="mb-6">
               <span className="text-[9px] font-mono tracking-[0.35em] text-[#e9262a] uppercase font-bold bg-[#e9262a]/[0.06] border border-[#e9262a]/15 px-3 py-1.5 rounded-full inline-flex items-center gap-2 select-none backdrop-blur-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#e9262a] animate-pulse" />
                 CAPABILITIES
               </span>
             </div>
@@ -496,7 +481,23 @@ export default function ServicesView({
         </section>
       </ParallaxZoom>
 
-
+      {/* ================================================================ */}
+      {/* 3. CTA SECTION */}
+      {/* ================================================================ */}
+      <section className="relative w-full py-24 bg-[#030303]">
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-10">
+          <p className="text-zinc-300 text-2xl md:text-4xl font-light leading-snug">
+            Every business comes with its own goals, ambitions, and challenges. We build solutions around them, not the other way around.
+          </p>
+          <button
+            onClick={() => setCurrentTab("contact")}
+            className="inline-flex items-center gap-2 bg-[#e9262a] hover:bg-red-500 text-white font-mono text-[11px] tracking-widest border border-transparent px-8 py-4 rounded-full transition-all duration-300 font-black cursor-pointer uppercase shadow-lg shadow-red-950/25 group"
+          >
+            Start the Conversation
+            <MoveRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>
+      </section>
 
     </div>
   );

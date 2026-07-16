@@ -62,12 +62,12 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
             THIRTY9 JOURNAL // ESSAYS OF FOCUS
           </span>
           <GlitchHeading 
-            text="Curated pillars for the post-algorithm web." 
+            text="Came Here to Read Something?" 
             as="h1" 
             className="text-4xl sm:text-6xl font-black normal-case tracking-tight leading-none font-sans text-white text-editorial-headline text-center max-w-4xl mx-auto" 
           />
           <p className="max-w-xl mx-auto text-sm text-zinc-600 leading-relaxed font-light">
-            Deep strategic assessments of visual luxury structures, technical workflow systems, and pristine brand identity configurations. Filtered archives below.
+            Step into our world of ideas, curiosity, and the craft behind creativity.
           </p>
         </motion.section>
       </ParallaxZoom>
@@ -130,7 +130,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
               <div className="px-6 pb-6 pt-4 border-t border-zinc-900 flex items-center justify-between text-xs font-mono">
                 <span className="text-[10px] text-zinc-500 font-medium">By {post.author}</span>
                 <span className="text-[#e9262a] font-bold group-hover:text-white transition-colors flex items-center gap-1 uppercase tracking-widest text-[9px]">
-                  Read Essay <CornerDownLeft className="w-3.5 h-3.5 text-[#e9262a]" />
+                  Read Further <CornerDownLeft className="w-3.5 h-3.5 text-[#e9262a]" />
                 </span>
               </div>
             </motion.article>
@@ -152,7 +152,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
             >
               {/* Sticky dialog control header */}
               <div className="p-5 bg-[#0a0a0a] border-b border-zinc-900 flex items-center justify-between text-white font-mono text-xs select-none">
-                <span className="text-[#e9262a] tracking-widest uppercase font-bold">READ JOURNAL ESSAY // THIRTY9 PUBLISHING</span>
+                <span className="text-[#e9262a] tracking-widest uppercase font-bold">Thirty9 Journal // From the Writer's Desk</span>
                 <button
                   id={`article-close-${selectedPost.id}`}
                   onClick={() => setSelectedPostId(null)}
@@ -190,9 +190,6 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
                     className="w-full h-full object-cover opacity-90"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
-                  <div className="absolute bottom-4 left-4 font-mono text-[9px] text-white/80 font-bold uppercase tracking-widest">
-                    THIRTY9 CURATIVE JOURNAL // ESSAY RECORD
-                  </div>
                 </div>
 
                 {/* Actual Article content block */}
@@ -228,7 +225,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
                   onClick={() => setSelectedPostId(null)}
                   className="bg-[#e9262a] hover:bg-[#e9262a] text-white border-transparent"
                 >
-                  Return to Publication Index
+                  Find Your Next Thought.
                 </Button>
               </div>
 
