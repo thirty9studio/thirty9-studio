@@ -134,9 +134,8 @@ export default function ServicesView({
 
   // Dynamic sizing based on viewport to avoid text cutoff and math misalignment
   const [dimensions, setDimensions] = useState({ itemHeight: 120, viewportHeight: 480 });
-  const containerRef = useRef<HTMLDivElement>(null);
-  const justUnlockedRef = useRef<"up" | "down" | null>(null);
   const isLockedRef = useRef(false);
+
 
   useEffect(() => {
     const handleResize = () => {
@@ -269,12 +268,13 @@ export default function ServicesView({
 
       e.preventDefault();
 
+      const touchY = e.touches[0].clientY;
       const now = Date.now();
       if (now - lastScrollTime.current < 450) {
+        touchStartY.current = touchY;
         return;
       }
 
-      const touchY = e.touches[0].clientY;
       const deltaY = touchStartY.current - touchY;
 
       if (Math.abs(deltaY) >= 30) {
@@ -326,7 +326,7 @@ export default function ServicesView({
 
       const rect = container.getBoundingClientRect();
       const lenis = (window as any).lenis;
-      
+
       const currentScrollY = window.scrollY;
       const scrollDirection = lenis ? lenis.direction : (currentScrollY > lastScrollYRef.current ? 1 : -1);
       lastScrollYRef.current = currentScrollY;
