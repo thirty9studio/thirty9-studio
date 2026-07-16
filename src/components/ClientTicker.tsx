@@ -100,7 +100,11 @@ const CLIENT_BRANDS: ClientBrand[] = [
 // Duplicate the items so they can loop infinitely and seamlessly
 const TICKER_ITEMS = [...CLIENT_BRANDS, ...CLIENT_BRANDS, ...CLIENT_BRANDS, ...CLIENT_BRANDS];
 
-export default function ClientTicker() {
+interface ClientTickerProps {
+  setCurrentTab?: (tab: string) => void;
+}
+
+export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
   return (
     <div className="w-full bg-[#050505] border-t border-b border-white/[0.04] py-8 relative overflow-hidden select-none z-10">
       {/* Subtle blueprint backdrop lines inside running strip */}
@@ -128,7 +132,8 @@ export default function ClientTicker() {
           {TICKER_ITEMS.map((client, index) => (
             <div
               key={`${client.name}-${index}`}
-              className="group flex items-center gap-4 py-2 px-4 rounded-md cursor-crosshair transition-all duration-300 hover:bg-neutral-900/40 relative"
+              onClick={() => setCurrentTab && setCurrentTab("projects")}
+              className="group flex items-center gap-4 py-2 px-4 rounded-md cursor-pointer transition-all duration-300 hover:bg-neutral-900/40 relative"
             >
               <div 
                 className="text-zinc-650 group-hover:text-white transition-all duration-500 ease-in-out filter grayscale group-hover:grayscale-0 opacity-40 group-hover:opacity-100 flex items-center"
@@ -139,6 +144,7 @@ export default function ClientTicker() {
                 {/* Logo image with scale/hover effect */}
                 <div className="group-hover:text-[var(--client-hover-color)] transition-colors duration-500 transform group-hover:scale-105 ease-in-out">
                   <img 
+                    loading="lazy" decoding="async"
                     src={client.image}
                     className="h-25 w-auto object-contain max-w-[200px] brightness-90 group-hover:brightness-100 transition-all duration-300"
                     alt={`${client.name} Logo`}

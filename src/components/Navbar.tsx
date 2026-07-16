@@ -110,7 +110,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
 
   const tabs = language === "HI" ? [
     { id: "home", label: "होम" },
-    { id: "about-us", label: "हमारे बारे में" },
+    { id: "about", label: "हमारे बारे में" },
     { id: "projects", label: "परियोजनाएं" },
     { id: "services", label: "सेवाएं" },
     { id: "careers", label: "करियर" },
@@ -118,7 +118,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
     { id: "contact", label: "संपर्क करें" },
   ] : [
     { id: "home", label: "Home" },
-    { id: "about-us", label: "About Us" },
+    { id: "about", label: "About Us" },
     { id: "projects", label: "Projects" },
     { id: "services", label: "Services" },
     { id: "careers", label: "Careers" },

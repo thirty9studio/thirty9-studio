@@ -737,18 +737,21 @@ function DesktopScatterCard({
   item: ServiceCategory;
   idx: number;
   pos: any;
-  setCurrentTab: (tab: string) => void;
+  setCurrentTab: (tab: string, urlParams?: string) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   
   // Track relative cursor coordinates inside the card container
-  const [glowX, setGlowX] = useState(50);
-  const [glowY, setGlowY] = useState(50);
   const [isHovered, setIsHovered] = useState(false);
 
   // Smooth springs for 3D rotations from cursor coordinates
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  
+  // Use MotionValues for glow tracking instead of React state to avoid re-renders
+  const glowX = useMotionValue(50);
+  const glowY = useMotionValue(50);
+  const glowBackground = useMotionTemplate`radial-gradient(350px circle at ${glowX}% ${glowY}%, rgba(233, 38, 42, 0.12) 0%, transparent 65%)`;
   
   const springConfig = { damping: 25, stiffness: 120, mass: 0.85 };
   const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [12, -12]), springConfig);
@@ -756,6 +759,9 @@ function DesktopScatterCard({
   const translateZ = useSpring(useTransform(y, [-0.5, 0.5], [15, -15]), springConfig);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Disable complex 3D tilt tracking for touch devices to save performance
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
+
     const el = cardRef.current;
     if (!el) return;
     
@@ -763,8 +769,8 @@ function DesktopScatterCard({
     const mX = e.clientX - rect.left;
     const mY = e.clientY - rect.top;
     
-    setGlowX((mX / rect.width) * 100);
-    setGlowY((mY / rect.height) * 100);
+    glowX.set((mX / rect.width) * 100);
+    glowY.set((mY / rect.height) * 100);
     
     x.set((e.clientX - rect.left) / rect.width - 0.5);
     y.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -837,10 +843,10 @@ function DesktopScatterCard({
             className="w-full h-[330px] bg-black/45 backdrop-blur-2xl border border-white/[0.06] rounded-2xl p-6 hover:border-[#e9262a]/40 shadow-[0_20px_50px_rgba(0,0,0,0.85)] hover:shadow-[0_35px_70px_rgba(233,38,42,0.12)] transition-colors duration-500 relative"
           >
             {/* Spot ambient glowing points matching coordinates */}
-            <div 
+            <motion.div 
               className="absolute inset-0 pointer-events-none rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
               style={{
-                background: `radial-gradient(350px circle at ${glowX}% ${glowY}%, rgba(233, 38, 42, 0.12) 0%, transparent 65%)`
+                background: glowBackground
               }}
             />
             
@@ -867,7 +873,7 @@ function TabletCard({
   item: ServiceCategory;
   idx: number;
   rotation: number;
-  setCurrentTab: (tab: string) => void;
+  setCurrentTab: (tab: string, urlParams?: string) => void;
 }) {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -925,7 +931,7 @@ function MobileCard({
   item: ServiceCategory;
   idx: number;
   isActive: boolean;
-  setCurrentTab: (tab: string) => void;
+  setCurrentTab: (tab: string, urlParams?: string) => void;
 }) {
   const getCategoryIcon = (iconName: string) => {
     switch (iconName) {
@@ -1198,7 +1204,7 @@ const OrbitalRadarWave = ({
 };
 
 interface HeroChronosWidgetProps {
-  setCurrentTab: (tab: string) => void;
+  setCurrentTab: (tab: string, urlParams?: string) => void;
   mouseX: any;
   mouseY: any;
 }
@@ -1587,7 +1593,7 @@ interface HomeViewProps {
   process: ProcessStep[];
   testimonials: Testimonial[];
   setSelectedProject: (project: Project | null) => void;
-  setCurrentTab: (tab: string) => void;
+  setCurrentTab: (tab: string, urlParams?: string) => void;
   brandingImg: string;
   uiuxImg: string;
   motionImg: string;
@@ -1692,6 +1698,7 @@ export default function HomeView({
   const bgSpringY = useSpring(bgY, { damping: 40, stiffness: 80 });
 
   const handleSectionMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
     const el = sectionRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -1715,6 +1722,7 @@ export default function HomeView({
   const textTranslateY = useSpring(useTransform(mouseY, [-400, 400], [10, -10]), springConfig);
 
   const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     
     // Smooth dynamic tilt based on cursor offsets from center
@@ -1741,6 +1749,7 @@ export default function HomeView({
   const ctaRotateY = useSpring(useTransform(ctaMouseX, [-300, 300], [-12, 12]), springConfig);
 
   const handleCtaMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -2335,7 +2344,7 @@ export default function HomeView({
             <Parallax speed={1.5} className="md:col-span-5 flex items-center md:justify-end">
               <div className="text-left md:text-right pt-4 md:pt-0">
                 <button 
-                  onClick={() => setCurrentTab("about-us")}
+                  onClick={() => setCurrentTab("about")}
                   className="group font-mono text-[10px] tracking-widest text-zinc-200 hover:text-[#e9262a] font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   KNOW MORE ABOUT US <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5 text-[#e9262a]" />
