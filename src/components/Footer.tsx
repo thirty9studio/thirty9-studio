@@ -126,7 +126,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
+        <div className="grid grid-cols-12 gap-y-12 gap-x-4 md:gap-12">
 
           {/* Brand Philosophy */}
           <div className="col-span-12 md:col-span-6 lg:col-span-3 space-y-4">
