@@ -94,7 +94,7 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
     thirsty: 0
   });
 
-  const [fancyboxImage, setFancyboxImage] = useState<string | null>(null);
+  const [lightboxState, setLightboxState] = useState<{ slides: { title: string, subtitle: string, image: string }[], currentIndex: number } | null>(null);
 
   // Resolve image paths carefully
   const getImgUrl = () => {
@@ -283,14 +283,16 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
                             {/* Slider (Horizontal Scroll) */}
                             <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 w-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                               <AnimatePresence mode="popLayout">
-                                {brand.slides.slice(carouselSlides[brand.id] || 0, (carouselSlides[brand.id] || 0) + 3).map((slide, idx) => (
+                                {brand.slides.slice(carouselSlides[brand.id] || 0, (carouselSlides[brand.id] || 0) + 3).map((slide, idx) => {
+                                  const actualIndex = (carouselSlides[brand.id] || 0) + idx;
+                                  return (
                                   <motion.div
-                                    key={(carouselSlides[brand.id] || 0) + idx}
+                                    key={actualIndex}
                                     initial={{ opacity: 0, scale: 0.95 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.95 }}
                                     transition={{ duration: 0.35, delay: (idx % 3) * 0.1 }}
-                                    onClick={() => setFancyboxImage(slide.image)}
+                                    onClick={() => setLightboxState({ slides: brand.slides, currentIndex: actualIndex })}
                                     className="relative shrink-0 w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] aspect-[3/4] rounded-xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-2xl group snap-center cursor-pointer"
                                   >
                                     <LazyImage
@@ -298,12 +300,11 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
                                       alt={slide.title}
                                       className="w-full h-full object-cover brightness-[0.85] group-hover:brightness-100 transition-all duration-500"
                                     />
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent pt-12 pb-4 px-4 z-10 text-left opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent pt-12 pb-4 px-4 z-10 text-left opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                                       <span className="text-[7.5px] font-mono tracking-widest text-[#e9262a] font-bold block uppercase mb-0.5">{slide.title}</span>
-                                      <h5 className="text-[10px] font-black font-sans uppercase text-white truncate">{slide.subtitle}</h5>
                                     </div>
                                   </motion.div>
-                                ))}
+                                )})}
                               </AnimatePresence>
                             </div>
 
@@ -393,23 +394,47 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
       </div>
 
       {/* Fancybox Lightbox Modal */}
-      {fancyboxImage && (
+      {lightboxState && (
         <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 cursor-zoom-out backdrop-blur-sm"
-          onClick={() => setFancyboxImage(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxState(null)}
         >
           <button
-            onClick={() => setFancyboxImage(null)}
+            onClick={() => setLightboxState(null)}
             className="absolute top-6 right-6 p-3 bg-zinc-900/80 hover:bg-[#e9262a] rounded-full text-white transition-colors cursor-pointer z-[101]"
           >
             <X className="w-6 h-6" />
           </button>
+          
+          <button 
+            className="absolute left-6 top-1/2 -translate-y-1/2 p-3 bg-zinc-900/80 hover:bg-[#e9262a] rounded-full text-white transition-colors cursor-pointer z-[101]"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxState(prev => prev ? { ...prev, currentIndex: (prev.currentIndex - 1 + prev.slides.length) % prev.slides.length } : null);
+            }}
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+
           <img
-            src={fancyboxImage}
-            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl border border-zinc-800 relative z-[101]"
+            src={lightboxState.slides[lightboxState.currentIndex].image}
+            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl border border-zinc-800 relative z-[101] cursor-zoom-out"
             alt="Expanded view"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxState(null);
+            }}
           />
+
+          <button 
+            className="absolute right-6 top-1/2 -translate-y-1/2 p-3 bg-zinc-900/80 hover:bg-[#e9262a] rounded-full text-white transition-colors cursor-pointer z-[101]"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxState(prev => prev ? { ...prev, currentIndex: (prev.currentIndex + 1) % prev.slides.length } : null);
+            }}
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
         </div>
       )}
 

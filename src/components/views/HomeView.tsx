@@ -2326,7 +2326,7 @@ export default function HomeView({
       <div className="w-full bg-black relative z-10">
         <ParallaxZoom disableY={true}>
           <section className="pt-16 pb-8 md:pt-20 md:pb-10 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center border-t border-white/[0.05] relative z-10">
-            <Parallax speed={-1.5} className="md:col-span-7">
+            <Parallax speed={-1.5} className="md:col-span-8">
               <div className="text-left">
                 <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block mb-2">// STATEMENT OF CRITERION</span>
                 <motion.div
@@ -2336,12 +2336,12 @@ export default function HomeView({
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   className="text-left"
                 >
-                  <GlitchHeading text="WE DO NOT LOUDLY PRETEND. WE CHOOSE TO SILENTLY CONVINCE" className="text-3xl md:text-5xl font-bold tracking-tight text-white uppercase text-left" />
+                  <GlitchHeading text={"We don't loudly\npretend, we choose\nto silently convince."} className="text-3xl md:text-5xl font-bold tracking-tight text-white uppercase text-left" />
                 </motion.div>
               </div>
             </Parallax>
             
-            <Parallax speed={1.5} className="md:col-span-5 flex items-center md:justify-end">
+            <Parallax speed={1.5} className="md:col-span-4 flex items-center md:justify-end">
               <div className="text-left md:text-right pt-4 md:pt-0">
                 <button 
                   onClick={() => setCurrentTab("about")}
