@@ -3,6 +3,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_rg.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -11,6 +12,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_rg_it.otf') format('opentype');
   font-weight: 400;
   font-style: italic;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -19,6 +21,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_lt.otf') format('opentype');
   font-weight: 300;
   font-style: normal;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -27,6 +30,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_lt_it.otf') format('opentype');
   font-weight: 300;
   font-style: italic;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -35,6 +39,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_bd.otf') format('opentype');
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -43,6 +48,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_bd_it.otf') format('opentype');
   font-weight: 700;
   font-style: italic;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -51,6 +57,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_hv.otf') format('opentype');
   font-weight: 900;
   font-style: normal;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -59,6 +66,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_hv_it.otf') format('opentype');
   font-weight: 900;
   font-style: italic;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -67,6 +75,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_ul.otf') format('opentype');
   font-weight: 100;
   font-style: normal;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -75,6 +84,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_ul_it.otf') format('opentype');
   font-weight: 100;
   font-style: italic;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -83,6 +93,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_xl.otf') format('opentype');
   font-weight: 200;
   font-style: normal;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
@@ -91,6 +102,7 @@
   src: url('./assets/fonts/fonnts.com-presicav_xl_it.otf') format('opentype');
   font-weight: 200;
   font-style: italic;
+  font-display: swap;
   unicode-range: U+0020, U+002C, U+002E, U+0030-0033, U+0035-0039, U+003A-003B, U+003F, U+0041-005A, U+0061-007A, U+2019;
 }
 
