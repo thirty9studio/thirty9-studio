@@ -25,6 +25,7 @@ const PrivacyPolicyView = React.lazy(() => import("./components/views/PrivacyPol
 const TermsOfServiceView = React.lazy(() => import("./components/views/TermsOfServiceView"));
 const SitemapView = React.lazy(() => import("./components/views/SitemapView"));
 const NotFoundView = React.lazy(() => import("./components/views/NotFoundView"));
+const BlogPostView = React.lazy(() => import("./components/views/BlogPostView"));
 
 // Data
 import {
@@ -49,11 +50,12 @@ import motionMockup from "./assets/images/thirty9_motion_mockup_1779700295426.pn
 import logoUrl from "./assets/images/logo.png";
 
 export default function App() {
-  // Derive initial tab from URL path so refresh / deep links work
   const getTabFromPath = (path: string): string => {
-    const segment = path.replace(/^\//, "").split("/")[0];
+    const parts = path.replace(/^\//, "").split("/");
+    const segment = parts[0];
     if (segment === "") return "home";
-    const valid = ["home", "services", "about", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap"];
+    if (segment === "blog" && parts[1]) return "blog-post";
+    const valid = ["home", "services", "about", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap", "blog-post"];
     return valid.includes(segment) ? segment : "not-found";
   };
 
@@ -63,14 +65,19 @@ export default function App() {
     return parts[0] === "projects" && parts[1] ? parts[1] : null;
   };
 
+  const getBlogPostSlugFromPath = (path: string): string | null => {
+    const parts = path.replace(/^\//, "").split("/");
+    return parts[0] === "blog" && parts[1] ? parts[1] : null;
+  };
+
   const [currentTab, setCurrentTabState] = useState<string>(
     getTabFromPath(window.location.pathname)
   );
   const [language, setLanguage] = useState<"EN" | "HI">("EN");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const setCurrentTab = (tab: string, urlParams?: string) => {
-    const path = (tab === "home" ? "/" : `/${tab}`) + (urlParams ? `?${urlParams}` : "");
+  const setCurrentTab = (tab: string, urlParams?: string, customPath?: string) => {
+    const path = customPath || ((tab === "home" ? "/" : `/${tab}`) + (urlParams ? `?${urlParams}` : ""));
     window.history.pushState({ tab }, "", path);
     setCurrentTabState(tab);
     window.dispatchEvent(new PopStateEvent('popstate', { state: { tab } }));
@@ -88,6 +95,7 @@ export default function App() {
 
   // Initial project slug from URL (e.g. /projects/aether-carbon on page load)
   const initialProjectSlug = getProjectSlugFromPath(window.location.pathname);
+  const initialBlogPostSlug = getBlogPostSlugFromPath(window.location.pathname);
 
   // Custom Loading Animation Screen State
   // Bot detection for SEO/PageSpeed (skips loader for instant LCP)
@@ -752,6 +760,17 @@ export default function App() {
                       brandingImg={brandingMockup}
                       uiuxImg={uxMockup}
                       motionImg={motionMockup}
+                      setCurrentTab={setCurrentTab}
+                    />
+                  )}
+                  {currentTab === "blog-post" && (
+                    <BlogPostView
+                      posts={BLOG_POSTS_DATA}
+                      brandingImg={brandingMockup}
+                      uiuxImg={uxMockup}
+                      motionImg={motionMockup}
+                      setCurrentTab={setCurrentTab}
+                      initialPostSlug={initialBlogPostSlug}
                     />
                   )}
                   {currentTab === "contact" && (

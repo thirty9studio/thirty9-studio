@@ -14,31 +14,12 @@ interface BlogViewProps {
   brandingImg: string;
   uiuxImg: string;
   motionImg: string;
+  setCurrentTab: (tab: string, urlParams?: string, customPath?: string) => void;
 }
 
-export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: BlogViewProps) {
+export default function BlogView({ posts, brandingImg, uiuxImg, motionImg, setCurrentTab }: BlogViewProps) {
   const curatedPillarsReveal = useTextReveal("Curated pillars for the");
   const postAlgorithmReveal = useTextReveal("post-algorithm web.", { startIndex: 4 });
-
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
-
-  // Prevent system page scroll when blog popup modal is open
-  useEffect(() => {
-    const lenis = (window as any).lenis;
-    if (selectedPostId) {
-      document.body.style.overflow = "hidden";
-      if (lenis) lenis.stop();
-    } else {
-      document.body.style.overflow = "unset";
-      if (lenis) lenis.start();
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-      if (lenis) lenis.start();
-    };
-  }, [selectedPostId]);
-
-  const selectedPost = posts.find((p) => p.id === selectedPostId);
 
   // Resolve illustrative image paths correctly
   const getImgUrl = (p: BlogPost) => {
@@ -95,7 +76,10 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
                 hidden: { opacity: 0, y: 30 },
                 visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 90, damping: 15 } }
               }}
-              onClick={() => setSelectedPostId(post.id)}
+              onClick={() => {
+                window.scrollTo(0, 0);
+                setCurrentTab("blog-post", undefined, "/blog/" + post.id);
+              }}
               className="group cursor-pointer bg-[#121212] border border-zinc-900 rounded-2xl overflow-hidden shadow-sm transition-all duration-300 flex flex-col justify-between hover:shadow-[0_10px_35px_rgba(233, 38, 42,0.15)] hover:border-[#e9262a]"
             >
               <div>
@@ -139,100 +123,6 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg }: Blo
       </section>
       </ParallaxZoom>
 
-      {/* 3. EXPANDED ARTICLE POPUP DIALOG */}
-      <AnimatePresence>
-        {selectedPost && (
-          <div className="fixed inset-0 z-[500] bg-black/60 backdrop-blur-md overflow-hidden p-4 sm:p-6 md:p-10 flex items-center justify-center">
-            
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 30 }}
-              className="w-full max-w-4xl bg-[#111111] border border-zinc-900 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh] text-left text-white"
-            >
-              {/* Sticky dialog control header */}
-              <div className="p-5 bg-[#0a0a0a] border-b border-zinc-900 flex items-center justify-between text-white font-mono text-xs select-none">
-                <span className="text-[#e9262a] tracking-widest uppercase font-bold">From the Writer's Desk</span>
-                <button
-                  id={`article-close-${selectedPost.id}`}
-                  onClick={() => setSelectedPostId(null)}
-                  className="p-1.5 hover:bg-zinc-900 border border-zinc-800 rounded-full text-zinc-500 hover:text-white transition-all cursor-pointer font-bold"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Interactive Reading Core */}
-              <div data-lenis-prevent className="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 text-white">
-                
-                {/* Meta block & Title */}
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-xs font-mono text-zinc-550">
-                    <span className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-0.5 border border-zinc-900 rounded text-[#e9262a] font-bold uppercase tracking-wider text-[9px]">
-                      #{selectedPost.category.replace(/ /g, '-')}
-                    </span>
-                    <span>&bull;</span>
-                    <span className="flex items-center gap-1 text-zinc-400 font-semibold"><Calendar className="w-3.5 h-3.5 text-[#e9262a]" /> {selectedPost.date}</span>
-                    <span>&bull;</span>
-                    <span className="flex items-center gap-1 text-zinc-400 font-semibold"><Clock className="w-3.5 h-3.5 text-[#e9262a]" /> {selectedPost.readTime}</span>
-                  </div>
-                  
-                  <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-sans leading-tight text-white uppercase">
-                    {selectedPost.title}
-                  </h2>
-                </div>
-
-                {/* Cover representation graphic inside reading dialog */}
-                <div className="relative aspect-video rounded-xl overflow-hidden border border-zinc-900 bg-zinc-950 select-none">
-                  <LazyImage
-                    src={getImgUrl(selectedPost)}
-                    alt={selectedPost.title}
-                    className="w-full h-full object-cover opacity-90"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
-                </div>
-
-                {/* Actual Article content block */}
-                <div className="prose prose-red max-w-none text-sm md:text-base leading-relaxed text-zinc-300 font-sans space-y-6">
-                  {selectedPost.content.split("\n\n").map((para, pIdx) => (
-                    <p 
-                      key={pIdx} 
-                      className="font-light text-zinc-300" 
-                      dangerouslySetInnerHTML={{ __html: para }} 
-                    />
-                  ))}
-                </div>
-
-                {/* Tags block */}
-                <div className="pt-6 border-t border-zinc-900 flex flex-wrap gap-2 select-none">
-                  {selectedPost.tags.map((tag, tagIdx) => (
-                    <span
-                      key={tagIdx}
-                      className="px-3 py-1 bg-zinc-950 border border-zinc-900 font-mono text-[9px] text-zinc-400 font-bold uppercase tracking-wider rounded-full"
-                    >
-                      #{tag.replace(/ /g, '-')}
-                    </span>
-                  ))}
-                </div>
-
-              </div>
-
-              {/* Sticky dialog action footer */}
-              <div className="p-4 bg-[#0a0a0a] border-t border-zinc-900 flex items-center justify-between text-xs font-mono">
-                <span className="text-zinc-500 font-medium">Authored by {selectedPost.author} &mdash; Director</span>
-                <Button
-                  id="article-back-btn"
-                  onClick={() => setSelectedPostId(null)}
-                  className="bg-[#e9262a] hover:bg-[#e9262a] text-white border-transparent"
-                >
-                  Find Your Next Thought.
-                </Button>
-              </div>
-
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
