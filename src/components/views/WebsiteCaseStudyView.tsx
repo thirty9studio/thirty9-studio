@@ -314,7 +314,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                   <span className="text-[#e9262a]">Go Live.</span>
                 </h2>
                 <p className="text-zinc-550 text-xs font-light leading-relaxed">
-                  Select a live directory compile from below to inspect details and responsive behavior.
+                  Not all our work fits on one page. Here's a curated selection of some of our favourites.
                 </p>
               </div>
               {/* Website Selector Accordion */}
@@ -604,7 +604,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                   Core Web Vitals
                 </h2>
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  Run a simulated performance diagnosis on our server runtime frameworks to calibrate speed parameters.
+                  Simulate a real-world performance audit to understand how your website performs across the metrics that matter.
                 </p>
               </div>
 
@@ -615,7 +615,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 className="bg-zinc-950 hover:bg-[#e9262a] border border-zinc-900 hover:border-transparent text-zinc-400 hover:text-white"
                 icon={<ArrowUpRight className="w-3.5 h-3.5" />}
               >
-                Trigger Vitals Audit
+                TRIGGER PERFORMANCE AUDIT
               </Button>
             </div>
 
@@ -698,12 +698,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
             {[
-              { title: "SEO Architecture", desc: "Structured semantic DOM layouts, JSON-LD schema injections, and meta tag indexes." },
-              { title: "Hardware Animations", desc: "60fps hardware-accelerated CSS and spring physics motion pathways." },
-              { title: "Mobile Compliance", desc: "Pixel-perfect responsive scaling across all mobile device aspect-ratios." },
-              { title: "Lenis Smooth Scroll", desc: "Inertial scroll physics sync for seamless interactive elements." },
-              { title: "Optimization Checks", desc: "Image compression pipelines and code-splitting compilation." },
-              { title: "Security Layers", desc: "Encrypted API connections, secure header setups, and CDN integration." },
+              { title: "HARDWARE ANIMATIONS", desc: "60fps hardware-accelerated animations designed for smooth and responsive interactions." },
+              { title: "LENIS SMOOTH SCROLL", desc: "Inertial scrolling engineered for natural movement and effortless navigation." },
+              { title: "OPTIMIZATION CHECKS", desc: "Performance-focused optimizations across assets, code, and loading behaviour." },
             ].map((item) => (
               <div key={item.title} className="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 hover:border-zinc-800 transition-colors duration-300 space-y-2">
                 <div className="flex items-center gap-2">
@@ -816,9 +813,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
 
           <div className="space-y-4">
             {[
-              { q: "Why hand-code rather than use template sites?", a: "Templates inject excessive wrapper divs, duplicate CSS rules, and render-blocking scripts that kill load speeds. Hand-coding allows us to deliver sub-second hydration times, flawless responsive adaptiveness, and 99+ score audits." },
-              { q: "How do you achieve 99+ Core Web Vitals rating?", a: "We compress all graphics into modern formats, lazy-load assets conditionally, prevent layout shifts (CLS) using absolute size allocations, and compile clean components using Vite/TypeScript." },
-              { q: "What scroll engine is integrated?", a: "We integrate Lenis smooth scroll alongside framer-motion/motion springs. This links physics-driven inertia to scroll coordinates, enabling gorgeous cinematic parallax effects." },
+              { q: "WHY HAND-CODE RATHER THAN USE TEMPLATE SITES?", a: "Templates often introduce unnecessary code, duplicate CSS rules, and render-blocking scripts that impact performance. Hand-coded websites allow us to deliver sub-second load times, flawless responsiveness, and consistently high Core Web Vitals scores." },
+              { q: "HOW DO YOU ACHIEVE 99+ CORE WEB VITALS RATING?", a: "We optimize assets using modern image formats, lazy-load content intelligently, prevent layout shifts (CLS) through predefined sizing, and build clean, high-performance components using Vite and TypeScript." },
+              { q: "WHAT SCROLL ENGINE IS INTEGRATED?", a: "We integrate Lenis Smooth Scroll alongside Framer Motion to deliver fluid scrolling, immersive interactions, and cinematic motion effects across every experience." },
             ].map((faq, index) => (
               <div key={index} className="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 space-y-2 hover:border-zinc-800 transition-colors duration-300">
                 <h4 className="text-sm font-black text-white uppercase tracking-tight flex gap-2">
@@ -839,13 +836,15 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* ================================================================ */}
       <ParallaxZoom>
         <section className="py-24 text-center space-y-8 max-w-4xl mx-auto px-6 select-none">
-
+          <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter leading-none text-center">
+            The Next Case Study Could Be Yours.
+          </h2>
           <Button
             onClick={onClose}
             className="bg-[#e9262a] hover:bg-white text-white hover:text-black border-transparent shadow-lg shadow-red-950/20"
             icon={<ArrowUpRight className="w-4 h-4" />}
           >
-            Start Your Web Project
+            START YOUR WEB PROJECT
           </Button>
         </section>
       </ParallaxZoom>
