@@ -432,7 +432,9 @@ Use #30DaysChallenge, tag <a href="https://www.instagram.com/thirty9_studio/" ta
 Challenge accepted?
 See you tomorrow. We'll have another creative waiting.`,
     tags: ["Challenge", "Creativity", "30DaysChallenge", "Social Media"],
-    visualUrl: blog30DaysImg
+    visualUrl: blog30DaysImg,
+    metaTitle: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
+    metaDescription: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
   },
 
 ];
