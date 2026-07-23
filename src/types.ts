@@ -22,6 +22,8 @@ export interface BlogPost {
   content: string;
   tags: string[];
   visualUrl: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export interface ServiceDetail {

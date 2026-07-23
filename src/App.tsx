@@ -575,8 +575,8 @@ export default function App() {
         desc: "Join our team that values curiosity, collaboration, and work that makes an impact."
       },
       "blog": {
-        title: "Branding Insights | Thirty9 Studio",
-        desc: "Read our thoughts on branding, creativity, design, and business, along with practical ideas to help brands grow with clarity."
+        title: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
+        desc: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
       },
       "contact": {
         title: "Contact | Get in touch - Thirty9 Studio Pvt Ltd",

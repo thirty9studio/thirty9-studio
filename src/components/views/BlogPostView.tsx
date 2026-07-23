@@ -35,7 +35,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
   // SEO
   useEffect(() => {
     if (post) {
-      document.title = `${post.title} | 39 Studio`;
+      document.title = post.metaTitle || `${post.title} | 39 Studio`;
       
       const setMeta = (name: string, content: string, isProperty = false) => {
         const attr = isProperty ? 'property' : 'name';
@@ -51,7 +51,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
       const tmp = document.createElement('div');
       tmp.innerHTML = post.content.split('\n\n')[0] || '';
       const rawText = tmp.textContent || tmp.innerText || '';
-      const excerpt = rawText.length > 155 ? rawText.substring(0, 155) + '...' : rawText;
+      const excerpt = post.metaDescription || (rawText.length > 155 ? rawText.substring(0, 155) + '...' : rawText);
 
       setMeta('description', excerpt);
       setMeta('keywords', post.tags.join(', '));
