@@ -23,6 +23,7 @@ export interface BlogPost {
   content: string;
   tags: string[];
   visualUrl: string;
+  visualAlt?: string;
   metaTitle?: string;
   metaDescription?: string;
 }

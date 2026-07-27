@@ -146,7 +146,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
         <div className="relative aspect-video rounded-2xl overflow-hidden border border-zinc-900 bg-[#0a0a0a] select-none shadow-2xl">
           <LazyImage
             src={getImgUrl(post)}
-            alt={post.title}
+            alt={post.visualAlt || post.title}
             className="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent pointer-events-none"></div>
