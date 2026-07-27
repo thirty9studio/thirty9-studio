@@ -87,7 +87,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg, setCu
                   <Parallax speed={-1} className="w-full h-full absolute inset-0">
                     <LazyImage
                       src={getImgUrl(post)}
-                      alt={post.title}
+                      alt={post.visualAlt || post.title}
                       className="w-full h-full object-contain bg-zinc-950 transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </Parallax>

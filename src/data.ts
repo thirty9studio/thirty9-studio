@@ -429,6 +429,7 @@ A logo doesn't become memorable when it's launched. It becomes memorable when pe
 We'd love to know yours. What's the story behind your logo?`,
     tags: ["Branding", "Logo Design", "Brand Identity", "Design Strategy"],
     visualUrl: blogLogoDefImg,
+    visualAlt: 'An artboard showcasing the creation of the Thirty9 Studio logo, with 39 at the center and a surrounding ecosystem of ideas, branding, design, and creative thinking.',
     metaTitle: "Will Your Logo Define Your Brand? | Thirty9 Journal",
     metaDescription: "A thought on logos, identity, and the stories that make brands memorable. Discover what goes into building a logo people remember."
   },
@@ -442,30 +443,44 @@ We'd love to know yours. What's the story behind your logo?`,
     date: "July 13, 2026",
     summary: "Find out what's happening over the next 30 days.",
     content: `The Brief: Write a blog under 1000 words.
+
 Wait, what?
+
 I'm not going to write 1000 words. If I can say it in under 200, why would I write 1000? Logical, right?
 
 So yes, today is Day 1 of our blog that talks about... shhh. Can't reveal it this soon. Otherwise, how will you continue reading? Haha.
+
 We at Thirty9 Studio call ourselves creative. Well... we don't just call ourselves that. We actually are. Really, I'm being honest.
+
 Creative in concept cracking, content creation, design, website development, and pretty much anything our clients bring to the table.
 
 If you hand us a piece of paper and expect something creative without even using a pen, we'd probably fold it into an origami crane. Someone would immediately crumple it. Another person would throw it across the room. While all of this is secretly being recorded by one of us crazy heads...boom! Our next social media post is ready.
+
 Now add some words that keep you thinking, graphics that catch your attention, and transitions that make you watch till the end. Congratulations, we've successfully stolen a few minutes of your time.
 
 But beyond all this creativity, we're just a bunch of people who enjoy sharing laughs, talking about things beyond work, and occasionally getting some actual work done too.
+
 And while planning our social media content strategy for this month, we landed on a bang-on idea.
+
 Why not challenge ourselves?
+
 Not with deadlines. We already have plenty of those.
+
 30 Days 30 Creatives Challenge, for the creativity in us. But if we keep telling everyone we're creative without showing it, then that's not fair.
+
 Another thought crossed our minds. Why should we have all the fun?
+
 Finally, the challenge.
 Post one creative every day for the next 30 days. It could be a design, a video, a piece of writing or absolutely anything you create. It isn't about perfection. The idea is to keep creating.
 
 Use #30DaysChallenge, tag <a href="https://www.instagram.com/thirty9_studio/" target="_blank" rel="noopener noreferrer" class="text-[#e9262a] hover:underline hover:text-white transition-colors">@thirty9_studio</a>, and let's see our creativity over the next 30 days.
+
 Challenge accepted?
+
 See you tomorrow. We'll have another creative waiting.`,
     tags: ["Challenge", "Creativity", "30DaysChallenge", "Social Media"],
     visualUrl: blog30DaysImg,
+    visualAlt: 'An announcement banner reading "We are taking up the 30 Days Challenge of 30 Creatives."',
     metaTitle: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
     metaDescription: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
   },
