@@ -567,21 +567,6 @@ export const WEBSITE_PROJECTS_DATA: WebsiteProject[] = [
     approachDesc: "We stripped away the noise and implemented a highly legible, clean typographic grid system. The interface was engineered with a strict focus on accessibility, using motion sparingly to guide the user's eye toward critical diagnostic explanations and data.",
     resultTitle: "Clarity at Scale",
     resultDesc: "The simplified, secure layout successfully bridged the gap between complex medical tech and user comprehension. Institutional partners praised the new site's clarity, leading to a faster sales cycle for enterprise medical hardware."
-  },
-  {
-    id: "awm-global",
-    name: "AWM Global",
-    url: "auswm.com",
-    description: "A global portfolio of premium wines, whiskies, and non-alcoholic beverages. Designed to evoke sophistication through immersive storytelling, elegant visuals, and a refined browsing experience.",
-    category: "Wines & Spirits (B2B/B2C)",
-    techStack: ["HTML", "CSS", "JS", "Bootstrap 5"],
-    screenshotUrl: "https://picsum.photos/seed/awmglobal/1200/800",
-    challengeTitle: "Global Prestige",
-    challengeDesc: "With a reputation built over 25 years in the premium wine and spirits sector, AWM Global needed a digital presence that matched their real-world prestige. Their existing site failed to convey the exclusivity and global reach of their partnerships.",
-    approachTitle: "Refined Storytelling",
-    approachDesc: "We utilized Next.js and Tailwind to build a robust, high-performance platform that puts storytelling first. Subtle motion effects and a refined, editorial design language were used to highlight their global sourcing, premium packaging, and distribution capabilities.",
-    resultTitle: "Distilled Excellence",
-    resultDesc: "The new platform effectively positions AWM Global as an undisputed leader in the luxury spirits trade. The elevated brand perception has strengthened their partnerships with elite distillers and facilitated new high-value international trade agreements."
   }
 ];
 
