@@ -169,8 +169,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       { perf: 100, access: 97, best: 98, seo: 100 }, // iStreet Network
       { perf: 98, access: 100, best: 99, seo: 97 },  // Byvtymudeti
       { perf: 99, access: 98, best: 100, seo: 99 },  // Kliq Store
-      { perf: 100, access: 99, best: 100, seo: 100 }, // Medinovation
-      { perf: 98, access: 97, best: 99, seo: 98 }    // AWM Global
+      { perf: 100, access: 99, best: 100, seo: 100 } // Medinovation
     ][projectIndex] || { perf: 100, access: 98, best: 100, seo: 100 };
 
     let count = 0;
