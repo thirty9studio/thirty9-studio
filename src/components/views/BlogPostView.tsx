@@ -36,7 +36,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
   useEffect(() => {
     if (post) {
       document.title = post.metaTitle || `${post.title} | 39 Studio`;
-      
+
       const setMeta = (name: string, content: string, isProperty = false) => {
         const attr = isProperty ? 'property' : 'name';
         let meta = document.querySelector(`meta[${attr}="${name}"]`);
@@ -56,19 +56,19 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
       setMeta('description', excerpt);
       setMeta('keywords', post.tags.join(', '));
       setMeta('author', post.author);
-      
+
       // Open Graph
       setMeta('og:title', post.title, true);
       setMeta('og:description', excerpt, true);
       setMeta('og:type', 'article', true);
       setMeta('og:url', window.location.href, true);
-      
+
       // Resolve image for OG
       let imgUrl = post.visualUrl;
       if (imgUrl === 'branding') imgUrl = brandingImg;
       else if (imgUrl === 'uiux') imgUrl = uiuxImg;
       else if (imgUrl === 'motion') imgUrl = motionImg;
-      
+
       if (imgUrl) setMeta('og:image', imgUrl, true);
 
       // Twitter
@@ -99,7 +99,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
@@ -107,7 +107,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
       className="max-w-4xl mx-auto px-6 py-28 md:py-36 space-y-12 text-left"
     >
       {/* Back Button */}
-      <button 
+      <button
         onClick={() => setCurrentTab("blog")}
         className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors group text-sm font-mono uppercase tracking-widest font-bold"
       >
@@ -130,7 +130,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
               <Clock className="w-4 h-4 text-[#e9262a]" /> {post.readTime}
             </span>
           </div>
-          
+
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-sans leading-[1.1] sm:leading-[1.05] md:leading-[0.95] text-white uppercase max-w-3xl">
             {post.title}
           </h1>
@@ -155,10 +155,10 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
         {/* Content */}
         <div className="prose prose-invert prose-red max-w-none text-base md:text-lg leading-relaxed text-zinc-300 font-sans space-y-8">
           {post.content.split("\n\n").map((para, pIdx) => (
-            <p 
-              key={pIdx} 
-              className="font-light text-zinc-300 tracking-wide" 
-              dangerouslySetInnerHTML={{ __html: para }} 
+            <p
+              key={pIdx}
+              className="font-light text-zinc-300 tracking-wide"
+              dangerouslySetInnerHTML={{ __html: para }}
             />
           ))}
         </div>
@@ -168,9 +168,9 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-1">
               <span className="text-[10px] uppercase font-mono tracking-widest text-zinc-500 font-bold block">Written By</span>
-              <span className="text-lg font-medium text-white">{post.author} &mdash; Director</span>
+              <span className="text-lg font-medium text-white">{post.author}</span>
             </div>
-            
+
             <Button
               onClick={() => setCurrentTab("blog")}
               className="bg-transparent border border-zinc-800 hover:border-[#e9262a] text-zinc-300 hover:text-white"
