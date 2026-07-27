@@ -10,6 +10,8 @@ import websiteProjectVideo from "../../assets/images/projects/website-project.mp
 import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
 import aluslimVideo from "../../assets/images/projects/Websites/aluslimindia.mp4";
 import istreetVideo from "../../assets/images/projects/Websites/Istreetnetwork.mp4";
+import medinovationVideo from "../../assets/images/projects/Websites/Medinovation.mp4";
+import pathshalaVideo from "../../assets/images/projects/Websites/Pathshala.mp4";
 
 
 interface WebsiteCaseStudyViewProps {
@@ -527,6 +529,32 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                           isVideo2InView ? (
                             <video
                               src={istreetVideo}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "medinovation" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={medinovationVideo}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "byvtymudeti" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={pathshalaVideo}
                               autoPlay
                               muted
                               loop
