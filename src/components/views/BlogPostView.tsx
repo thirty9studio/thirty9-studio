@@ -134,6 +134,12 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight font-sans leading-[1.1] sm:leading-[1.05] md:leading-[0.95] text-white uppercase max-w-3xl">
             {post.title}
           </h1>
+
+          {post.subtitle && (
+            <p className="text-base sm:text-lg md:text-xl font-medium italic text-[#e9262a] tracking-normal leading-snug">
+              {post.subtitle}
+            </p>
+          )}
         </div>
 
         {/* Cover image */}
@@ -169,7 +175,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
               onClick={() => setCurrentTab("blog")}
               className="bg-transparent border border-zinc-800 hover:border-[#e9262a] text-zinc-300 hover:text-white"
             >
-              Read More Articles
+              Find Your Next Thought.
             </Button>
           </div>
 

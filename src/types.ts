@@ -14,6 +14,7 @@ export interface Project {
 export interface BlogPost {
   id: string;
   title: string;
+  subtitle?: string;
   category: string;
   author: string;
   readTime: string;

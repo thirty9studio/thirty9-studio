@@ -404,14 +404,13 @@ export const BLOG_POSTS_DATA: BlogPost[] = [
   {
     id: "if-we-remove-your-brand-name-will-the-logo-define-you",
     title: "If We Remove Your Brand Name, Will the Logo Define You?",
+    subtitle: "Every memorable identity begins with a thought.",
     category: "Brand Identity",
     author: "Thirty9 Studio",
     readTime: "3 min read",
     date: "July 26, 2026",
     summary: "A thought on logos, identity, and the stories that make brands memorable. Discover what goes into building a logo people remember.",
-    content: `Every memorable identity begins with a thought.
-
-Did you know? The Apple logo is just as the name goes. Of course, you know that. Everyone does. Even if the name is removed, we can recognise or guess that it belongs to Apple because an apple, as a fruit, is identifiable by everyone. But does the symbol tell you what they do? Not really.
+    content: `Did you know? The Apple logo is just as the name goes. Of course, you know that. Everyone does. Even if the name is removed, we can recognise or guess that it belongs to Apple because an apple, as a fruit, is identifiable by everyone. But does the symbol tell you what they do? Not really.
 
 That's because a logo isn't meant to explain your business. It's meant to represent it. The meaning behind it is built over time, through the stories people associate with your brand. Even the small tea stall near your house can have a logo because every identity deserves to be remembered.
 
@@ -436,6 +435,7 @@ We'd love to know yours. What's the story behind your logo?`,
   {
     id: "30-days-30-creatives-challenge",
     title: "A Challenge for Today, Tomorrow & Thereafter.",
+    subtitle: "Find out what's happening over the next 30 days.",
     category: "Creative Strategy",
     author: "Thirty9 Studio",
     readTime: "2 min read",
