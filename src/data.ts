@@ -414,17 +414,14 @@ export const BLOG_POSTS_DATA: BlogPost[] = [
 
 That's because a logo isn't meant to explain your business. It's meant to represent it. The meaning behind it is built over time, through the stories people associate with your brand. Even the small tea stall near your house can have a logo because every identity deserves to be remembered.
 
-We at Thirty9 Studio have built multiple logos. And by multiple, I also mean reworking the same logo multiple times. But that happens with everyone. Every founder starts a business with an emotional attachment to it and naturally wants the best of everything. Sometimes, the options we create may not be our favourite ones, but the client might close the deal with that very same option. That's the beauty of creativity. <br />There are <a href="https://www.thirty9studio.com/blog/30-days-30-creatives-challenge" class="text-[#e9262a] hover:underline hover:text-white transition-colors">challenges</a> too, and we're happy sharing the tenth draft if that's what it takes to bring a founder's vision to life.
+We at Thirty9 Studio have built multiple logos. And by multiple, I also mean reworking the same logo multiple times. But that happens with everyone. Every founder starts a business with an emotional attachment to it and naturally wants the best of everything. Sometimes, the options we create may not be our favourite ones, but the client might close the deal with that very same option. That's the beauty of creativity.
+There are <a href="https://www.thirty9studio.com/blog/30-days-30-creatives-challenge" target="_blank" rel="noopener noreferrer" class="text-[#e9262a] hover:underline hover:text-white transition-colors">challenges</a>  too, and we're happy sharing the tenth draft if that's what it takes to bring a founder's vision to life.
 
 Founders come to us with a story they've carried for years. Sometimes they only come with an idea. And sometimes, all they know is the name of their company. And that's enough for us to begin asking questions. The journey begins differently every single time.
 
-We spend more time choosing between two shades of blue than designing the symbol itself.
+We spend more time choosing between two shades of blue than designing the symbol itself. That's because even the smallest decisions eventually become a part of a brand's identity. A logo also needs to be versatile enough to fit every creative you build and every platform you design for.
 
-That's because even the smallest decisions eventually become a part of a brand's identity. A logo also needs to be versatile enough to fit every creative you build and every platform you design for.
-
-While working on our recent <a href="https://www.thirty9studio.com/projects/logo" class="text-[#e9262a] hover:underline hover:text-white transition-colors">logo case study</a>, we realised that no two logos are ever built the same way.
-
-A logo doesn't become memorable when it's launched. It becomes memorable when people begin associating memories with it.
+While working on our recent <a href="https://www.thirty9studio.com/projects/logo" target="_blank" rel="noopener noreferrer" class="text-[#e9262a] hover:underline hover:text-white transition-colors">logo case study</a> study, we realised that no two logos are ever built the same way. A logo doesn't become memorable when it's launched. It becomes memorable when people begin associating memories with it.
 
 We'd love to know yours. What's the story behind your logo?`,
     tags: ["Branding", "Logo Design", "Brand Identity", "Design Strategy"],
