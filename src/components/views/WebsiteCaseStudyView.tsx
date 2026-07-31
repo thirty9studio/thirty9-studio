@@ -871,7 +871,11 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             The Next Case Study Could Be Yours.
           </h2>
           <Button
-            onClick={onClose}
+            onClick={() => {
+              window.history.pushState({ tab: "contact" }, "", "/contact");
+              window.dispatchEvent(new PopStateEvent("popstate", { state: { tab: "contact" } }));
+              window.scrollTo(0, 0);
+            }}
             className="bg-[#e9262a] hover:bg-white text-white hover:text-black border-transparent shadow-lg shadow-red-950/20"
             icon={<ArrowUpRight className="w-4 h-4" />}
           >
