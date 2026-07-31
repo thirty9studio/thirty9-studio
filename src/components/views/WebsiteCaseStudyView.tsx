@@ -118,6 +118,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
 
   // Global Sticky Banner State
   const bannerTriggerRef = useRef<HTMLDivElement>(null);
+  const vitalsEndRef = useRef<HTMLDivElement>(null);
   const [showStickyBanner, setShowStickyBanner] = useState(false);
   const [isScrollingUp, setIsScrollingUp] = useState(false);
   const lastScrollYRef = useRef(0);
@@ -126,9 +127,11 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       
-      if (bannerTriggerRef.current) {
-        const rect = bannerTriggerRef.current.getBoundingClientRect();
-        if (rect.top <= 1) {
+      if (bannerTriggerRef.current && vitalsEndRef.current) {
+        const startRect = bannerTriggerRef.current.getBoundingClientRect();
+        const endRect = vitalsEndRef.current.getBoundingClientRect();
+        // Show only while inside the vitals section: start has passed top, end hasn't yet
+        if (startRect.top <= 1 && endRect.top > 1) {
           setShowStickyBanner(true);
         } else {
           setShowStickyBanner(false);
@@ -363,20 +366,19 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                             <div className="px-5 pb-5 space-y-4">
                               <div className="h-px w-full bg-zinc-900/50 mb-2" />
                               <div className="space-y-1.5">
-                                <span className="text-[8px] font-mono text-zinc-500 tracking-widest uppercase block font-bold">
-                                  {site.category} // ARCHIVE SPEC
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900/60 border border-zinc-800 rounded text-[8px] font-mono text-zinc-400 tracking-widest uppercase font-bold">
+                                  <span className="text-zinc-600">Industry:</span>
+                                  <span className="text-zinc-300">{site.category}</span>
                                 </span>
-                                
-                                <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-lg">
-                                  <Globe className="w-3.5 h-3.5 text-[#e9262a]" />
-                                  <span className="text-[10px] font-mono tracking-wider text-zinc-300 font-bold uppercase select-text">
-                                    {site.url}
-                                  </span>
-                                </div>
                               </div>
 
                               <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed font-light">
-                                {site.description}
+                                {site.description.split("\n").map((line, i, arr) => (
+                                  <span key={i}>
+                                    {line}
+                                    {i < arr.length - 1 && <br />}
+                                  </span>
+                                ))}
                               </p>
 
                               <div className="flex flex-wrap gap-2 pt-2 select-none">
@@ -398,7 +400,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                                   className="bg-[#e9262a] hover:bg-red-700 text-white border-transparent"
                                   icon={<ArrowUpRight className="w-3.5 h-3.5" />}
                                 >
-                                  VISIT LIVE SITE
+                                  {site.url}
                                 </Button>
                               </div>
                             </div>
@@ -597,9 +599,9 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       </section>
 
       {/* ================================================================ */}
-      {/* GLOBAL STICKY ACTIVE PROJECT BANNER (Visible starting from Core Web Vitals) */}
+      {/* GLOBAL STICKY ACTIVE PROJECT BANNER (Visible only in Core Web Vitals) */}
       {/* ================================================================ */}
-      <div ref={bannerTriggerRef} className="w-full h-px opacity-0" />
+
       <div 
         className={`fixed left-0 z-[100] w-full bg-[#030303]/90 backdrop-blur-md border-b border-[#e9262a]/30 shadow-2xl transition-all duration-300 ${
           showStickyBanner ? "opacity-100 visible" : "opacity-0 invisible"
@@ -617,6 +619,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* ================================================================ */}
       {/* 3. INTERACTIVE VITALS AUDIT SIMULATOR (NEW INTERACTIVE SECTION) */}
       {/* ================================================================ */}
+      <div ref={bannerTriggerRef} className="w-full h-px opacity-0" />
       <ParallaxZoom>
         <section className="py-24 max-w-7xl mx-auto px-6 border-t border-zinc-900 text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -705,6 +708,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
           </div>
         </section>
       </ParallaxZoom>
+      <div ref={vitalsEndRef} className="w-full h-px opacity-0" />
 
 
       {/* 4. WORK SCOPE & DELIVERABLES CHECKLIST GRID (NEW SECTION) */}
@@ -752,12 +756,12 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             {/* Challenge Card */}
             <TiltCard>
               <div className="space-y-4">
-                <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-                  05 // THE CHALLENGE
-                </span>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeProject?.challengeTitle || "Template Fatigue"}</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight">
+                  THE CHALLENGE
+                </h3>
+
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  {activeProject?.challengeDesc || "Most websites fail because they treat design and development as separate disciplines. Clients come to us after experiencing template fatigue — cookie-cutter layouts that look like everything else, slow load times that frustrate users, and interfaces that don't translate the brand's true identity into a digital experience worth remembering."}
+                  Manufacturing platforms often rely on cluttered spec sheets and outdated gallery systems that overwhelm architects and buyers. Aluslim needed a digital presence that reflected the sophistication and craftsmanship of its premium aluminium systems.
                 </p>
                 {/* Background Watermark index */}
                 <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
@@ -769,12 +773,12 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             {/* Approach Card */}
             <TiltCard>
               <div className="space-y-4">
-                <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-                  06 // THE APPROACH
-                </span>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeProject?.approachTitle || "Raw Code Architecture"}</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight">
+                  THE APPROACH
+                </h3>
+
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  {activeProject?.approachDesc || "We build every website from the ground up — no templates, no page builders, no shortcuts. Our process starts with deep brand immersion, mapping user journeys, and architecting information hierarchies. Then we hand-code every interaction, every animation, every responsive breakpoint. The result is a website that feels like a natural extension of the brand itself."}
+                  We designed a high-contrast structural layout with bespoke galleries and cinematic reveals. Every interaction was crafted to reflect the fluidity, elegance, and refined detailing of Aluslim's architectural systems.
                 </p>
                 <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
                   02
@@ -785,12 +789,12 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
             {/* Result Card */}
             <TiltCard>
               <div className="space-y-4">
-                <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-                  07 // THE RESULT
-                </span>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">{activeProject?.resultTitle || "Sub-Second Hydration"}</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight">
+                  THE RESULT
+                </h3>
+
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  {activeProject?.resultDesc || "Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action."}
+                  The new platform significantly increased time-on-site among architectural firms. Its immersive galleries and intuitive product journeys led to a 40% increase in high-ticket project inquiries within the first quarter.
                 </p>
                 <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
                   03
