@@ -385,8 +385,8 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                     <ProjectTiltCard
                       key={p.id}
                       idx={idx}
-                      isClickable={p.id !== "website-project"}
-                      onClick={() => { if (p.id !== "website-project") openProject(p) }}
+                      isClickable={true}
+                      onClick={() => openProject(p)}
                       onMouseEnter={() => setHoveredCardId(p.id)}
                       onMouseLeave={() => setHoveredCardId(null)}
                       className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
@@ -461,14 +461,12 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             {p.description}
                           </p>
                         )}
-                        {p.id !== "website-project" && (
-                          <div className="flex items-center gap-2 text-zinc-400 group-hover:text-white transition-colors mt-2 ml-auto">
+                        <div className="flex items-center gap-2 text-zinc-400 group-hover:text-white transition-colors mt-2 ml-auto">
                             <span className="text-[10px] font-mono font-bold uppercase tracking-wider">View Case</span>
                             <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 group-hover:bg-[#e9262a] group-hover:border-transparent transition-all duration-300 flex-shrink-0">
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </div>
                           </div>
-                        )}
                       </div>
 
                       {/* Hover subtle radial reflection glow inside card */}
