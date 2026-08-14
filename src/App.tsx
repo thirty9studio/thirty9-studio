@@ -617,7 +617,8 @@ export default function App() {
       canonicalEl.setAttribute('rel', 'canonical');
       document.head.appendChild(canonicalEl);
     }
-    const canonicalUrl = `https://www.thirty9studio.com${currentTab === "home" ? "" : `/${currentTab}`}`;
+    const path = window.location.pathname === "/" ? "" : window.location.pathname.replace(/\/$/, "");
+    const canonicalUrl = `https://www.thirty9studio.com${path}`;
     canonicalEl.setAttribute('href', canonicalUrl);
 
     // Update OpenGraph & Twitter tags for dynamic SEO syncing

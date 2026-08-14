@@ -9,6 +9,7 @@ import mayurImg from "./assets/images/about-us/mayur.jpeg";
 import pnakajImg from "./assets/images/about-us/pnakaj.jpeg";
 import blog30DaysImg from "./assets/images/blogs/30_Blog_30DaysChallenge.jpeg";
 import blogLogoDefImg from "./assets/images/blogs/blog_logo_definition.jpeg";
+import blogSocialMediaImg from "./assets/images/blogs/social_media_blog.jpeg";
 export const PROJECTS_DATA: Project[] = [
   {
     id: "aether-carbon",
@@ -480,6 +481,42 @@ See you tomorrow. We'll have another creative waiting.`,
     visualAlt: 'An announcement banner reading "We are taking up the 30 Days Challenge of 30 Creatives."',
     metaTitle: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
     metaDescription: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
+  },
+  {
+    id: "like-follow-share-subscribe",
+    title: "Like, Follow, Share, Subscribe",
+    subtitle: "Everyone can post. But what makes people stop and notice?",
+    category: "Social Media",
+    author: "Thirty9 Studio",
+    readTime: "3 min read",
+    date: "August 14, 2026",
+    summary: "What makes people stop scrolling? From social media trends and creative ideas to brand identity and audience response, there's more behind every post than meets the eye.",
+    content: `The golden era of the internet is alive, and at the core of it is social media. It is not just limited to communication across the world but has evolved in terms of our social lives. People talk over calls, video calls, chat, post pictures, share their lifestyles and whatnot.
+
+Interestingly, the usage of social media has gone beyond communication. It has become a space for learning, sharing knowledge and keeping ourselves up to date. Social media is free for everyone to post and share their thoughts.
+
+Social platforms like WhatsApp, Instagram, Facebook, YouTube, Twitter and many more all have different systems and scopes. Today, social media has also become more about trends. If a person or a brand starts a trend and people find it interesting to copy, the chain follows. Hence, you find everyone doing the same thing.
+
+But in this trending time, there are brands using their creative juices and working for the best. Whether it is a static post, a reel, a meme, a carousel, a video or even a story, all of them have their own thought behind them. What goes in and what doesn't.
+
+Because following a trend may get you noticed, but creativity is what makes people remember you.
+
+The social algorithm also matters equally to the quality of creatives posted. Based on one's preference and what they choose to watch, the algorithm changes. But ultimately, it is the audience that decides how the content is perceived.
+
+Thirty9, being a creative agency, also looks after brands' social media. It is challenging and fun to work on multiple brands at the same time, with completely different genres. Every creative has a thought behind it, and everything aligns with our and our client's goals before we post.
+
+But once it goes live, it is finally in the hands of the audience. That's when we look at the insights and understand the performance of the posts.
+
+And that's how social media runs. One's idea, creativity, implementation, execution and finally, how our audience perceives it.
+
+It's a full circle.
+
+Because social media is much more than just Like, Follow, Share and Subscribe.`,
+    tags: ["Social Media", "Creative Strategy", "Brand Identity", "Trends"],
+    visualUrl: blogSocialMediaImg,
+    visualAlt: 'A conceptual representation of social media strategy, featuring subtle icons for like, follow, share, and subscribe floating elegantly in a premium dark mode environment.',
+    metaTitle: "Social Media & Brand Creativity | Thirty9 Studio",
+    metaDescription: "What makes people stop scrolling? From social media trends and creative ideas to brand identity and audience response, there’s more behind every post than meets the eye."
   },
 
 ];
