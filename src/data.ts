@@ -9,7 +9,7 @@ import mayurImg from "./assets/images/about-us/mayur.jpeg";
 import pnakajImg from "./assets/images/about-us/pnakaj.jpeg";
 import blog30DaysImg from "./assets/images/blogs/30_Blog_30DaysChallenge.jpeg";
 import blogLogoDefImg from "./assets/images/blogs/blog_logo_definition.jpeg";
-import blogSocialMediaImg from "./assets/images/blogs/social_media_blog.jpeg";
+import blogSocialMediaImg from "./assets/images/blogs/social_media_blog.png";
 export const PROJECTS_DATA: Project[] = [
   {
     id: "aether-carbon",
