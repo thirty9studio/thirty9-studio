@@ -69,7 +69,7 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg, setCu
           }}
           className="grid grid-cols-1 md:grid-cols-3 gap-8"
         >
-          {posts.map((post) => (
+          {[...posts].reverse().map((post) => (
             <motion.article
               key={post.id}
               variants={{
