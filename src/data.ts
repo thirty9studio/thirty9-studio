@@ -514,7 +514,7 @@ It's a full circle.
 Because social media is much more than just Like, Follow, Share and Subscribe.`,
     tags: ["Social Media", "Creative Strategy", "Brand Identity", "Trends"],
     visualUrl: blogSocialMediaImg,
-    visualAlt: 'A conceptual representation of social media strategy, featuring subtle icons for like, follow, share, and subscribe floating elegantly in a premium dark mode environment.',
+    visualAlt: 'Thirty9 Studio transforms trends and noise through creative alchemy into Reels, Carousels, Memes, Stories and Insights.',
     metaTitle: "Social Media & Brand Creativity | Thirty9 Studio",
     metaDescription: "What makes people stop scrolling? From social media trends and creative ideas to brand identity and audience response, there’s more behind every post than meets the eye."
   },
