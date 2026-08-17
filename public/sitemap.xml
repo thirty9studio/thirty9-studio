@@ -2,40 +2,54 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.thirty9studio.com/</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.thirty9studio.com/about-us</loc>
-    <lastmod>2026-06-15</lastmod>
+    <loc>https://www.thirty9studio.com/about</loc>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.thirty9studio.com/services</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.thirty9studio.com/projects</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <!-- Individual Projects (Only Logo & Website Case Studies exist) -->
+  <url>
+    <loc>https://www.thirty9studio.com/projects/logo</loc>
+    <lastmod>2026-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.thirty9studio.com/projects/website</loc>
+    <lastmod>2026-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://www.thirty9studio.com/careers</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.thirty9studio.com/blog</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- Individual Blog Posts -->
   <url>
     <loc>https://www.thirty9studio.com/blog/if-we-remove-your-brand-name-will-the-logo-define-you</loc>
     <lastmod>2026-07-26</lastmod>
@@ -56,25 +70,25 @@
   </url>
   <url>
     <loc>https://www.thirty9studio.com/contact</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.thirty9studio.com/privacy-policy</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.thirty9studio.com/terms-of-service</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.thirty9studio.com/sitemap</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
