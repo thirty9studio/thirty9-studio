@@ -759,10 +759,144 @@ async function configureServer() {
       res.redirect(301, "/projects");
     });
 
+    interface PageMetadata {
+      title: string;
+      description: string;
+    }
+
+    const getPageMetadata = (reqPath: string): PageMetadata | null => {
+      const path = reqPath.split('?')[0].replace(/\/$/, "");
+      
+      const staticPages: Record<string, PageMetadata> = {
+        "": {
+          title: "Thirty9 Studio | Creative Design & Branding Agency",
+          description: "Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression."
+        },
+        "/services": {
+          title: "Services - Design | Branding | Web Development",
+          description: "Discover how we help brands through strategy, design, websites, content, and creative thinking."
+        },
+        "/about": {
+          title: "About - Our Story | Thirty9 Studio",
+          description: "Meet the people, ideas, and values behind Thirty9 Studio. Learn how our approach turns business goals into meaningful creative work."
+        },
+        "/projects": {
+          title: "Branding Portfolio | Thirty9 Studio",
+          description: "Explore our creativity across branding, websites, social media, and visual identity, created for businesses with ambitious ideas."
+        },
+        "/careers": {
+          title: "Careers at Thirty9 Studio",
+          description: "Join our team that values curiosity, collaboration, and work that makes an impact."
+        },
+        "/blog": {
+          title: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
+          description: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
+        },
+        "/contact": {
+          title: "Contact | Get in touch - Thirty9 Studio Pvt Ltd",
+          description: "We'd love to hear you out and explore how we can build something meaningful together."
+        },
+        "/privacy-policy": {
+          title: "Privacy Policy | Thirty9 Studio",
+          description: "Learn how we collect, use, and protect the information you share while using the Thirty9 Studio website and services."
+        },
+        "/terms-of-service": {
+          title: "Terms of Service | Thirty9 Studio",
+          description: "Read the terms that govern your use of our website, services, content, and other information provided by Thirty9 Studio."
+        },
+        "/sitemap": {
+          title: "Sitemap | Thirty9 Studio",
+          description: "Browse every page on the Thirty9 Studio website, from services and projects to insights and company information."
+        }
+      };
+
+      if (staticPages[path] !== undefined) {
+        return staticPages[path];
+      }
+
+      if (path.startsWith("/blog/")) {
+        const blogId = path.substring(6);
+        const blogs: Record<string, PageMetadata> = {
+          "if-we-remove-your-brand-name-will-the-logo-define-you": {
+            title: "Will Your Logo Define Your Brand? | Thirty9 Journal",
+            description: "A thought on logos, identity, and the stories that make brands memorable. Discover what goes into building a logo people remember."
+          },
+          "30-days-30-creatives-challenge": {
+            title: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
+            description: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
+          },
+          "like-follow-share-subscribe": {
+            title: "Social Media & Brand Creativity | Thirty9 Studio",
+            description: "What makes people stop scrolling? From social media trends and creative ideas to brand identity and audience response, there’s more behind every post than meets the eye."
+          }
+        };
+        return blogs[blogId] || null;
+      }
+
+      if (path.startsWith("/projects/")) {
+        const projectId = path.substring(10);
+        const projects: Record<string, PageMetadata> = {
+          "logo": {
+            title: "Logo Branding Design Case Study | Thirty9 Studio",
+            description: "Distilling complex corporate visions, dynamic infrastructure networks, and sensory hydration science into singular, timeless visual marks."
+          },
+          "website": {
+            title: "Website UI/UX Case Study | Thirty9 Studio",
+            description: "A clean custom-coded responsive experience. Stripping away template fatigue to build high-performance web applications."
+          }
+        };
+        return projects[projectId] || null;
+      }
+
+      return null;
+    };
+
+    function replaceMetaTag(html: string, searchAttr: string, valueAttr: string, content: string): string {
+      const regex = new RegExp(`<meta\\s+[^>]*?${searchAttr}\\s*=\\s*["']${valueAttr}["'][^>]*?content\\s*=\\s*["']([\\s\\S]*?)["'][^>]*?\\/?>`, 'i');
+      if (regex.test(html)) {
+        return html.replace(regex, (match) => {
+          return match.replace(/content\s*=\s*["']([\s\S]*?)["']/, `content="${content}"`);
+        });
+      }
+      return html.replace('</head>', `<meta ${searchAttr}="${valueAttr}" content="${content}" />\n</head>`);
+    }
+
+    function replaceLinkTag(html: string, rel: string, href: string): string {
+      const regex = new RegExp(`<link\\s+[^>]*?rel\\s*=\\s*["']${rel}["'][^>]*?href\\s*=\\s*["']([\\s\\S]*?)["'][^>]*?\\/?>`, 'i');
+      if (regex.test(html)) {
+        return html.replace(regex, (match) => {
+          return match.replace(/href\s*=\s*["']([\s\S]*?)["']/, `href="${href}"`);
+        });
+      }
+      return html.replace('</head>', `<link rel="${rel}" href="${href}" />\n</head>`);
+    }
+
     app.get("*", (req, res) => {
       const htmlPath = path.join(distPath, "index.html");
       if (fs.existsSync(htmlPath)) {
         let html = fs.readFileSync(htmlPath, "utf-8");
+        const reqPath = req.path;
+        const meta = getPageMetadata(reqPath);
+
+        if (meta) {
+          // Valid route
+          html = html.replace(/<title>.*?<\/title>/g, `<title>${meta.title}</title>`);
+          html = replaceMetaTag(html, 'name', 'description', meta.description);
+          html = replaceMetaTag(html, 'name', 'robots', 'index, follow');
+          html = replaceMetaTag(html, 'property', 'og:title', meta.title);
+          html = replaceMetaTag(html, 'property', 'og:description', meta.description);
+          html = replaceMetaTag(html, 'property', 'og:url', `https://www.thirty9studio.com${reqPath}`);
+          html = replaceMetaTag(html, 'name', 'twitter:title', meta.title);
+          html = replaceMetaTag(html, 'name', 'twitter:description', meta.description);
+          html = replaceLinkTag(html, 'canonical', `https://www.thirty9studio.com${reqPath}`);
+          res.status(200);
+        } else {
+          // Invalid route: 404
+          html = html.replace(/<title>.*?<\/title>/g, `<title>404 // Coordinate Out of Boundaries</title>`);
+          html = replaceMetaTag(html, 'name', 'robots', 'noindex, nofollow');
+          res.status(404);
+        }
+
         const seoHtml = getStaticSEOContent(req.path);
         // Inject SEO content directly into root div so it's readable by scrapers and replaced by React
         html = html.replace('<div id="root"></div>', `<div id="root">${seoHtml}</div>`);
