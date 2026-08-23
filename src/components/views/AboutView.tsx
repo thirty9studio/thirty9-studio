@@ -358,17 +358,10 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
             <div className="md:col-span-5 space-y-4">
               <span className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold">01 // THE STORY OF THIRTY9</span>
-              {/* Mobile Heading (single line flow) */}
               <GlitchHeading
                 text="Every Agency Says They're Passionate"
                 as="h3"
-                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left md:hidden"
-              />
-              {/* Desktop Heading (split with newline) */}
-              <GlitchHeading
-                text={"Every Agency\nSays They're Passionate"}
-                as="h3"
-                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left hidden md:inline-flex"
+                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left"
               />
             </div>
 
