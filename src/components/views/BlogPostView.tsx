@@ -143,14 +143,29 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
         </div>
 
         {/* Cover image */}
-        <div className="relative aspect-video rounded-2xl overflow-hidden border border-zinc-900 bg-[#0a0a0a] select-none shadow-2xl">
-          <LazyImage
-            src={getImgUrl(post)}
-            alt={post.visualAlt || post.title}
-            className="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent pointer-events-none"></div>
-        </div>
+        {getImgUrl(post) ? (
+          <div className="relative aspect-video rounded-2xl overflow-hidden border border-zinc-900 bg-[#0a0a0a] select-none shadow-2xl">
+            <LazyImage
+              src={getImgUrl(post)}
+              alt={post.visualAlt || post.title}
+              className="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent pointer-events-none"></div>
+          </div>
+        ) : (
+          <div className="relative aspect-[21/9] sm:aspect-video rounded-2xl overflow-hidden border border-zinc-900 bg-gradient-to-br from-[#161616] via-[#0d0d0d] to-[#1a0c0c] flex items-center justify-center p-8 select-none shadow-2xl">
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:32px_32px] opacity-40" />
+            <div className="text-center relative z-10 space-y-3 max-w-xl">
+              <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold px-3 py-1 bg-[#0a0a0a]/80 border border-zinc-800 rounded-full inline-block">
+                Thirty9 Journal // Editorial
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-white uppercase tracking-tight font-sans">
+                {post.title}
+              </h2>
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent pointer-events-none"></div>
+          </div>
+        )}
 
         {/* Content */}
         <div className="prose prose-invert prose-red max-w-none text-base md:text-lg leading-relaxed text-zinc-300 font-sans space-y-8">
