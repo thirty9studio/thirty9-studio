@@ -546,14 +546,14 @@ And obviously, not every brand gets engagement during the festive season. When e
 
 Here's to all the brands out there. Don't rush in the race to create festive posts because everyone is doing so. Think about whether your brand really needs one, whether it is relevant to your audience, and what type of post makes sense for your customers.
 
-This is what we at Thirty9 do. We enjoy creating for festivities instead of creating under the pressure of a social media festive calendar.
+This is what we at <a href="https://www.instagram.com/thirty9_studio/" target="_blank" rel="noopener noreferrer" class="text-[#e9262a] hover:underline hover:text-white transition-colors">Thirty9</a> do. We enjoy creating for festivities instead of creating under the pressure of a social media festive calendar.
 
 Hence, breaking the myth, say it out loud if you want some brand relevance. Or even if it is a simple wish, nobody minds. Wishing someone is never a bad thing, especially when it brings a smile to their face and makes them happy.
 
 Here's to all the festive posts this season. Let's enjoy the festivals as much as we enjoy the creatives.`,
     tags: ["Festive Marketing", "Social Media", "Brand Strategy", "Creativity"],
     visualUrl: blogFestivePostImg,
-    visualAlt: "The Festive Post Nobody Asked For - Thirty9 Studio",
+    visualAlt: "A desk with a laptop displaying three festive social media posts, a calendar marked with festive dates, and planning materials including a notepad and book.",
     metaTitle: "The Festive Post Nobody Asked For | Thirty9 Studio",
     metaDescription: "Why do brands post for every festival? Explore what makes a festive social media post relevant, creative and worth noticing."
   }
