@@ -84,13 +84,25 @@ export default function BlogView({ posts, brandingImg, uiuxImg, motionImg, setCu
             >
               <div>
                 <div className="relative aspect-video overflow-hidden border-b border-zinc-900 bg-zinc-950">
-                  <Parallax speed={-1} className="w-full h-full absolute inset-0">
-                    <LazyImage
-                      src={getImgUrl(post)}
-                      alt={post.visualAlt || post.title}
-                      className="w-full h-full object-contain bg-zinc-950 transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </Parallax>
+                  {getImgUrl(post) ? (
+                    <Parallax speed={-1} className="w-full h-full absolute inset-0">
+                      <LazyImage
+                        src={getImgUrl(post)}
+                        alt={post.visualAlt || post.title}
+                        className="w-full h-full object-contain bg-zinc-950 transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                    </Parallax>
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[#161616] via-[#0d0d0d] to-[#1a0a0a] flex flex-col justify-center items-center p-6 text-center relative overflow-hidden group-hover:border-[#e9262a]/40 transition-colors">
+                      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:20px_20px] opacity-40" />
+                      <span className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold mb-2 px-2.5 py-0.5 bg-black/60 border border-zinc-800/80 rounded">
+                        Thirty9 Journal
+                      </span>
+                      <p className="text-sm font-bold text-white uppercase tracking-wide line-clamp-2">
+                        {post.title}
+                      </p>
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-80 pointer-events-none"></div>
                 </div>
 

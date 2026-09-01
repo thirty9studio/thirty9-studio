@@ -10,6 +10,7 @@ import pnakajImg from "./assets/images/about-us/pnakaj.jpeg";
 import blog30DaysImg from "./assets/images/blogs/30_Blog_30DaysChallenge.jpeg";
 import blogLogoDefImg from "./assets/images/blogs/blog_logo_definition.jpeg";
 import blogSocialMediaImg from "./assets/images/blogs/social_media_blog.png";
+import blogFestivePostImg from "./assets/images/blogs/the-festive-post-nobody-asked-for.jpg";
 export const PROJECTS_DATA: Project[] = [
   {
     id: "aether-carbon",
@@ -518,7 +519,44 @@ Because social media is much more than just Like, Follow, Share and Subscribe.`,
     metaTitle: "Social Media & Brand Creativity | Thirty9 Studio",
     metaDescription: "What makes people stop scrolling? From social media trends and creative ideas to brand identity and audience response, there’s more behind every post than meets the eye."
   },
+  {
+    id: "the-festive-post-nobody-asked-for",
+    title: "The Festive Post Nobody Asked For",
+    subtitle: "Why brands keep showing up for every festival and what makes a festive post worth noticing.",
+    category: "Social Media",
+    author: "Thirty9 Studio",
+    readTime: "3 min read",
+    date: "September 1, 2026",
+    summary: "Why brands keep showing up for every festival and what makes a festive post worth noticing.",
+    content: `What do you think about this:
 
+Myth: Every festival is a marketing opportunity.<br />Reality: Every festival is an opportunity only if your brand has something relevant to say.
+
+Well, every brand's social media calendar says, “Wishes for Onam”, “Happy Raksha Bandhan”, “Blessings of Lord Ganesha” and so on. But are these really festive posts or just a trend because everybody is doing it?
+
+Brands have deals and offers during the festive season, and hence there is a need to put a word out there in the market. So instead of your simple Raksha Bandhan wish, it can say 50% off on the gifting category.
+
+And there are brands who don't have anything to offer but a simple wish. Now, such brands are doing so to simply wish everyone, be present in the digital world, and maybe create some relevance too for the brand.
+
+According to this <a href="https://economictimes.indiatimes.com/news/company/corporate-trends/fmcg-auto-and-consumer-companies-step-up-festive-marketing-spends-by-up-to-20/articleshow/133329241.cms?utm_source=chatgpt.com&amp;from=mdr" target="_blank" rel="noopener noreferrer" class="text-[#e9262a] hover:underline hover:text-white transition-colors">article</a> published in Economic Times, brands are setting up budgets for purely festive marketing. But does more festive marketing necessarily mean better returns?
+
+This festive season, all our social people have filled up their calendars and are all set for the grand season, and we at Thirty9 are ready too.
+
+And obviously, not every brand gets engagement during the festive season. When everyone is doing the same thing, not everyone gains traction. When everyone is saying it, the thought behind it matters. And that comes down to many factors: your creativity, ideas, reach, and how you promote your content.
+
+Here's to all the brands out there. Don't rush in the race to create festive posts because everyone is doing so. Think about whether your brand really needs one, whether it is relevant to your audience, and what type of post makes sense for your customers.
+
+This is what we at Thirty9 do. We enjoy creating for festivities instead of creating under the pressure of a social media festive calendar.
+
+Hence, breaking the myth, say it out loud if you want some brand relevance. Or even if it is a simple wish, nobody minds. Wishing someone is never a bad thing, especially when it brings a smile to their face and makes them happy.
+
+Here's to all the festive posts this season. Let's enjoy the festivals as much as we enjoy the creatives.`,
+    tags: ["Festive Marketing", "Social Media", "Brand Strategy", "Creativity"],
+    visualUrl: blogFestivePostImg,
+    visualAlt: "The Festive Post Nobody Asked For - Thirty9 Studio",
+    metaTitle: "The Festive Post Nobody Asked For | Thirty9 Studio",
+    metaDescription: "Why do brands post for every festival? Explore what makes a festive social media post relevant, creative and worth noticing."
+  }
 ];
 
 export interface ServiceGridItem {
