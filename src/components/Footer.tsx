@@ -211,7 +211,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                 <p className="text-zinc-400 pl-4 leading-relaxed text-[11px]">
                   <span className="text-zinc-300 font-sans font-medium block">Thirty9 Studio Private Limited</span>
                   712, Corporate Avenue, Sonawala Rd,<br />
-                  Goregaon East, Mumbai, 400063, India
+                  Goregaon (E), Mumbai 400063, India
                 </p>
               </div>
             </div>
