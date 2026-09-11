@@ -185,20 +185,35 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           {/* Curation Studios Map */}
           <div className="col-span-12 md:col-span-6 lg:col-span-3">
             <span className="text-[10px] font-mono tracking-[0.25em] text-zinc-400 block mb-4 uppercase font-bold">LOCATIONS</span>
-            <ul className="space-y-4 text-xs font-mono text-zinc-500 leading-relaxed">
-              <li className="space-y-1">
-                <span className="text-zinc-300 flex items-center gap-1 font-bold animate-pulse">
-                  <MapPin className="w-3.5 h-3.5 text-[#e9262a]" /> MUMBAI STUDIO (HQ)
+            <div className="space-y-4 text-xs font-mono leading-relaxed">
+              <div className="space-y-1">
+                <span className="text-zinc-300 flex items-center gap-1 font-bold">
+                  <MapPin className="w-3.5 h-3.5 text-[#e9262a]" /> MUMBAI HQ
                 </span>
-                <span className="block text-zinc-400 pl-4 leading-relaxed">
-                  B-1003, Raheja Serenity,
-                  <br />
-                  Thakur Village, Kandivali (E),
-                  <br />
-                  Mumbai 400101, India
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider block pl-4">
+                  Registered Address
                 </span>
-              </li>
-            </ul>
+                <p className="text-zinc-400 pl-4 leading-relaxed text-[11px]">
+                  <span className="text-zinc-300 font-sans font-medium block">Thirty9 Studio Private Limited</span>
+                  B-1003, Raheja Serenity, Thakur Village,<br />
+                  Kandivali (E), Mumbai 400101, India
+                </p>
+              </div>
+
+              <div className="space-y-1 pt-4 my-2 border-t border-zinc-900/80">
+                <span className="text-zinc-300 flex items-center gap-1 font-bold">
+                  <MapPin className="w-3.5 h-3.5 text-[#e9262a]" /> GOREGAON STUDIO
+                </span>
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider block pl-4">
+                  Office / Working Address
+                </span>
+                <p className="text-zinc-400 pl-4 leading-relaxed text-[11px]">
+                  <span className="text-zinc-300 font-sans font-medium block">Thirty9 Studio Private Limited</span>
+                  712, Corporate Avenue, Sonawala Rd,<br />
+                  Goregaon East, Mumbai, Maharashtra 400063, India
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Direct channels */}
