@@ -505,18 +505,18 @@ export default function ContactView() {
                       >
                         <h3 className="text-xl font-black text-white uppercase tracking-tight">MUMBAI HQ</h3>
                         <p className="text-zinc-450 text-zinc-400 text-xs font-light leading-relaxed font-sans font-light">
-                          B-1003, Raheja Serenity, Thakur Village, Kandivali East, Mumbai 400101, India. Our physical office designed for beautiful creative collaborations, visual layout sets, and premium interactive styling.
+                          712, Corporate Avenue, Sonawala Rd, Goregaon (E), Mumbai 400063, India. Our physical office designed for beautiful creative collaborations, visual layout sets, and premium interactive styling.
                         </p>
 
                         <div className="grid grid-cols-2 gap-4 font-mono text-[10px] text-zinc-450 border-t border-zinc-905 border-zinc-900 pt-4">
                           <div className="space-y-1">
                             <span className="text-zinc-500 uppercase">COORDINATES</span>
                             <div className="text-white font-bold flex items-center gap-1.5">
-                              <span>19.2066° N, 72.8715° E</span>
+                              <span>19.1611° N, 72.8507° E</span>
                               <button 
                                 type="button"
                                 onClick={() => {
-                                  navigator.clipboard.writeText("19.2066, 72.8715");
+                                  navigator.clipboard.writeText("19.1611, 72.8507");
                                   setCopiedCoords(true);
                                   setTimeout(() => setCopiedCoords(false), 2000);
                                 }}
@@ -539,7 +539,7 @@ export default function ContactView() {
                   {/* Get Route Button */}
                   <div className="pt-4 border-t border-zinc-900">
                     <a
-                      href="https://maps.google.com/maps?q=Raheja%20Serenity,%20Thakur%20Village,%20Kandivali%20East,%20Mumbai%20400101&t=&z=15"
+                      href="https://maps.google.com/maps?q=Corporate%20Avenue,%20Sonawala%20Rd,%20Goregaon%20East,%20Mumbai%20400063&t=&z=15"
                       target="_blank"
                       rel="noreferrer"
                       className="w-full h-10 px-4 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-mono text-[10px] font-bold"
@@ -583,7 +583,7 @@ export default function ContactView() {
 
                       <iframe 
                         title="Thirty9 Mumbai Studio Map"
-                        src="https://maps.google.com/maps?q=Raheja%20Serenity,%20Thakur%20Village,%20Kandivali%20East,%20Mumbai%20400101&t=m&z=15&ie=UTF8&iwloc=&output=embed" 
+                        src="https://maps.google.com/maps?q=Corporate%20Avenue,%20Sonawala%20Rd,%20Goregaon%20East,%20Mumbai%20400063&t=m&z=15&ie=UTF8&iwloc=&output=embed" 
                         className="absolute inset-0 w-full h-full border-0 select-none transition-all duration-700"
                         style={{
                           filter: "invert(92%) sepia(8%) saturate(120%) hue-rotate(180deg) opacity(85%) contrast(92%) invert(100%) brightness(55%)",
