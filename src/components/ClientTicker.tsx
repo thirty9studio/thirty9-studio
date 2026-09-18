@@ -2,18 +2,19 @@ import React from "react";
 import { motion } from "motion/react";
 
 // Import client logos
+import compositeLogo from "../assets/images/clients/Compositelogo.png";
+import pgrLogo from "../assets/images/clients/PGR_Logo.png";
+import onLogo from "../assets/images/clients/On_Logo.png";
+import darshanLogo from "../assets/images/clients/Darshan_logo.png";
 import arbudaLogo from "../assets/images/clients/Arbuda_Logo.png";
-import btoLogo from "../assets/images/clients/BTO_Logo.png";
-import dcLogo from "../assets/images/clients/DC_logo.png";
-import kliqLogo from "../assets/images/clients/Kliq_Logo.png";
-import kwikLogo from "../assets/images/clients/Kwik_Logo.png";
-import nakajiLogo from "../assets/images/clients/Nakaji_Logo.png";
-import pawlishLogo from "../assets/images/clients/Pawlish_Logo.png";
-import sbrLogo from "../assets/images/clients/SBR_Logo.png";
 import simpoloLogo from "../assets/images/clients/Simpolo_Logo.png";
-import somaLogo from "../assets/images/clients/Soma_Logo.png";
-import yaLogo from "../assets/images/clients/YA_Logo.png";
 import istreetLogo from "../assets/images/clients/iStreet_Logo-05-01.png";
+import fhlLogo from "../assets/images/clients/FHL_Logo.png";
+import hayatiLogo from "../assets/images/clients/Hayati_logo.png";
+import dcLogo from "../assets/images/clients/DC_logo.png";
+import amsLogo from "../assets/images/clients/AMS_Logo.png";
+import somaLogo from "../assets/images/clients/Soma_Logo.png";
+import pawlishLogo from "../assets/images/clients/Pawlish_Logo.png";
 
 interface ClientBrand {
   name: string;
@@ -24,52 +25,35 @@ interface ClientBrand {
 
 const CLIENT_BRANDS: ClientBrand[] = [
   {
+    name: "COMPOSITE",
+    industry: "MATERIALS & DESIGN",
+    color: "#38bdf8", // Sky blue
+    image: compositeLogo
+  },
+  {
+    name: "PGR",
+    industry: "LUXURY & JEWELLERY",
+    color: "#fbbf24", // Amber gold
+    image: pgrLogo
+  },
+  {
+    name: "ON",
+    industry: "HOSPITALITY & DINING",
+    color: "#f472b6", // Pink
+    image: onLogo
+  },
+  {
+    name: "DARSHAN",
+    industry: "ALUMINIUM & EXTRUSIONS",
+    color: "#60a5fa", // Indigo blue
+    image: darshanLogo
+  },
+  // Note: Friends logo placeholder - to be inserted here once image file is provided
+  {
     name: "ARBUDA",
     industry: "LOGISTICS & TRADE",
     color: "#38bdf8", // Sky blue
     image: arbudaLogo
-  },
-  {
-    name: "BTO",
-    industry: "BUSINESS SOLUTIONS",
-    color: "#fbbf24", // Amber gold
-    image: btoLogo
-  },
-  {
-    name: "DC",
-    industry: "DIGITAL CREATIVE",
-    color: "#f472b6", // Pink
-    image: dcLogo
-  },
-  {
-    name: "KLIQ",
-    industry: "SOCIAL NETWORKING",
-    color: "#60a5fa", // Indigo blue
-    image: kliqLogo
-  },
-  {
-    name: "KWIK",
-    industry: "QUICK COMMERCE",
-    color: "#34d399", // Emerald green
-    image: kwikLogo
-  },
-  {
-    name: "NAKAJI",
-    industry: "CULINARY & FOODS",
-    color: "#ef4444", // Crimson Red
-    image: nakajiLogo
-  },
-  {
-    name: "PAWLISH",
-    industry: "PET LIFESTYLE",
-    color: "#a78bfa", // Purple/violet
-    image: pawlishLogo
-  },
-  {
-    name: "SBR",
-    industry: "REAL ESTATE",
-    color: "#2dd4bf", // Teal
-    image: sbrLogo
   },
   {
     name: "SIMPOLO",
@@ -78,22 +62,46 @@ const CLIENT_BRANDS: ClientBrand[] = [
     image: simpoloLogo
   },
   {
+    name: "ISTREET",
+    industry: "RETAIL AUTOMATION",
+    color: "#34d399", // Emerald green
+    image: istreetLogo
+  },
+  {
+    name: "FOOD HACKERS LAB",
+    industry: "FOOD INNOVATION",
+    color: "#34d399", // Emerald green
+    image: fhlLogo
+  },
+  {
+    name: "HAYATI",
+    industry: "ATELIER & COUTURE",
+    color: "#f472b6", // Pink
+    image: hayatiLogo
+  },
+  {
+    name: "DESIGN CIRCUS",
+    industry: "DIGITAL CREATIVE",
+    color: "#f472b6", // Pink
+    image: dcLogo
+  },
+  {
+    name: "AMS",
+    industry: "TAX & CONSULTING",
+    color: "#60a5fa", // Indigo blue
+    image: amsLogo
+  },
+  {
     name: "SOMA",
     industry: "WELLNESS & CARE",
     color: "#fbbf24", // Amber gold
     image: somaLogo
   },
   {
-    name: "YA",
-    industry: "APPAREL & LIFESTYLE",
-    color: "#f472b6", // Pink
-    image: yaLogo
-  },
-  {
-    name: "ISTREET",
-    industry: "RETAIL AUTOMATION",
-    color: "#34d399", // Emerald green
-    image: istreetLogo
+    name: "PAWLISH",
+    industry: "PET LIFESTYLE",
+    color: "#a78bfa", // Purple/violet
+    image: pawlishLogo
   }
 ];
 
