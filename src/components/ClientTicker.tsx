@@ -6,6 +6,7 @@ import compositeLogo from "../assets/images/clients/Compositelogo.png";
 import pgrLogo from "../assets/images/clients/PGR_Logo.png";
 import onLogo from "../assets/images/clients/On_Logo.png";
 import darshanLogo from "../assets/images/clients/Darshan_logo.png";
+import friendsLogo from "../assets/images/clients/Friends_Logo.png";
 import arbudaLogo from "../assets/images/clients/Arbuda_Logo.png";
 import simpoloLogo from "../assets/images/clients/Simpolo_Logo.png";
 import istreetLogo from "../assets/images/clients/iStreet_Logo-05-01.png";
@@ -48,7 +49,12 @@ const CLIENT_BRANDS: ClientBrand[] = [
     color: "#60a5fa", // Indigo blue
     image: darshanLogo
   },
-  // Note: Friends logo placeholder - to be inserted here once image file is provided
+  {
+    name: "FRIENDS",
+    industry: "LIFESTYLE & ENTERTAINMENT",
+    color: "#38bdf8", // Sky blue
+    image: friendsLogo
+  },
   {
     name: "ARBUDA",
     industry: "LOGISTICS & TRADE",
