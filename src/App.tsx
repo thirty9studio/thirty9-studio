@@ -1,20 +1,24 @@
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import AICompanion from "./components/AICompanion";
 import WhatsAppChatbot from "./components/WhatsAppChatbot";
-import ActivePanelModal from "./components/ActivePanelModal";
 import Thirty9Logo from "./components/Thirty9Logo";
 import CustomCursor from "./components/CustomCursor";
 import ScrollProgress from "./components/ScrollProgress";
-import Thirty9Sculpture from "./components/Thirty9Sculpture";
 import ClientTicker from "./components/ClientTicker";
 import ScrollToTop from "./components/ScrollToTop";
 import AmbientLightBleed from "./components/AmbientLightBleed";
 
-// Views (lazy loaded for maximum performance and code splitting)
-const HomeView = React.lazy(() => import("./components/views/HomeView"));
+gsap.registerPlugin(ScrollTrigger);
+
+// Core View imported statically for instant zero-blank First Contentful Paint
+import HomeView from "./components/views/HomeView";
+
+// Sub-views & heavy modals lazy loaded for optimal chunk splitting
 const AboutView = React.lazy(() => import("./components/views/AboutView"));
 const ServicesView = React.lazy(() => import("./components/views/ServicesView"));
 const ProjectsView = React.lazy(() => import("./components/views/ProjectsView"));
@@ -26,6 +30,16 @@ const TermsOfServiceView = React.lazy(() => import("./components/views/TermsOfSe
 const SitemapView = React.lazy(() => import("./components/views/SitemapView"));
 const NotFoundView = React.lazy(() => import("./components/views/NotFoundView"));
 const BlogPostView = React.lazy(() => import("./components/views/BlogPostView"));
+const ActivePanelModal = React.lazy(() => import("./components/ActivePanelModal"));
+
+const ViewFallback = () => (
+  <div className="w-full min-h-[60vh] flex items-center justify-center pointer-events-none select-none">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-6 h-6 rounded-full border border-white/20 border-t-[#e9262a] animate-spin" />
+      <span className="text-[9px] font-mono tracking-[0.2em] text-zinc-500 uppercase">SYNCHRONIZING VIEW...</span>
+    </div>
+  </div>
+);
 
 // Data
 import {
@@ -98,16 +112,19 @@ export default function App() {
   const initialBlogPostSlug = getBlogPostSlugFromPath(window.location.pathname);
 
   // Custom Loading Animation Screen State
-  // Bot detection for SEO/PageSpeed (skips loader for instant LCP)
+  // Bot detection for SEO/PageSpeed and session storage caching for instant return visits
   const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
-  if (isBot && typeof window !== "undefined") {
+  const isPreviouslySeen = typeof window !== "undefined" && Boolean(sessionStorage.getItem("th39_seen"));
+  const shouldSkipLoader = isBot || isPreviouslySeen;
+
+  if (shouldSkipLoader && typeof window !== "undefined") {
     (window as any).THIRTY9_LOADER_DONE = true;
   }
 
-  const [loading, setLoading] = useState(!isBot);
-  const [loadProgress, setLoadProgress] = useState(isBot ? 100 : 0);
+  const [loading, setLoading] = useState(!shouldSkipLoader);
+  const [loadProgress, setLoadProgress] = useState(shouldSkipLoader ? 100 : 0);
   const [loadingText, setLoadingText] = useState("Calibrating holographic grid...");
-  const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">(isBot ? "done" : "loading");
+  const [transitionState, setTransitionState] = useState<"loading" | "portal" | "done">(shouldSkipLoader ? "done" : "loading");
   const globalCanvasRef = useRef<HTMLCanvasElement>(null);
   const globalMouseRef = useRef({ x: 0, y: 0, active: false });
 
@@ -141,14 +158,14 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
-  // Initialize unified Lenis momentum physics smooth-scrolling engine for buttery fluid zoom parallax
+  // Initialize unified Lenis momentum physics smooth-scrolling engine with GSAP ScrollTrigger bridge
   useEffect(() => {
     // Skip Lenis entirely on touch devices and small screens for 100% native lag-free momentum scroll
     const isMobile = window.innerWidth < 1024 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     if (isMobile) return;
 
     const lenisInstance = new Lenis({
-      lerp: 0.09,
+      lerp: 0.08,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
@@ -156,21 +173,19 @@ export default function App() {
       syncTouch: false, // Let mobile/touch devices use native GPU-accelerated touch scroll for 0 lag
     });
 
-    // Handle frame loops via direct requestAnimationFrame
-    let rafId: number;
+    // Synchronize Lenis scroll with GSAP ScrollTrigger for locked 60/120fps sync
+    lenisInstance.on("scroll", ScrollTrigger.update);
+
     const updateLenis = (time: number) => {
-      lenisInstance.raf(time);
-      rafId = requestAnimationFrame(updateLenis);
+      lenisInstance.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(updateLenis);
+    gsap.ticker.add(updateLenis);
+    gsap.ticker.lagSmoothing(0);
 
     (window as any).lenis = lenisInstance;
 
-    // Immediately stop Lenis scroll on mount as preloader is active
-    lenisInstance.stop();
-
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(updateLenis);
       lenisInstance.destroy();
       delete (window as any).lenis;
     };
@@ -494,19 +509,22 @@ export default function App() {
     };
   }, []);
 
-  // Simulate premium loading phase
+  // High-performance brand preloader phase & idle page prefetch
   useEffect(() => {
-    if (isBot) return;
-    const loadingTexts = [
-      "CRAFTING VISUAL IDEAS...",
-      "PERFECTING TYPOGRAPHY...",
-      "BLENDING AMBIENT LIGHTS...",
-      "PREPARING CREATIVE VISUALS...",
-      "OPENING THE PORTAL..."
-    ];
+    if (shouldSkipLoader) {
+      setLoadProgress(100);
+      setLoading(false);
+      setTransitionState("done");
+      (window as any).THIRTY9_LOADER_DONE = true;
+      return;
+    }
+
+    try {
+      sessionStorage.setItem("th39_seen", "1");
+    } catch {}
 
     const startTime = Date.now();
-    const duration = 2500; // 2.5 seconds (2500ms) duration
+    const duration = 800; // Crisp, luxury 0.8s logo pulse
 
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
@@ -514,24 +532,16 @@ export default function App() {
 
       setLoadProgress(Math.floor(pct));
 
-      // Gently scale loading text
-      const textIdx = Math.floor((pct / 100) * loadingTexts.length);
-      const safeIdx = Math.min(textIdx, loadingTexts.length - 1);
-      if (loadingTexts[safeIdx]) {
-        setLoadingText(loadingTexts[safeIdx]);
-      }
-
       if (pct >= 100) {
         clearInterval(interval);
-        // Trigger the iris reveal immediately
         setTransitionState("portal");
       }
-    }, 40);
+    }, 25);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [shouldSkipLoader]);
 
-  // Listen for the portal transition being active and handle loading state cleanup with safety duration
+  // Handle portal transition exit swiftly
   useEffect(() => {
     if (transitionState === "portal") {
       const timeout = setTimeout(() => {
@@ -539,10 +549,31 @@ export default function App() {
         setTransitionState("done");
         (window as any).THIRTY9_LOADER_DONE = true;
         window.dispatchEvent(new CustomEvent("loaderDone"));
-      }, 800);
+      }, 350);
       return () => clearTimeout(timeout);
     }
   }, [transitionState]);
+
+  // Prefetch other view chunks during browser idle time for instant, zero-blank tab transitions
+  useEffect(() => {
+    const prefetchRoutes = () => {
+      import("./components/views/AboutView");
+      import("./components/views/ServicesView");
+      import("./components/views/ProjectsView");
+      import("./components/views/CareersView");
+      import("./components/views/BlogView");
+      import("./components/views/ContactView");
+      import("./components/ActivePanelModal");
+    };
+
+    if (typeof window !== "undefined") {
+      if ("requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(prefetchRoutes, { timeout: 1500 });
+      } else {
+        setTimeout(prefetchRoutes, 1000);
+      }
+    }
+  }, []);
 
   // Scroll to top of page on tab switch and maintain high-fidelity synchrony with Lenis momentum
   useEffect(() => {
@@ -600,7 +631,20 @@ export default function App() {
       }
     };
 
-    const meta = tabMeta[currentTab] || tabMeta["home"];
+    let meta = tabMeta[currentTab] || tabMeta["home"];
+    if (currentTab === "projects" && typeof window !== "undefined") {
+      if (window.location.pathname.includes("social-media")) {
+        meta = {
+          title: "Social Media Case Study | Thirty9 Studio",
+          desc: "Your Brain Has a Better Memory Than Your Feed. We make creatives that have a fighting chance of sticking around."
+        };
+      } else if (window.location.pathname.includes("website")) {
+        meta = {
+          title: "Website UI/UX Case Study | Thirty9 Studio",
+          desc: "A clean custom-coded responsive experience. Stripping away template fatigue to build high-performance web applications."
+        };
+      }
+    }
     document.title = meta.title;
 
     let descEl = document.querySelector('meta[name="description"]');
@@ -678,23 +722,14 @@ export default function App() {
       {/* Global edge light-bleed ambient aura changing with tab selection */}
       <AmbientLightBleed currentTab={currentTab} />
 
-      {/* 2. CORE STUDIO EXPERIENCE VIEW FRAMEWORK (Always mounted, beautifully fades and scales in behind the doors) */}
+      {/* 2. CORE STUDIO EXPERIENCE VIEW FRAMEWORK (Instant mount with smooth fade) */}
       <motion.div
         key="experience"
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={
-          transitionState === "loading"
-            ? { opacity: 0, scale: 0.96 }
-            : { opacity: 1, scale: 1 }
-        }
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{
-          duration: 2.2,
+          duration: 0.5,
           ease: [0.16, 1, 0.3, 1],
-          delay: 0.8 // synchronizes precisely as the doors swing open
-        }}
-        style={{
-          filter: transitionState === "loading" ? "blur(6px)" : "none",
-          transition: "filter 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.8s"
         }}
         className="flex flex-col min-h-screen relative z-10 w-full max-w-full"
       >
@@ -706,16 +741,15 @@ export default function App() {
 
         <main className="flex-1 relative w-full max-w-full min-h-[75vh]">
           <AnimatePresence mode="popLayout">
-            {transitionState !== "loading" && (
-              <motion.div
-                key={currentTab}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full"
-              >
-                <Suspense fallback={null}>
+            <motion.div
+              key={currentTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full"
+            >
+              <Suspense fallback={<ViewFallback />}>
                   {currentTab === "home" && (
                     <HomeView
                       projects={PROJECTS_DATA}
@@ -791,7 +825,6 @@ export default function App() {
                   )}
                 </Suspense>
               </motion.div>
-            )}
           </AnimatePresence>
         </main>
 
@@ -835,18 +868,15 @@ export default function App() {
             className="fixed inset-0 bg-black flex items-center justify-center z-[100] pointer-events-auto select-none"
           >
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={{ opacity: 1, scale: 0.98 }}
               animate={
                 transitionState === "loading"
-                  ? { opacity: 1 }
-                  : { opacity: 0 }
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0, scale: 1.04 }
               }
               transition={{
-                opacity: {
-                  duration: transitionState === "loading" ? 0.5 : 0.8,
-                  delay: transitionState === "loading" ? 0.4 : 0,
-                  ease: "easeInOut"
-                }
+                duration: 0.35,
+                ease: "easeInOut"
               }}
               className="flex flex-col items-center justify-center"
             >

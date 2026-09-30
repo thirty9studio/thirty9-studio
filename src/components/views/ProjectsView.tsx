@@ -8,9 +8,11 @@ import LazyImage from "../LazyImage";
 import ActivePanelModal from "../ActivePanelModal";
 import GlitchHeading from "../GlitchHeading";
 import WebsiteCaseStudyView from "./WebsiteCaseStudyView";
+import SocialMediaCaseStudyView from "./SocialMediaCaseStudyView";
 import { WEBSITE_PROJECTS_DATA } from "../../data";
 import logoProjectVideo from "../../assets/images/projects/logo-project.mp4";
 import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
+import socialHeroBannerImg from "../../assets/images/projects/social-media/hero_banner.jpg";
 
 interface ProjectsViewProps {
   projects: Project[];
@@ -21,7 +23,7 @@ interface ProjectsViewProps {
   initialProjectSlug?: string | null;
 }
 
-type FilterCategory = "All" | "Brands & Visuals" | "UI & UX";
+type FilterCategory = "All" | "Brands & Visuals" | "UI & UX" | "Social Media";
 
 interface ScrollZoomImageProps {
   src: string;
@@ -182,7 +184,9 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
 
 export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
   // Show approved listed projects
-  const allowedProjects = projects.filter((p) => p.id === "aether-carbon" || p.id === "website-project");
+  const allowedProjects = projects.filter(
+    (p) => p.id === "aether-carbon" || p.id === "website-project" || p.id === "social-media-project"
+  );
 
   // Determine initial filter based on URL query parameter
   const searchParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
@@ -190,6 +194,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const getInitialFilter = (): FilterCategory => {
     if (filterParam === "creative-development" || filterParam === "uiux") return "UI & UX";
     if (filterParam === "brand-graphics") return "Brands & Visuals";
+    if (filterParam === "social-media" || filterParam === "campaigns") return "Social Media";
     return "All"; // Default for all other categories like events, motion graphics, etc.
   };
 
@@ -200,12 +205,14 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const toSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
 
   // Auto-open project from URL slug (e.g. /projects/logo)
-  const initialProject = initialProjectSlug && initialProjectSlug !== "website"
-    ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "website-project") ?? null
+  const initialProject = initialProjectSlug && initialProjectSlug !== "website" && initialProjectSlug !== "social-media"
+    ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "website-project" && p.id !== "social-media-project") ?? null
     : null;
   const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(initialProject);
   // Track whether the website case study is open
   const [showWebsiteCaseStudy, setShowWebsiteCaseStudy] = useState(initialProjectSlug === "website");
+  // Track whether the social media case study is open
+  const [showSocialMediaCaseStudy, setShowSocialMediaCaseStudy] = useState(initialProjectSlug === "social-media");
 
   // Keep URL in sync with open/close and handle browser back button
   React.useEffect(() => {
@@ -213,14 +220,21 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
       const parts = window.location.pathname.replace(/^\//, "").split("/");
       if (parts[0] === "projects" && parts[1] === "website") {
         setShowWebsiteCaseStudy(true);
+        setShowSocialMediaCaseStudy(false);
+        setLocalSelectedProject(null);
+      } else if (parts[0] === "projects" && parts[1] === "social-media") {
+        setShowSocialMediaCaseStudy(true);
+        setShowWebsiteCaseStudy(false);
         setLocalSelectedProject(null);
       } else if (parts[0] === "projects" && parts[1]) {
-        const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "website-project") ?? null;
+        const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "website-project" && proj.id !== "social-media-project") ?? null;
         setLocalSelectedProject(p);
         setShowWebsiteCaseStudy(false);
+        setShowSocialMediaCaseStudy(false);
       } else {
         setLocalSelectedProject(null);
         setShowWebsiteCaseStudy(false);
+        setShowSocialMediaCaseStudy(false);
       }
     };
     window.addEventListener("popstate", onPopState);
@@ -231,6 +245,14 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
     if (p.id === "website-project") {
       window.history.pushState({ tab: "projects", projectSlug: "website" }, "", `/projects/website`);
       setShowWebsiteCaseStudy(true);
+      setShowSocialMediaCaseStudy(false);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (p.id === "social-media-project") {
+      window.history.pushState({ tab: "projects", projectSlug: "social-media" }, "", `/projects/social-media`);
+      setShowSocialMediaCaseStudy(true);
+      setShowWebsiteCaseStudy(false);
       window.scrollTo(0, 0);
       return;
     }
@@ -243,6 +265,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
     window.history.pushState({ tab: "projects" }, "", "/projects");
     setLocalSelectedProject(null);
     setShowWebsiteCaseStudy(false);
+    setShowSocialMediaCaseStudy(false);
     window.scrollTo(0, 0);
   };
 
@@ -252,6 +275,15 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
       <WebsiteCaseStudyView
         websites={WEBSITE_PROJECTS_DATA}
         onClose={closeProject}
+      />
+    );
+  }
+
+  // Render the social media case study page
+  if (showSocialMediaCaseStudy) {
+    return (
+      <SocialMediaCaseStudyView
+        onBack={closeProject}
       />
     );
   }
@@ -272,11 +304,13 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const categories: FilterCategory[] = [
     "All",
     "Brands & Visuals",
-    "UI & UX"
+    "UI & UX",
+    "Social Media"
   ];
 
   const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
     if (cat === "UI/UX" || cat === "UI & UX") return "UI & UX";
+    if (cat === "Campaigns" || cat === "Social Media") return "Social Media";
     return "Brands & Visuals";
   };
 
@@ -358,6 +392,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                 <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-light font-sans">
                   {activeFilter === "Brands & Visuals" && "A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint."}
                   {activeFilter === "UI & UX" && "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception."}
+                  {activeFilter === "Social Media" && "Every scroll is a split-second decision. We create static posts, carousels, reels, and stories engineered to break through the feed and stay in human memory."}
                 </p>
               </motion.div>
             )}
@@ -431,6 +466,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             muted
                             loop
                             playsInline
+                            preload="metadata"
                             className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
                           />
                         ) : p.id === "website-project" ? (
@@ -440,6 +476,13 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             muted
                             loop
                             playsInline
+                            preload="metadata"
+                            className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
+                          />
+                        ) : p.id === "social-media-project" ? (
+                          <ScrollZoomImage
+                            src={socialHeroBannerImg}
+                            alt={p.title}
                             className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
                           />
                         ) : (
