@@ -95,6 +95,18 @@ export const PROJECTS_DATA: Project[] = [
     result: "Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action.",
     visualUrl: "uiux",
     metrics: ["Fluid 60fps Scrolling", "Optimized Core Web Vitals", "Editorial Styling"]
+  },
+  {
+    id: "social-media-project",
+    title: "SOCIAL MEDIA",
+    category: "Campaigns",
+    tagline: "Your Brain Has a Better Memory Than Your Feed.",
+    description: "So we make creatives that have a fighting chance of sticking around.",
+    challenge: "The single-post challenge: our writers and designers have one blink to make it love at first sight.",
+    approach: "The art of the swipe: breaking down complex information through one swipe, turning brand stories into visual journeys, and building curiosity from the first slide to the last.",
+    result: "If we could stop your scroll and make you check out our creatives, you’ve found the right team.",
+    visualUrl: "social-media",
+    metrics: ["Scroll-Stopping Impact", "High Engagement Swipes", "Dynamic Motion Creatives"]
   }
 ];
 
