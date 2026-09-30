@@ -22,97 +22,112 @@ interface ClientBrand {
   industry: string;
   color: string;
   image: string;
+  opticalHeight: number;
 }
 
 const CLIENT_BRANDS: ClientBrand[] = [
   {
     name: "COMPOSITE",
     industry: "MATERIALS & DESIGN",
-    color: "#38bdf8", // Sky blue
-    image: compositeLogo
+    color: "#38bdf8",
+    image: compositeLogo,
+    opticalHeight: 36,
   },
   {
     name: "PGR",
     industry: "LUXURY & JEWELLERY",
-    color: "#fbbf24", // Amber gold
-    image: pgrLogo
+    color: "#fbbf24",
+    image: pgrLogo,
+    opticalHeight: 50,
   },
   {
     name: "ON",
     industry: "HOSPITALITY & DINING",
-    color: "#f472b6", // Pink
-    image: onLogo
+    color: "#f472b6",
+    image: onLogo,
+    opticalHeight: 54,
   },
   {
     name: "DARSHAN",
     industry: "ALUMINIUM & EXTRUSIONS",
-    color: "#60a5fa", // Indigo blue
-    image: darshanLogo
+    color: "#60a5fa",
+    image: darshanLogo,
+    opticalHeight: 48,
   },
   {
     name: "FRIENDS",
     industry: "LIFESTYLE & ENTERTAINMENT",
-    color: "#38bdf8", // Sky blue
-    image: friendsLogo
+    color: "#38bdf8",
+    image: friendsLogo,
+    opticalHeight: 36,
   },
   {
     name: "ARBUDA",
     industry: "LOGISTICS & TRADE",
-    color: "#38bdf8", // Sky blue
-    image: arbudaLogo
+    color: "#38bdf8",
+    image: arbudaLogo,
+    opticalHeight: 36,
   },
   {
     name: "SIMPOLO",
     industry: "CERAMIC ARTISTRY",
-    color: "#38bdf8", // Sky blue
-    image: simpoloLogo
+    color: "#38bdf8",
+    image: simpoloLogo,
+    opticalHeight: 44,
   },
   {
     name: "ISTREET",
     industry: "RETAIL AUTOMATION",
-    color: "#34d399", // Emerald green
-    image: istreetLogo
+    color: "#34d399",
+    image: istreetLogo,
+    opticalHeight: 34,
   },
   {
     name: "FOOD HACKERS LAB",
     industry: "FOOD INNOVATION",
-    color: "#34d399", // Emerald green
-    image: fhlLogo
+    color: "#34d399",
+    image: fhlLogo,
+    opticalHeight: 42,
   },
   {
     name: "HAYATI",
     industry: "ATELIER & COUTURE",
-    color: "#f472b6", // Pink
-    image: hayatiLogo
+    color: "#f472b6",
+    image: hayatiLogo,
+    opticalHeight: 44,
   },
   {
     name: "DESIGN CIRCUS",
     industry: "DIGITAL CREATIVE",
-    color: "#f472b6", // Pink
-    image: dcLogo
+    color: "#f472b6",
+    image: dcLogo,
+    opticalHeight: 50,
   },
   {
     name: "AMS",
     industry: "TAX & CONSULTING",
-    color: "#60a5fa", // Indigo blue
-    image: amsLogo
+    color: "#60a5fa",
+    image: amsLogo,
+    opticalHeight: 44,
   },
   {
     name: "SOMA",
     industry: "WELLNESS & CARE",
-    color: "#fbbf24", // Amber gold
-    image: somaLogo
+    color: "#fbbf24",
+    image: somaLogo,
+    opticalHeight: 40,
   },
   {
     name: "PAWLISH",
     industry: "PET LIFESTYLE",
-    color: "#a78bfa", // Purple/violet
-    image: pawlishLogo
+    color: "#a78bfa",
+    image: pawlishLogo,
+    opticalHeight: 44,
   }
 ];
 
 // Duplicate the items so they can loop infinitely and seamlessly
-const TICKER_ITEMS = [...CLIENT_BRANDS, ...CLIENT_BRANDS, ...CLIENT_BRANDS, ...CLIENT_BRANDS];
+const TICKER_ITEMS = [...CLIENT_BRANDS, ...CLIENT_BRANDS];
 
 interface ClientTickerProps {
   setCurrentTab?: (tab: string) => void;
@@ -135,11 +150,11 @@ export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
 
       <div className="flex overflow-hidden w-full relative">
         <motion.div
-          className="flex gap-12 md:gap-20 items-center whitespace-nowrap min-w-max px-4"
-          animate={{ x: [0, "-33.333%"] }}
+          className="flex gap-4 md:gap-8 items-center whitespace-nowrap min-w-max px-4"
+          animate={{ x: [0, "-50%"] }}
           transition={{
             ease: "linear",
-            duration: 25,
+            duration: 32,
             repeat: Infinity,
           }}
         >
@@ -147,24 +162,23 @@ export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
             <div
               key={`${client.name}-${index}`}
               onClick={() => setCurrentTab && setCurrentTab("projects")}
-              className="group flex items-center gap-4 py-2 px-4 rounded-md cursor-pointer transition-all duration-300 hover:bg-neutral-900/40 relative"
+              className="group flex items-center justify-center px-4 md:px-6 h-[72px] rounded-lg cursor-pointer transition-all duration-300 hover:bg-white/[0.04] relative shrink-0"
             >
               <div 
-                className="text-zinc-650 group-hover:text-white transition-all duration-500 ease-in-out filter grayscale group-hover:grayscale-0 opacity-40 group-hover:opacity-100 flex items-center"
+                className="flex items-center justify-center w-full h-full transition-transform duration-300 group-hover:scale-105"
                 style={{
                   '--client-hover-color': client.color
                 } as React.CSSProperties}
               >
-                {/* Logo image with scale/hover effect */}
-                <div className="group-hover:text-[var(--client-hover-color)] transition-colors duration-500 transform group-hover:scale-105 ease-in-out">
-                  <img 
-                    loading="lazy" decoding="async"
-                    src={client.image}
-                    className="h-25 w-auto object-contain max-w-[200px] brightness-90 group-hover:brightness-100 transition-all duration-300"
-                    alt={`${client.name} Logo`}
-                    title={`${client.name} Logo`}
-                  />
-                </div>
+                <img 
+                  loading="lazy"
+                  decoding="async"
+                  src={client.image}
+                  style={{ height: `${client.opticalHeight}px` }}
+                  className="w-auto max-w-[160px] object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 filter drop-shadow-[0_0_1px_rgba(255,255,255,0.35)] group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.7)]"
+                  alt={`${client.name} Logo`}
+                  title={`${client.name} Logo`}
+                />
               </div>
             </div>
           ))}
