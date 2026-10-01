@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 
 // Import client logos
 import compositeLogo from "../assets/images/clients/Compositelogo.png";
@@ -137,9 +138,17 @@ export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
         </div>
       </div>
 
-      {/* Marquee ticker running strip with NO overlay, NO color filter, and original logo colors */}
+      {/* Marquee ticker running strip using Framer Motion with NO overlay, NO color filter, and original logo colors */}
       <div className="flex overflow-hidden w-full relative">
-        <div className="animate-ticker-continuous flex gap-8 md:gap-14 items-center whitespace-nowrap min-w-max px-4">
+        <motion.div
+          className="flex gap-6 md:gap-12 items-center whitespace-nowrap min-w-max px-4"
+          animate={{ x: [0, "-50%"] }}
+          transition={{
+            ease: "linear",
+            duration: 32,
+            repeat: Infinity,
+          }}
+        >
           {TICKER_ITEMS.map((client, index) => (
             <div
               key={`${client.name}-${index}`}
@@ -157,7 +166,7 @@ export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
               />
             </div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
