@@ -23,8 +23,9 @@
   <link rel="dns-prefetch" href="https://www.youtube.com" />
   <link rel="dns-prefetch" href="https://i.ytimg.com" />
 
-  <!-- Preload LCP Hero Image (first canvas frame visible on desktop above the fold) -->
-  <link rel="preload" href="/images/home-banner-bg/00001.png" as="image" fetchpriority="high" />
+  <!-- Preload LCP Hero Image: Desktop first canvas frame (min-width: 1024px) vs Mobile optimized poster (max-width: 1023px) -->
+  <link rel="preload" href="/images/home-banner-bg/00001.png" as="image" media="(min-width: 1024px)" fetchpriority="high" />
+  <link rel="preload" href="/images/home-banner-bg-mobile.jpg" as="image" media="(max-width: 1023px)" fetchpriority="high" />
 
   <!-- Preload Critical Font Weights (regular + bold + heavy — used in hero headline) -->
   <link rel="preload" href="/fonts/presicav_rg.otf" as="font" type="font/otf" crossorigin="anonymous" />
