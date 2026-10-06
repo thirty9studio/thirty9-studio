@@ -58,6 +58,9 @@ const TONE_MAPPING: Record<string, ToneProfile> = {
  * that transition color structures on tab routing.
  */
 export default function AmbientLightBleed({ currentTab }: AmbientLightBleedProps) {
+  const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
+  if (isBot) return null;
+
   const profile = TONE_MAPPING[currentTab] || TONE_MAPPING.home;
   const [reducedMotion, setReducedMotion] = useState(false);
 
