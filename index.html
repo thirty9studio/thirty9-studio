@@ -49,12 +49,16 @@
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/favicon.png" />
 
-  <!-- Google Tag Manager (deferred after page interactive to not block LCP/FCP) -->
+  <!-- Google Tag Manager & Google Analytics (Loaded on idle or first interaction to protect Mobile TBT and LCP) -->
   <script>
     window.dataLayer = window.dataLayer || [];
-    function loadGTM() {
-      if (window._gtmLoaded) return;
-      window._gtmLoaded = true;
+    function gtag() { dataLayer.push(arguments); }
+
+    function loadAnalyticsAndMarketing() {
+      if (window._analyticsLoaded) return;
+      window._analyticsLoaded = true;
+
+      // 1. Load GTM
       (function (w, d, s, l, i) {
         w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
         var f = d.getElementsByTagName(s)[0], j = d.createElement(s),
@@ -63,98 +67,54 @@
         j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
         f.parentNode.insertBefore(j, f);
       })(window, document, 'script', 'dataLayer', 'GTM-MC8M48Q7');
-    }
-    // Load GTM after page is interactive — does not block LCP or FCP
-    if (document.readyState === 'complete') {
-      setTimeout(loadGTM, 200);
-    } else {
-      window.addEventListener('load', function() { setTimeout(loadGTM, 200); }, { once: true });
-    }
-  </script>
-  <!-- End Google Tag Manager -->
 
-  <!-- Structured Data Schema Markup -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Thirty9 Studio Pvt Ltd",
-      "alternateName": "Thirty9 Studio",
-      "url": "https://www.thirty9studio.com/",
-      "logo": "https://www.thirty9studio.com/favicon.png",
-      "description": "Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression.",
-      "contactPoint": [
-        {
-          "@type": "ContactPoint",
-          "telephone": "+91-93261-26355",
-          "contactType": "sales",
-          "areaServed": "IN",
-          "availableLanguage": "en"
-        }
-      ],
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "712, Corporate Avenue, Sonawala Rd, Goregaon (E)",
-        "addressLocality": "Mumbai",
-        "addressRegion": "Maharashtra",
-        "postalCode": "400063",
-        "addressCountry": "IN"
-      },
-      "sameAs": [
-        "https://www.facebook.com/share/1GvrogLuAG/?mibextid=wwXIfr",
-        "https://youtube.com/@thirtyninestudio?si=Rv2_mlL-TU9mZTf9",
-        "https://www.linkedin.com/company/thirty9-studio/",
-        "https://www.instagram.com/thirty9_studio"
-      ]
-    }
-    </script>
-
-  <!-- Google Analytics (GA4) — deferred to avoid render-blocking -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    function loadGA4() {
-      if (window._ga4Loaded) return;
-      window._ga4Loaded = true;
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4Z2X1LR0H4';
-      s.onload = function() {
+      // 2. Load GA4
+      var gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-4Z2X1LR0H4';
+      gaScript.onload = function() {
         gtag('js', new Date());
         gtag('config', 'G-4Z2X1LR0H4');
       };
-      document.head.appendChild(s);
-    }
-    if (document.readyState === 'complete') {
-      setTimeout(loadGA4, 300);
-    } else {
-      window.addEventListener('load', function() { setTimeout(loadGA4, 300); }, { once: true });
-    }
-  </script>
-  <!-- End Google Analytics -->
-  <!-- Apollo.io Tracking Script (Deferred for Core Web Vitals) -->
-  <script>
-    function initApollo() {
-      var n = Math.random().toString(36).substring(7), o = document.createElement("script");
-      o.src = "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n;
-      o.async = true;
-      o.defer = true;
-      o.onload = function () {
+      document.head.appendChild(gaScript);
+
+      // 3. Load Apollo
+      var n = Math.random().toString(36).substring(7), apolloScript = document.createElement("script");
+      apolloScript.src = "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n;
+      apolloScript.async = true;
+      apolloScript.defer = true;
+      apolloScript.onload = function () {
         if (window.trackingFunctions && window.trackingFunctions.onLoad) {
           window.trackingFunctions.onLoad({ appId: "6a0ad1866c2a990018dcb247" });
         }
       };
-      document.head.appendChild(o);
+      document.head.appendChild(apolloScript);
+
+      // Clean up interaction triggers
+      ['scroll', 'touchstart', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
+        window.removeEventListener(evt, loadAnalyticsAndMarketing, { passive: true });
+      });
     }
-    if (typeof window !== "undefined") {
-      if (document.readyState === "complete") {
-        setTimeout(initApollo, 1500);
-      } else {
-        window.addEventListener("load", function () { setTimeout(initApollo, 1500); });
-      }
+
+    // Attach to first user interaction
+    ['scroll', 'touchstart', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
+      window.addEventListener(evt, loadAnalyticsAndMarketing, { passive: true, once: true });
+    });
+
+    // Fallback timer: load after 4 seconds if no user interaction yet (safeguards Lighthouse and bots)
+    if ('requestIdleCallback' in window) {
+      window.addEventListener('load', function() {
+        requestIdleCallback(function() {
+          setTimeout(loadAnalyticsAndMarketing, 3000);
+        });
+      }, { once: true });
+    } else {
+      window.addEventListener('load', function() {
+        setTimeout(loadAnalyticsAndMarketing, 3500);
+      }, { once: true });
     }
   </script>
-  <!-- End Apollo.io Tracking Script -->
+  <!-- End Analytics & Marketing -->
 </head>
 
 <body>

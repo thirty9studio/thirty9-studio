@@ -4,8 +4,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import AICompanion from "./components/AICompanion";
-import WhatsAppChatbot from "./components/WhatsAppChatbot";
+const AICompanion = React.lazy(() => import("./components/AICompanion"));
+const WhatsAppChatbot = React.lazy(() => import("./components/WhatsAppChatbot"));
 import Thirty9Logo from "./components/Thirty9Logo";
 import CustomCursor from "./components/CustomCursor";
 import ScrollProgress from "./components/ScrollProgress";
@@ -834,11 +834,13 @@ export default function App() {
         {/* Exclusive Global Footer */}
         <Footer setCurrentTab={setCurrentTab} />
 
-        {/* Synthetic AI Advisory Floating Agent */}
-        {currentTab !== "contact" && <AICompanion />}
-
-        {/* Floating WhatsApp Chatbot */}
-        {currentTab !== "contact" && <WhatsAppChatbot />}
+        {/* Synthetic AI Advisory Floating Agent & WhatsApp */}
+        {currentTab !== "contact" && (
+          <Suspense fallback={null}>
+            <AICompanion />
+            <WhatsAppChatbot />
+          </Suspense>
+        )}
 
         {/* Smooth easing Scroll to Top component */}
         <ScrollToTop />
