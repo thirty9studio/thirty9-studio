@@ -883,6 +883,10 @@ export default function App() {
               <img
                 src={logoUrl}
                 alt="Thirty9 Studio"
+                width={200}
+                height={80}
+                fetchPriority="high"
+                decoding="sync"
                 className="h-16 sm:h-20 w-auto object-contain brightness-100"
               />
             </motion.div>
