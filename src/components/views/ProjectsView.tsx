@@ -185,7 +185,7 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
 export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
   // Show approved listed projects
   const allowedProjects = projects.filter(
-    (p) => p.id === "aether-carbon" || p.id === "website-project" || p.id === "social-media-project"
+    (p) => p.id === "aether-carbon" || p.id === "website-project"
   );
 
   // Determine initial filter based on URL query parameter
@@ -304,8 +304,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const categories: FilterCategory[] = [
     "All",
     "Brands & Visuals",
-    "UI & UX",
-    "Social Media"
+    "UI & UX"
   ];
 
   const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
