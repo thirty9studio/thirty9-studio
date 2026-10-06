@@ -148,9 +148,20 @@ export default function HeroVideoBackground() {
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     let hoverAnimId: number;
 
+    let isMouseMoving = false;
+    let mouseStopTimeout: any = null;
+
     const handleMouseMove = (e: MouseEvent) => {
       mouse.targetX = (e.clientX / window.innerWidth) - 0.5;
       mouse.targetY = (e.clientY / window.innerHeight) - 0.5;
+      if (!isMouseMoving) {
+        isMouseMoving = true;
+        updateHover();
+      }
+      clearTimeout(mouseStopTimeout);
+      mouseStopTimeout = setTimeout(() => {
+        isMouseMoving = false;
+      }, 1000);
     };
 
     const handleMouseLeave = () => {
@@ -163,10 +174,7 @@ export default function HeroVideoBackground() {
 
     // Smooth hover lerp animation loop (CSS 3D translation is composited directly by GPU)
     const updateHover = () => {
-      if (document.hidden || !isInViewportRef.current) {
-        hoverAnimId = requestAnimationFrame(updateHover);
-        return;
-      }
+      if (document.hidden || !isInViewportRef.current) return;
 
       mouse.x += (mouse.targetX - mouse.x) * 0.055;
       mouse.y += (mouse.targetY - mouse.y) * 0.055;
@@ -178,9 +186,11 @@ export default function HeroVideoBackground() {
 
       canvas.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.05)`;
 
-      hoverAnimId = requestAnimationFrame(updateHover);
+      // Continue animating while actively moving or settling
+      if (isMouseMoving || Math.abs(mouse.targetX - mouse.x) > 0.001 || Math.abs(mouse.targetY - mouse.y) > 0.001) {
+        hoverAnimId = requestAnimationFrame(updateHover);
+      }
     };
-    updateHover();
 
     // Direct, throttled window scroll scrubbing listener (only fires on active scroll updates)
     const handleScrollScrub = () => {
