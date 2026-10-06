@@ -9,9 +9,6 @@ import { Project, ServiceCategory, ProcessStep, Testimonial } from "../../types"
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring, useScroll, useInView, useMotionTemplate } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
-import HeroParticles from "../HeroParticles";
-import Thirty9Sculpture from "../Thirty9Sculpture";
-import CreativeTempleBanner from "../CreativeTempleBanner";
 import HeroVideoBackground from "../HeroVideoBackground";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import { SERVICES_GRID_DATA } from "../../data";
@@ -1873,7 +1870,7 @@ export default function HomeView({
     };
   }, [showreelOpen]);
 
-  // On-Load 3D Typography Entrance Animation (starts slowly 1 second after the loader reaches 100% complete)
+  // On-Load 3D Typography Entrance Animation (fluid, zero-delay entrance to eliminate blank state)
   useEffect(() => {
     const heading = headingRef.current;
     if (!heading) return;
@@ -1888,50 +1885,44 @@ export default function HomeView({
       }
     });
 
-    // Set initial scattered state (so it is hidden behind the loader doors)
-    gsap.set(words, {
-      'will-change': 'opacity, transform',
-      z: () => gsap.utils.random(500, 950), // Random starting depth
-      opacity: 0,
-      xPercent: () => gsap.utils.random(-100, 100), // Random horizontal shift
-      yPercent: () => gsap.utils.random(-10, 10), // Random vertical shift
-      rotationX: () => gsap.utils.random(-90, 90) // Random X-axis rotation
-    });
+    const isAlreadyLoaded = typeof window !== "undefined" && (window as any).THIRTY9_LOADER_DONE;
 
-    // Only start the entrance animation if the loader is complete!
-    if (!isPortalStarted) return;
-
-    let anim: gsap.core.Tween | null = null;
-
-    const startAnimation = () => {
-      // Animate to assembled state slowly
-      anim = gsap.to(words, {
-        duration: 3.2,
-        ease: 'expo.out',
+    if (isAlreadyLoaded) {
+      gsap.set(words, {
         opacity: 1,
         rotationX: 0,
         rotationY: 0,
         xPercent: 0,
         yPercent: 0,
-        z: 0,
-        stagger: {
-          each: 0.08, // Slower stagger
-          from: "random" // Stagger from random order
-        }
+        z: 0
       });
-    };
+      return;
+    }
 
-    // If loader was already complete previously (tab switching), start immediately.
-    // Otherwise (initial loader completion), start 1 second after loader hits 100% (transitionState !== "loading").
-    const isAlreadyLoaded = typeof window !== "undefined" && (window as any).THIRTY9_LOADER_DONE;
-    const delayTime = isAlreadyLoaded ? 0 : 1000;
+    // Set initial subtle entrance state (never leaves headline blank)
+    gsap.set(words, {
+      'will-change': 'opacity, transform',
+      z: 80,
+      opacity: 0,
+      yPercent: 20,
+      rotationX: -15
+    });
 
-    const timeoutId = setTimeout(() => {
-      startAnimation();
-    }, delayTime);
+    if (!isPortalStarted) return;
+
+    const anim = gsap.to(words, {
+      duration: 1.2,
+      ease: 'power3.out',
+      opacity: 1,
+      rotationX: 0,
+      rotationY: 0,
+      xPercent: 0,
+      yPercent: 0,
+      z: 0,
+      stagger: 0.04
+    });
 
     return () => {
-      clearTimeout(timeoutId);
       if (anim) anim.kill();
     };
   }, [isPortalStarted, language]);
@@ -2219,15 +2210,7 @@ export default function HomeView({
                 <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black via-black/40 to-transparent z-10 pointer-events-none" />
                 <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black via-black/40 to-transparent z-10 pointer-events-none" />
                 
-                <motion.div
-                  animate={{ x: ["0%", "-50%"] }}
-                  transition={{
-                    ease: "linear",
-                    duration: 25,
-                    repeat: Infinity,
-                  }}
-                  className="flex items-center gap-6 whitespace-nowrap text-[10px] home-hero-subheadline tracking-[0.3em] text-[#e9262a] uppercase font-normal w-max"
-                >
+                <div className="animate-ticker-fast flex items-center gap-6 whitespace-nowrap text-[10px] home-hero-subheadline tracking-[0.3em] text-[#e9262a] uppercase font-normal w-max">
                    {[
                     "BRANDING", "SOCIAL MEDIA", "GRAPHIC DESIGN", "MOTION GRAPHICS/VIDEO EDITING", 
                     "UIxUX & WEB DEVELOPMENT", "CONTENT CREATION", "SEO/GEO", "PAID MEDIA", "EVENTS",
@@ -2239,7 +2222,7 @@ export default function HomeView({
                       <span className="text-zinc-600 font-light">&bull;</span>
                     </React.Fragment>
                   ))}
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>

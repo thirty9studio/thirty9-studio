@@ -252,6 +252,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                           controls
                           loop
                           playsInline
+                          preload="metadata"
                         />
                       </motion.div>
                     ) : (

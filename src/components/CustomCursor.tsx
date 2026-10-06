@@ -128,13 +128,41 @@ export default function CustomCursor() {
     window.addEventListener("resize", handleResize);
     handleResize();
 
+    let cachedEl: HTMLElement | null = null;
+    let cachedRect: DOMRect | null = null;
+    let cachedRadius = 8;
+    let lastRectTime = 0;
+
     const updateMagneticTargets = (element: HTMLElement) => {
       if (element.closest(".no-magnetic") || element.closest("[data-no-magnetic]")) {
         isMagneticActive.current = false;
         element.style.transform = "";
         return;
       }
-      const rect = element.getBoundingClientRect();
+
+      const now = performance.now();
+      if (cachedEl !== element || !cachedRect || (now - lastRectTime > 200)) {
+        cachedEl = element;
+        cachedRect = element.getBoundingClientRect();
+        lastRectTime = now;
+
+        const computedStyle = window.getComputedStyle(element);
+        const borderRadiusStr = computedStyle.borderRadius;
+        let parsedRadius = 8;
+        if (borderRadiusStr) {
+          if (borderRadiusStr.includes("%") || borderRadiusStr.includes("9999") || borderRadiusStr.startsWith("50%")) {
+            parsedRadius = Math.min(cachedRect.width, cachedRect.height) / 2;
+          } else {
+            const numVal = parseFloat(borderRadiusStr);
+            if (!isNaN(numVal)) {
+              parsedRadius = numVal;
+            }
+          }
+        }
+        cachedRadius = parsedRadius;
+      }
+
+      const rect = cachedRect;
       const area = rect.width * rect.height;
 
       // Ensure we only perform magnetic hug on reasonably sized small-to-mid interactive elements
@@ -144,22 +172,7 @@ export default function CustomCursor() {
         targetY.current = rect.top + rect.height / 2;
         targetWidth.current = rect.width;
         targetHeight.current = rect.height;
-
-        // Try extracting css border radius to copy corners seamlessly
-        const computedStyle = window.getComputedStyle(element);
-        const borderRadiusStr = computedStyle.borderRadius;
-        let parsedRadius = 8;
-        if (borderRadiusStr) {
-          if (borderRadiusStr.includes("%") || borderRadiusStr.includes("9999") || borderRadiusStr.startsWith("50%")) {
-            parsedRadius = Math.min(rect.width, rect.height) / 2;
-          } else {
-            const numVal = parseFloat(borderRadiusStr);
-            if (!isNaN(numVal)) {
-              parsedRadius = numVal;
-            }
-          }
-        }
-        targetRadius.current = parsedRadius;
+        targetRadius.current = cachedRadius;
 
         // Active micro gravitational displacement pull (magnetic effect on button itself)
         const pullIntensityX = 0.22;
@@ -167,7 +180,6 @@ export default function CustomCursor() {
         const pullX = (mouseX.current - targetX.current) * pullIntensityX;
         const pullY = (mouseY.current - targetY.current) * pullIntensityY;
 
-        element.style.transition = "transform 0.1s cubic-bezier(0.25, 1, 0.5, 1)";
         element.style.transform = `translate3d(${pullX}px, ${pullY}px, 0) scale(1.025)`;
       } else {
         isMagneticActive.current = false;

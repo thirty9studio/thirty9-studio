@@ -109,8 +109,10 @@ export default function HeroVideoBackground() {
       }
     };
 
-    // Load initial banner frame
+    // Load initial banner frame with high priority (LCP element)
     const initImage = new Image();
+    initImage.fetchPriority = 'high';
+    initImage.decoding = 'sync';
     initImage.src = `/images/home-banner-bg/00001.png`;
     initImage.onload = () => {
       imagesCache.set(1, initImage);
@@ -206,13 +208,14 @@ export default function HeroVideoBackground() {
         loop
         muted
         playsInline
+        preload="auto"
         src="/images/home-banner-bg-mobile.mov"
       />
 
       {/* Desktop: Smooth Canvas 2D with hardware-accelerated transforms */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full opacity-100 hidden lg:block transition-transform duration-300 ease-out will-change-transform"
+        className="absolute inset-0 w-full h-full opacity-100 hidden lg:block will-change-transform"
         style={{
           backfaceVisibility: "hidden",
           transformStyle: "flat",
