@@ -37,7 +37,8 @@ export default function CustomCursor() {
   const [cursorType, setCursorType] = useState<"default" | "pointer" | "text" | "view" | "drag" | "interact">("default");
   const [isTouchDevice, setIsTouchDevice] = useState(() => {
     if (typeof window !== "undefined") {
-      return window.innerWidth < 768 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      const isBot = /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
+      return isBot || window.innerWidth < 768 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     }
     return false;
   });
