@@ -13,6 +13,24 @@
   <link rel="canonical" href="https://www.thirty9studio.com/" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
 
+  <!-- Critical Resource Hints: Preconnect + DNS-Prefetch for third-party origins -->
+  <link rel="preconnect" href="https://www.googletagmanager.com" />
+  <link rel="preconnect" href="https://www.google-analytics.com" />
+  <link rel="preconnect" href="https://assets.apollo.io" />
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+  <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+  <link rel="dns-prefetch" href="https://assets.apollo.io" />
+  <link rel="dns-prefetch" href="https://www.youtube.com" />
+  <link rel="dns-prefetch" href="https://i.ytimg.com" />
+
+  <!-- Preload LCP Hero Image (first canvas frame visible on desktop above the fold) -->
+  <link rel="preload" href="/images/home-banner-bg/00001.png" as="image" fetchpriority="high" />
+
+  <!-- Preload Critical Font Weights (regular + bold + heavy — used in hero headline) -->
+  <link rel="preload" href="/fonts/presicav_rg.otf" as="font" type="font/otf" crossorigin="anonymous" />
+  <link rel="preload" href="/fonts/presicav_bd.otf" as="font" type="font/otf" crossorigin="anonymous" />
+  <link rel="preload" href="/fonts/presicav_hv.otf" as="font" type="font/otf" crossorigin="anonymous" />
+
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Thirty9 Studio | Creative Design & Branding  Agency" />
@@ -31,15 +49,28 @@
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/favicon.png" />
 
-  <!-- Google Tag Manager -->
-  <script>(function (w, d, s, l, i) {
-      w[l] = w[l] || []; w[l].push({
-        'gtm.start':
-          new Date().getTime(), event: 'gtm.js'
-      }); var f = d.getElementsByTagName(s)[0],
-        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
-          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-    })(window, document, 'script', 'dataLayer', 'GTM-MC8M48Q7');</script>
+  <!-- Google Tag Manager (deferred after page interactive to not block LCP/FCP) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function loadGTM() {
+      if (window._gtmLoaded) return;
+      window._gtmLoaded = true;
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-MC8M48Q7');
+    }
+    // Load GTM after page is interactive — does not block LCP or FCP
+    if (document.readyState === 'complete') {
+      setTimeout(loadGTM, 200);
+    } else {
+      window.addEventListener('load', function() { setTimeout(loadGTM, 200); }, { once: true });
+    }
+  </script>
   <!-- End Google Tag Manager -->
 
   <!-- Structured Data Schema Markup -->
@@ -78,22 +109,51 @@
     }
     </script>
 
-  <!-- Google Analytics (GA4) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4Z2X1LR0H4"></script>
+  <!-- Google Analytics (GA4) — deferred to avoid render-blocking -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-4Z2X1LR0H4');
+    function loadGA4() {
+      if (window._ga4Loaded) return;
+      window._ga4Loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4Z2X1LR0H4';
+      s.onload = function() {
+        gtag('js', new Date());
+        gtag('config', 'G-4Z2X1LR0H4');
+      };
+      document.head.appendChild(s);
+    }
+    if (document.readyState === 'complete') {
+      setTimeout(loadGA4, 300);
+    } else {
+      window.addEventListener('load', function() { setTimeout(loadGA4, 300); }, { once: true });
+    }
   </script>
   <!-- End Google Analytics -->
-  <!-- Apollo.io Tracking Script -->
-  <script>function initApollo() {
+  <!-- Apollo.io Tracking Script (Deferred for Core Web Vitals) -->
+  <script>
+    function initApollo() {
       var n = Math.random().toString(36).substring(7), o = document.createElement("script");
-      o.src = "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n, o.async = !0, o.defer = !0,
-        o.onload = function () { window.trackingFunctions.onLoad({ appId: "6a0ad1866c2a990018dcb247" }) },
-        document.head.appendChild(o)
-    } initApollo();</script>
+      o.src = "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n;
+      o.async = true;
+      o.defer = true;
+      o.onload = function () {
+        if (window.trackingFunctions && window.trackingFunctions.onLoad) {
+          window.trackingFunctions.onLoad({ appId: "6a0ad1866c2a990018dcb247" });
+        }
+      };
+      document.head.appendChild(o);
+    }
+    if (typeof window !== "undefined") {
+      if (document.readyState === "complete") {
+        setTimeout(initApollo, 1500);
+      } else {
+        window.addEventListener("load", function () { setTimeout(initApollo, 1500); });
+      }
+    }
+  </script>
   <!-- End Apollo.io Tracking Script -->
 </head>
 
@@ -120,21 +180,19 @@
 
       .initial-loader img {
         height: 64px;
-        opacity: 0.5;
-        animation: pulse-loader 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        width: auto;
+        opacity: 0.7;
+        animation: pulse-loader 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
       }
 
       @keyframes pulse-loader {
-
-        0%,
-        100% {
-          opacity: 0.3;
-          transform: scale(0.95);
+        0%, 100% {
+          opacity: 0.4;
+          transform: scale(0.96);
         }
-
         50% {
-          opacity: 0.8;
-          transform: scale(1.05);
+          opacity: 0.95;
+          transform: scale(1.03);
         }
       }
 
@@ -145,7 +203,7 @@
       }
     </style>
     <div class="initial-loader">
-      <img src="/src/assets/images/logo.png" alt="Thirty9 Studio" />
+      <img src="/logo.png" width="200" height="80" alt="Thirty9 Studio" fetchpriority="high" />
     </div>
   </div>
   <script type="module" src="/src/main.tsx"></script>

@@ -286,6 +286,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                 muted
                 loop
                 playsInline
+                preload="metadata"
                 className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
               />
             ) : (
@@ -508,6 +509,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                               muted
                               loop
                               playsInline
+                              preload="metadata"
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -521,6 +523,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                               muted
                               loop
                               playsInline
+                              preload="metadata"
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -534,6 +537,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                               muted
                               loop
                               playsInline
+                              preload="metadata"
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -547,6 +551,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                               muted
                               loop
                               playsInline
+                              preload="metadata"
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -560,6 +565,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                               muted
                               loop
                               playsInline
+                              preload="metadata"
                               className="w-full h-full object-cover"
                             />
                           ) : (

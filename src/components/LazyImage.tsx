@@ -7,6 +7,8 @@ interface LazyImageProps {
   title?: string;
   className?: string;
   wrapperClassName?: string;
+  width?: number;
+  height?: number;
   initial?: any;
   variants?: any;
   transition?: any;
@@ -19,6 +21,8 @@ export default function LazyImage({
   title,
   className = "",
   wrapperClassName = "",
+  width,
+  height,
   initial,
   variants,
   transition,
@@ -99,6 +103,10 @@ export default function LazyImage({
           src={src}
           alt={alt}
           title={title || alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setIsLoaded(true)}
           initial={{ opacity: 0, ...(initial || {}) }}

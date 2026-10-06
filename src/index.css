@@ -435,4 +435,35 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .animate-pulse-glow {
   animation: pulseGlow 3s ease-in-out infinite;
 }
+
+@keyframes tickerSlide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ticker-continuous {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  transform: translateZ(0);
+  animation: tickerSlide 30s linear infinite;
+}
+
+.animate-ticker-fast {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  transform: translateZ(0);
+  animation: tickerSlide 22s linear infinite;
+}
+
+.animate-ticker-continuous:hover,
+.animate-ticker-fast:hover {
+  animation-play-state: paused;
+}
+
 
