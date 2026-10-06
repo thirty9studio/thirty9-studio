@@ -568,9 +568,9 @@ export default function App() {
 
     if (typeof window !== "undefined") {
       if ("requestIdleCallback" in window) {
-        (window as any).requestIdleCallback(prefetchRoutes, { timeout: 1500 });
+        (window as any).requestIdleCallback(prefetchRoutes, { timeout: 4000 });
       } else {
-        setTimeout(prefetchRoutes, 1000);
+        setTimeout(prefetchRoutes, 3500);
       }
     }
   }, []);
