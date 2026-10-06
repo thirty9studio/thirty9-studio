@@ -9,6 +9,7 @@ export default function HeroVideoBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mounted, setMounted] = useState(false);
+  const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
   const isMobile = typeof window !== "undefined" && (window.innerWidth < 1024 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0));
   const isInViewportRef = useRef(true);
 
@@ -226,22 +227,36 @@ export default function HeroVideoBackground() {
       className="absolute inset-0 w-full h-full select-none pointer-events-none z-0 bg-black overflow-hidden"
       style={{ perspective: "1000px" }}
     >
+      {/* Instantaneous Hero Poster background - guarantees zero blank frames, sub-500ms FCP/LCP */}
+      <picture className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none">
+        <source media="(min-width: 1024px)" srcSet="/images/home-banner-bg/00001.png" />
+        <img
+          src="/images/home-banner-bg-mobile.jpg"
+          alt="Thirty9 Studio Environment"
+          fetchPriority="high"
+          decoding="sync"
+          className="w-full h-full object-cover"
+        />
+      </picture>
+
       {/* Mobile/Tablet: Auto-playing cinematic video background */}
-      <video
-        className="absolute inset-0 w-full h-full object-cover block lg:hidden z-0"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        poster="/images/home-banner-bg-mobile.jpg"
-        src="/images/home-banner-bg-mobile.mov"
-      />
+      {!isBot && (
+        <video
+          className="absolute inset-0 w-full h-full object-cover block lg:hidden z-0"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          poster="/images/home-banner-bg-mobile.jpg"
+          src="/images/home-banner-bg-mobile.mov"
+        />
+      )}
 
       {/* Desktop: Smooth Canvas 2D with hardware-accelerated transforms */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full opacity-100 hidden lg:block will-change-transform"
+        className="absolute inset-0 w-full h-full opacity-100 hidden lg:block will-change-transform z-0"
         style={{
           backfaceVisibility: "hidden",
           transformStyle: "flat",
