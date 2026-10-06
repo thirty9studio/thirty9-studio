@@ -32,6 +32,11 @@ export default function Thirty9Logo({
         src={logoUrl}
         alt="Thirty9 Studio"
         title="Thirty9 Studio"
+        width={120}
+        height={48}
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
         className={`${logoHeights[iconSize]} w-auto object-contain`}
       />
     </div>

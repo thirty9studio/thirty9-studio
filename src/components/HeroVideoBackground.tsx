@@ -109,8 +109,10 @@ export default function HeroVideoBackground() {
       }
     };
 
-    // Load initial banner frame
+    // Load initial banner frame with high priority (LCP element)
     const initImage = new Image();
+    initImage.fetchPriority = 'high';
+    initImage.decoding = 'sync';
     initImage.src = `/images/home-banner-bg/00001.png`;
     initImage.onload = () => {
       imagesCache.set(1, initImage);
@@ -206,7 +208,7 @@ export default function HeroVideoBackground() {
         loop
         muted
         playsInline
-        preload="metadata"
+        preload="auto"
         src="/images/home-banner-bg-mobile.mov"
       />
 
