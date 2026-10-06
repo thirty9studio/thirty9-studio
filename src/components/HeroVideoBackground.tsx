@@ -234,7 +234,7 @@ export default function HeroVideoBackground() {
         muted
         playsInline
         preload="metadata"
-        poster="/images/home-banner-bg/00001.png"
+        poster="/images/home-banner-bg-mobile.jpg"
         src="/images/home-banner-bg-mobile.mov"
       />
 
