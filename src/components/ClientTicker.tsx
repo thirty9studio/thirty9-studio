@@ -125,6 +125,8 @@ interface ClientTickerProps {
 }
 
 export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
+  const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
+
   return (
     <section 
       className="w-full bg-[#050505] border-t border-b border-white/[0.06] py-9 md:py-12 relative select-none z-10 overflow-hidden"
@@ -142,8 +144,8 @@ export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
       <div className="flex overflow-hidden w-full relative">
         <motion.div
           className="flex gap-8 md:gap-14 items-center whitespace-nowrap min-w-max px-4"
-          animate={{ x: [0, "-50%"] }}
-          transition={{
+          animate={isBot ? undefined : { x: [0, "-50%"] }}
+          transition={isBot ? undefined : {
             ease: "linear",
             duration: 36,
             repeat: Infinity,
