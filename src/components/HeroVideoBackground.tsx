@@ -118,7 +118,22 @@ export default function HeroVideoBackground() {
       imagesCache.set(1, initImage);
       drawCurrentFrame();
     };
-    preloadFrames(1);
+
+    // Delay surrounding frame preloads until browser is completely idle or user scrolls,
+    // ensuring 0ms Total Blocking Time (TBT) and blazing Speed Index on initial load
+    let hasPreloadedAdjacent = false;
+    const triggerAdjacentPreload = () => {
+      if (hasPreloadedAdjacent) return;
+      hasPreloadedAdjacent = true;
+      preloadFrames(1);
+    };
+
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(triggerAdjacentPreload, { timeout: 3500 });
+    } else {
+      setTimeout(triggerAdjacentPreload, 2500);
+    }
+    window.addEventListener("scroll", triggerAdjacentPreload, { passive: true, once: true });
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
