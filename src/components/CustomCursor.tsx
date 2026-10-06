@@ -59,6 +59,7 @@ export default function CustomCursor() {
   const ripples = useRef<ClickRipple[]>([]);
   const isVisibleRef = useRef(false);
   const isHoveredRef = useRef(false);
+  const isMouseMovingRef = useRef(false);
 
   // Dynamic magnetic tracking variables
   const hoveredElRef = useRef<HTMLElement | null>(null);
@@ -188,6 +189,8 @@ export default function CustomCursor() {
       }
     };
 
+    let mouseStopTimer: any = null;
+
     const moveCursor = (e: MouseEvent) => {
       const x = e.clientX;
       const y = e.clientY;
@@ -208,6 +211,13 @@ export default function CustomCursor() {
         setIsVisible(true);
         isVisibleRef.current = true;
       }
+
+      isMouseMovingRef.current = true;
+      requestTick();
+      clearTimeout(mouseStopTimer);
+      mouseStopTimer = setTimeout(() => {
+        isMouseMovingRef.current = false;
+      }, 800);
 
       // Check document elements for interactive components
       const target = e.target as HTMLElement;
@@ -593,8 +603,6 @@ export default function CustomCursor() {
         cursorRef.current.style.marginTop = `${-circleHeight.current / 2}px`;
       }
 
-
-
       if (backlightRef.current) {
         backlightRef.current.style.transform = `translate3d(${currentX.current}px, ${currentY.current}px, 0)`;
       }
@@ -603,12 +611,18 @@ export default function CustomCursor() {
         tooltipRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0)`;
       }
 
-
-
-      animationId = requestAnimationFrame(tick);
+      // Only schedule next frame if mouse is moving or particles/ripples/trails are active
+      const hasActiveParticles = particles.current.length > 0 || ripples.current.length > 0 || trailPoints.current.length > 0;
+      const isSettling = Math.abs(mouseX.current - currentX.current) > 0.1 || Math.abs(mouseY.current - currentY.current) > 0.1;
+      if (isMouseMovingRef.current || hasActiveParticles || isSettling) {
+        animationId = requestAnimationFrame(tick);
+      }
     };
 
-    animationId = requestAnimationFrame(tick);
+    const requestTick = () => {
+      cancelAnimationFrame(animationId);
+      animationId = requestAnimationFrame(tick);
+    };
 
     return () => {
       cancelAnimationFrame(animationId);
