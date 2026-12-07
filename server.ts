@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import crypto from "crypto";
 import { createRequire } from "module";
+import mysql from "mysql2/promise";
 import dotenv from "dotenv";
 import { Readable } from "stream";
 import { GoogleGenAI, Type } from "@google/genai";
@@ -75,6 +76,87 @@ interface JsonDbState {
 let sqliteDb: any = null;
 let sqliteChecked = false;
 let sqliteAvailable = false;
+
+let mysqlPool: mysql.Pool | null = null;
+let mysqlInitPromise: Promise<mysql.Pool | null> | null = null;
+
+function isMysqlConfigured(): boolean {
+  return Boolean(process.env.DB_HOST && process.env.DB_USER && process.env.DB_NAME);
+}
+
+async function getMysqlPool(): Promise<mysql.Pool | null> {
+  if (!isMysqlConfigured()) return null;
+  if (mysqlPool) return mysqlPool;
+  if (!mysqlInitPromise) {
+    mysqlInitPromise = (async () => {
+      try {
+        const pool = mysql.createPool({
+          host: process.env.DB_HOST,
+          port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : 3306,
+          user: process.env.DB_USER,
+          password: process.env.DB_PASSWORD || "",
+          database: process.env.DB_NAME,
+          waitForConnections: true,
+          connectionLimit: 10,
+        });
+
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS form_submissions (
+            id VARCHAR(64) PRIMARY KEY,
+            form_type VARCHAR(50) NOT NULL,
+            created_at VARCHAR(40) NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'new',
+            notes TEXT,
+            email_sent TINYINT(1) NOT NULL DEFAULT 0,
+            contact_name VARCHAR(255) NOT NULL DEFAULT '',
+            contact_email VARCHAR(255) NOT NULL DEFAULT '',
+            contact_phone VARCHAR(100) NOT NULL DEFAULT '',
+            summary VARCHAR(500) NOT NULL DEFAULT '',
+            payload_json LONGTEXT NOT NULL,
+            cv_stored_file VARCHAR(255) NOT NULL DEFAULT '',
+            cv_file_url VARCHAR(500) NOT NULL DEFAULT '',
+            cv_pdf_base64 MEDIUMTEXT,
+            INDEX idx_submissions_form_type (form_type),
+            INDEX idx_submissions_status (status),
+            INDEX idx_submissions_created_at (created_at)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS admin_users (
+            id VARCHAR(64) PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            email VARCHAR(255) NOT NULL UNIQUE,
+            password_hash VARCHAR(255) NOT NULL,
+            role VARCHAR(30) NOT NULL DEFAULT 'editor',
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at VARCHAR(40) NOT NULL,
+            last_login_at VARCHAR(40) NOT NULL DEFAULT ''
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS admin_sessions (
+            token VARCHAR(128) PRIMARY KEY,
+            user_id VARCHAR(64) NOT NULL,
+            created_at VARCHAR(40) NOT NULL,
+            expires_at VARCHAR(40) NOT NULL,
+            INDEX idx_sessions_user_id (user_id)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `);
+
+        mysqlPool = pool;
+        console.log(`[DB] Connected to MySQL (${process.env.DB_HOST}/${process.env.DB_NAME}).`);
+        return pool;
+      } catch (err) {
+        console.error("[DB] MySQL connection/init failed, falling back to local DB:", err instanceof Error ? err.message : err);
+        mysqlInitPromise = null;
+        return null;
+      }
+    })();
+  }
+  return mysqlInitPromise;
+}
 
 function ensureDataDirs() {
   if (!fs.existsSync(CMS_DATA_DIR)) {
@@ -226,19 +308,21 @@ function mapDbRowToRecord(row: any): FormSubmissionRecord {
   };
 }
 
-function saveSubmission(formType: string, rawData: Record<string, any>, emailSent: boolean): FormSubmissionRecord {
+async function saveSubmission(formType: string, rawData: Record<string, any>, emailSent: boolean): Promise<FormSubmissionRecord> {
   ensureDataDirs();
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
   const storedData: Record<string, any> = { ...rawData };
+  let pdfBase64ForDb = "";
 
-  // Save uploaded PDF CV to disk instead of storing large base64 in DB
+  // Save uploaded PDF CV to disk (and keep base64 for MySQL sync across local & live)
   if (storedData.cvFileName && storedData.cvFileData && typeof storedData.cvFileData === "string") {
     const safeName = path.basename(String(storedData.cvFileName)).replace(/[^a-zA-Z0-9._-]/g, "_");
     const savedFilename = `${id}-${safeName}`;
     const base64Content = storedData.cvFileData.includes(",")
       ? storedData.cvFileData.split(",")[1]
       : storedData.cvFileData;
+    pdfBase64ForDb = base64Content;
     try {
       fs.writeFileSync(path.join(CMS_UPLOADS_DIR, savedFilename), Buffer.from(base64Content, "base64"));
       storedData.cvStoredFile = savedFilename;
@@ -258,6 +342,31 @@ function saveSubmission(formType: string, rawData: Record<string, any>, emailSen
     emailSent,
     data: storedData,
   };
+
+  const pool = await getMysqlPool();
+  if (pool) {
+    const meta = extractSubmissionMeta(formType, storedData);
+    await pool.query(
+      `INSERT INTO form_submissions
+       (id, form_type, created_at, status, notes, email_sent, contact_name, contact_email, contact_phone, summary, payload_json, cv_stored_file, cv_file_url, cv_pdf_base64)
+       VALUES (?, ?, ?, 'new', '', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        formType,
+        createdAt,
+        emailSent ? 1 : 0,
+        meta.contactName,
+        meta.contactEmail,
+        meta.contactPhone,
+        meta.summary,
+        JSON.stringify(storedData),
+        String(storedData.cvStoredFile || ""),
+        String(storedData.cvFileUrl || ""),
+        pdfBase64ForDb || null,
+      ]
+    );
+    return record;
+  }
 
   const db = getSqliteDb();
   if (db) {
@@ -303,10 +412,20 @@ function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, hashBuf);
 }
 
-function createSessionToken(userId: string): string {
+async function createSessionToken(userId: string): Promise<string> {
   const token = crypto.randomBytes(32).toString("hex");
   const now = new Date();
   const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  const pool = await getMysqlPool();
+  if (pool) {
+    await pool.query(
+      "INSERT INTO admin_sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+      [token, userId, now.toISOString(), expires.toISOString()]
+    );
+    return token;
+  }
+
   const db = getSqliteDb();
   if (db) {
     db.prepare(
@@ -325,12 +444,30 @@ function createSessionToken(userId: string): string {
   return token;
 }
 
-function getAuthenticatedUser(req: express.Request) {
+async function getAuthenticatedUser(req: express.Request) {
   const authHeader = req.headers.authorization || "";
   const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   const queryToken = typeof req.query.token === "string" ? req.query.token.trim() : "";
   const token = bearerToken || queryToken;
   if (!token) return null;
+
+  const pool = await getMysqlPool();
+  if (pool) {
+    const [rows] = await pool.query(
+      `SELECT u.id, u.name, u.email, u.role, u.is_active, s.expires_at
+       FROM admin_sessions s
+       JOIN admin_users u ON u.id = s.user_id
+       WHERE s.token = ?`,
+      [token]
+    );
+    const row = (rows as any[])[0];
+    if (!row) return null;
+    if (!row.is_active || new Date(row.expires_at).getTime() < Date.now()) {
+      await pool.query("DELETE FROM admin_sessions WHERE token = ?", [token]);
+      return null;
+    }
+    return { id: row.id, name: row.name, email: row.email, role: row.role, token };
+  }
 
   const db = getSqliteDb();
   if (db) {
@@ -365,13 +502,17 @@ function getAuthenticatedUser(req: express.Request) {
   return { id: user.id, name: user.name, email: user.email, role: user.role, token };
 }
 
-function requireAdminAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: "Unauthorized. Please log in." });
+async function requireAdminAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
+  try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: "Unauthorized. Please log in." });
+    }
+    (req as any).adminUser = user;
+    next();
+  } catch (err: any) {
+    return res.status(500).json({ error: "Auth error", message: err.message });
   }
-  (req as any).adminUser = user;
-  next();
 }
 
 interface EmailAttachment {
@@ -1056,7 +1197,7 @@ Project Description:
     }
 
     const emailResult = await sendNotificationEmail(subject, htmlContent, plainText, attachments);
-    const savedRecord = saveSubmission(formType, data, Boolean((emailResult as any)?.sent));
+    const savedRecord = await saveSubmission(formType, data, Boolean((emailResult as any)?.sent));
     return res.json({ success: true, emailResult, submissionId: savedRecord.id });
   } catch (error: any) {
     console.error("Form submission handling error:", error);
@@ -1065,13 +1206,20 @@ Project Description:
 });
 
 // Admin Auth API: Check current session
-app.get("/api/admin/auth/me", (req, res) => {
+app.get("/api/admin/auth/me", async (req, res) => {
   try {
-    const db = getSqliteDb();
-    const userCount = db
-      ? (db.prepare("SELECT COUNT(*) as cnt FROM admin_users").get() as { cnt: number }).cnt
-      : readJsonDb().users.length;
-    const user = getAuthenticatedUser(req);
+    const pool = await getMysqlPool();
+    let userCount = 0;
+    if (pool) {
+      const [rows] = await pool.query("SELECT COUNT(*) as cnt FROM admin_users");
+      userCount = Number((rows as any[])[0]?.cnt || 0);
+    } else {
+      const db = getSqliteDb();
+      userCount = db
+        ? (db.prepare("SELECT COUNT(*) as cnt FROM admin_users").get() as { cnt: number }).cnt
+        : readJsonDb().users.length;
+    }
+    const user = await getAuthenticatedUser(req);
     if (!user) {
       return res.json({ authenticated: false, hasUsers: userCount > 0 });
     }
@@ -1086,7 +1234,7 @@ app.get("/api/admin/auth/me", (req, res) => {
 });
 
 // Admin Auth API: Signup
-app.post("/api/admin/auth/signup", (req, res) => {
+app.post("/api/admin/auth/signup", async (req, res) => {
   try {
     const { name, email, password } = req.body || {};
     const cleanName = String(name || "").trim();
@@ -1097,42 +1245,57 @@ app.post("/api/admin/auth/signup", (req, res) => {
       return res.status(400).json({ error: "Name, valid email, and password (min 6 chars) are required." });
     }
 
-    const db = getSqliteDb();
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     let role = "editor";
 
-    if (db) {
-      const existing = db.prepare("SELECT id FROM admin_users WHERE email = ?").get(cleanEmail);
-      if (existing) {
+    const pool = await getMysqlPool();
+    if (pool) {
+      const [existingRows] = await pool.query("SELECT id FROM admin_users WHERE email = ?", [cleanEmail]);
+      if ((existingRows as any[]).length > 0) {
         return res.status(409).json({ error: "An account with this email already exists." });
       }
-      const countRow = db.prepare("SELECT COUNT(*) as cnt FROM admin_users").get() as { cnt: number };
-      role = countRow.cnt === 0 ? "admin" : "editor";
-      db.prepare(
+      const [cntRows] = await pool.query("SELECT COUNT(*) as cnt FROM admin_users");
+      role = Number((cntRows as any[])[0]?.cnt || 0) === 0 ? "admin" : "editor";
+      await pool.query(
         `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, created_at, last_login_at)
-         VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
-      ).run(id, cleanName, cleanEmail, hashPassword(cleanPassword), role, now, now);
+         VALUES (?, ?, ?, ?, ?, 1, ?, ?)`,
+        [id, cleanName, cleanEmail, hashPassword(cleanPassword), role, now, now]
+      );
     } else {
-      const state = readJsonDb();
-      if (state.users.some((u) => u.email === cleanEmail)) {
-        return res.status(409).json({ error: "An account with this email already exists." });
+      const db = getSqliteDb();
+      if (db) {
+        const existing = db.prepare("SELECT id FROM admin_users WHERE email = ?").get(cleanEmail);
+        if (existing) {
+          return res.status(409).json({ error: "An account with this email already exists." });
+        }
+        const countRow = db.prepare("SELECT COUNT(*) as cnt FROM admin_users").get() as { cnt: number };
+        role = countRow.cnt === 0 ? "admin" : "editor";
+        db.prepare(
+          `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
+        ).run(id, cleanName, cleanEmail, hashPassword(cleanPassword), role, now, now);
+      } else {
+        const state = readJsonDb();
+        if (state.users.some((u) => u.email === cleanEmail)) {
+          return res.status(409).json({ error: "An account with this email already exists." });
+        }
+        role = state.users.length === 0 ? "admin" : "editor";
+        state.users.unshift({
+          id,
+          name: cleanName,
+          email: cleanEmail,
+          password_hash: hashPassword(cleanPassword),
+          role,
+          is_active: 1,
+          created_at: now,
+          last_login_at: now,
+        });
+        writeJsonDb(state);
       }
-      role = state.users.length === 0 ? "admin" : "editor";
-      state.users.unshift({
-        id,
-        name: cleanName,
-        email: cleanEmail,
-        password_hash: hashPassword(cleanPassword),
-        role,
-        is_active: 1,
-        created_at: now,
-        last_login_at: now,
-      });
-      writeJsonDb(state);
     }
 
-    const token = createSessionToken(id);
+    const token = await createSessionToken(id);
     return res.json({
       success: true,
       token,
@@ -1144,7 +1307,7 @@ app.post("/api/admin/auth/signup", (req, res) => {
 });
 
 // Admin Auth API: Login
-app.post("/api/admin/auth/login", (req, res) => {
+app.post("/api/admin/auth/login", async (req, res) => {
   try {
     const { email, password } = req.body || {};
     const cleanEmail = String(email || "").trim().toLowerCase();
@@ -1154,10 +1317,17 @@ app.post("/api/admin/auth/login", (req, res) => {
       return res.status(400).json({ error: "Email and password are required." });
     }
 
-    const db = getSqliteDb();
+    const pool = await getMysqlPool();
+    const db = pool ? null : getSqliteDb();
     let userRow: AdminUserRow | undefined;
 
-    if (db) {
+    if (pool) {
+      const [rows] = await pool.query(
+        "SELECT id, name, email, password_hash, role, is_active, created_at, last_login_at FROM admin_users WHERE email = ?",
+        [cleanEmail]
+      );
+      userRow = (rows as AdminUserRow[])[0];
+    } else if (db) {
       userRow = db
         .prepare("SELECT id, name, email, password_hash, role, is_active, created_at, last_login_at FROM admin_users WHERE email = ?")
         .get(cleanEmail) as AdminUserRow | undefined;
@@ -1173,7 +1343,9 @@ app.post("/api/admin/auth/login", (req, res) => {
     }
 
     const now = new Date().toISOString();
-    if (db) {
+    if (pool) {
+      await pool.query("UPDATE admin_users SET last_login_at = ? WHERE id = ?", [now, userRow.id]);
+    } else if (db) {
       db.prepare("UPDATE admin_users SET last_login_at = ? WHERE id = ?").run(now, userRow.id);
     } else {
       const state = readJsonDb();
@@ -1182,7 +1354,7 @@ app.post("/api/admin/auth/login", (req, res) => {
       writeJsonDb(state);
     }
 
-    const token = createSessionToken(userRow.id);
+    const token = await createSessionToken(userRow.id);
     return res.json({
       success: true,
       token,
@@ -1194,17 +1366,22 @@ app.post("/api/admin/auth/login", (req, res) => {
 });
 
 // Admin Auth API: Logout
-app.post("/api/admin/auth/logout", (req, res) => {
+app.post("/api/admin/auth/logout", async (req, res) => {
   try {
-    const user = getAuthenticatedUser(req);
+    const user = await getAuthenticatedUser(req);
     if (user?.token) {
-      const db = getSqliteDb();
-      if (db) {
-        db.prepare("DELETE FROM admin_sessions WHERE token = ?").run(user.token);
+      const pool = await getMysqlPool();
+      if (pool) {
+        await pool.query("DELETE FROM admin_sessions WHERE token = ?", [user.token]);
       } else {
-        const state = readJsonDb();
-        state.sessions = state.sessions.filter((s) => s.token !== user.token);
-        writeJsonDb(state);
+        const db = getSqliteDb();
+        if (db) {
+          db.prepare("DELETE FROM admin_sessions WHERE token = ?").run(user.token);
+        } else {
+          const state = readJsonDb();
+          state.sessions = state.sessions.filter((s) => s.token !== user.token);
+          writeJsonDb(state);
+        }
       }
     }
     return res.json({ success: true });
@@ -1214,12 +1391,21 @@ app.post("/api/admin/auth/logout", (req, res) => {
 });
 
 // Admin User Management API: List users
-app.get("/api/admin/users", requireAdminAuth, (_req, res) => {
+app.get("/api/admin/users", requireAdminAuth, async (_req, res) => {
   try {
-    const db = getSqliteDb();
-    const rawRows = db
-      ? db.prepare("SELECT id, name, email, role, is_active, created_at, last_login_at FROM admin_users ORDER BY created_at DESC").all()
-      : readJsonDb().users;
+    const pool = await getMysqlPool();
+    let rawRows: any[] = [];
+    if (pool) {
+      const [rows] = await pool.query(
+        "SELECT id, name, email, role, is_active, created_at, last_login_at FROM admin_users ORDER BY created_at DESC"
+      );
+      rawRows = rows as any[];
+    } else {
+      const db = getSqliteDb();
+      rawRows = db
+        ? db.prepare("SELECT id, name, email, role, is_active, created_at, last_login_at FROM admin_users ORDER BY created_at DESC").all()
+        : readJsonDb().users;
+    }
     const rows = rawRows.map((u: any) => ({
       id: u.id,
       name: u.name,
@@ -1236,7 +1422,7 @@ app.get("/api/admin/users", requireAdminAuth, (_req, res) => {
 });
 
 // Admin User Management API: Create user
-app.post("/api/admin/users", requireAdminAuth, (req, res) => {
+app.post("/api/admin/users", requireAdminAuth, async (req, res) => {
   try {
     const currentUser = (req as any).adminUser;
     if (currentUser.role !== "admin") {
@@ -1252,35 +1438,48 @@ app.post("/api/admin/users", requireAdminAuth, (req, res) => {
       return res.status(400).json({ error: "Name, valid email, and password (min 6 chars) are required." });
     }
 
-    const db = getSqliteDb();
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    const pool = await getMysqlPool();
 
-    if (db) {
-      const existing = db.prepare("SELECT id FROM admin_users WHERE email = ?").get(cleanEmail);
-      if (existing) {
+    if (pool) {
+      const [existing] = await pool.query("SELECT id FROM admin_users WHERE email = ?", [cleanEmail]);
+      if ((existing as any[]).length > 0) {
         return res.status(409).json({ error: "Email already exists." });
       }
-      db.prepare(
+      await pool.query(
         `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, created_at, last_login_at)
-         VALUES (?, ?, ?, ?, ?, 1, ?, '')`
-      ).run(id, cleanName, cleanEmail, hashPassword(cleanPassword), cleanRole, now);
+         VALUES (?, ?, ?, ?, ?, 1, ?, '')`,
+        [id, cleanName, cleanEmail, hashPassword(cleanPassword), cleanRole, now]
+      );
     } else {
-      const state = readJsonDb();
-      if (state.users.some((u) => u.email === cleanEmail)) {
-        return res.status(409).json({ error: "Email already exists." });
+      const db = getSqliteDb();
+      if (db) {
+        const existing = db.prepare("SELECT id FROM admin_users WHERE email = ?").get(cleanEmail);
+        if (existing) {
+          return res.status(409).json({ error: "Email already exists." });
+        }
+        db.prepare(
+          `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, 1, ?, '')`
+        ).run(id, cleanName, cleanEmail, hashPassword(cleanPassword), cleanRole, now);
+      } else {
+        const state = readJsonDb();
+        if (state.users.some((u) => u.email === cleanEmail)) {
+          return res.status(409).json({ error: "Email already exists." });
+        }
+        state.users.unshift({
+          id,
+          name: cleanName,
+          email: cleanEmail,
+          password_hash: hashPassword(cleanPassword),
+          role: cleanRole,
+          is_active: 1,
+          created_at: now,
+          last_login_at: "",
+        });
+        writeJsonDb(state);
       }
-      state.users.unshift({
-        id,
-        name: cleanName,
-        email: cleanEmail,
-        password_hash: hashPassword(cleanPassword),
-        role: cleanRole,
-        is_active: 1,
-        created_at: now,
-        last_login_at: "",
-      });
-      writeJsonDb(state);
     }
 
     return res.json({
@@ -1293,7 +1492,7 @@ app.post("/api/admin/users", requireAdminAuth, (req, res) => {
 });
 
 // Admin User Management API: Update user role / active status / name
-app.patch("/api/admin/users/:id", requireAdminAuth, (req, res) => {
+app.patch("/api/admin/users/:id", requireAdminAuth, async (req, res) => {
   try {
     const currentUser = (req as any).adminUser;
     if (currentUser.role !== "admin") {
@@ -1301,6 +1500,42 @@ app.patch("/api/admin/users/:id", requireAdminAuth, (req, res) => {
     }
     const { id } = req.params;
     const { name, role, isActive, password } = req.body || {};
+
+    const pool = await getMysqlPool();
+    if (pool) {
+      const [rows] = await pool.query("SELECT * FROM admin_users WHERE id = ?", [id]);
+      const existing = (rows as any[])[0];
+      if (!existing) {
+        return res.status(404).json({ error: "User not found." });
+      }
+      const nextName = typeof name === "string" && name.trim() ? name.trim() : existing.name;
+      const nextRole = role && ["admin", "editor", "viewer"].includes(role) ? role : existing.role;
+      const nextActive = typeof isActive === "boolean" ? (isActive ? 1 : 0) : existing.is_active;
+      const nextHash = typeof password === "string" && password.length >= 6 ? hashPassword(password) : existing.password_hash;
+
+      if (id === currentUser.id && nextActive === 0) {
+        return res.status(400).json({ error: "You cannot disable your own account." });
+      }
+      await pool.query(
+        "UPDATE admin_users SET name = ?, role = ?, is_active = ?, password_hash = ? WHERE id = ?",
+        [nextName, nextRole, nextActive, nextHash, id]
+      );
+      if (!nextActive) {
+        await pool.query("DELETE FROM admin_sessions WHERE user_id = ?", [id]);
+      }
+      return res.json({
+        success: true,
+        user: {
+          id,
+          name: nextName,
+          email: existing.email,
+          role: nextRole,
+          isActive: Boolean(nextActive),
+          createdAt: existing.created_at,
+          lastLoginAt: existing.last_login_at,
+        },
+      });
+    }
 
     const db = getSqliteDb();
     if (db) {
@@ -1378,7 +1613,7 @@ app.patch("/api/admin/users/:id", requireAdminAuth, (req, res) => {
 });
 
 // Admin User Management API: Delete user
-app.delete("/api/admin/users/:id", requireAdminAuth, (req, res) => {
+app.delete("/api/admin/users/:id", requireAdminAuth, async (req, res) => {
   try {
     const currentUser = (req as any).adminUser;
     if (currentUser.role !== "admin") {
@@ -1388,6 +1623,17 @@ app.delete("/api/admin/users/:id", requireAdminAuth, (req, res) => {
     if (id === currentUser.id) {
       return res.status(400).json({ error: "You cannot delete your own account." });
     }
+    const pool = await getMysqlPool();
+    if (pool) {
+      const [rows] = await pool.query("SELECT id FROM admin_users WHERE id = ?", [id]);
+      if ((rows as any[]).length === 0) {
+        return res.status(404).json({ error: "User not found." });
+      }
+      await pool.query("DELETE FROM admin_sessions WHERE user_id = ?", [id]);
+      await pool.query("DELETE FROM admin_users WHERE id = ?", [id]);
+      return res.json({ success: true });
+    }
+
     const db = getSqliteDb();
     if (db) {
       const existing = db.prepare("SELECT id FROM admin_users WHERE id = ?").get(id);
@@ -1412,11 +1658,31 @@ app.delete("/api/admin/users/:id", requireAdminAuth, (req, res) => {
 });
 
 // Admin & CMS API: List all saved form submissions
-app.get(["/api/admin/submissions", "/api/cms/submissions"], requireAdminAuth, (req, res) => {
+app.get(["/api/admin/submissions", "/api/cms/submissions"], requireAdminAuth, async (req, res) => {
   try {
-    const db = getSqliteDb();
     const { formType, status } = req.query;
+    const pool = await getMysqlPool();
 
+    if (pool) {
+      const clauses: string[] = [];
+      const params: any[] = [];
+      if (formType && typeof formType === "string" && formType !== "all") {
+        clauses.push("form_type = ?");
+        params.push(formType);
+      }
+      if (status && typeof status === "string" && status !== "all") {
+        clauses.push("status = ?");
+        params.push(status);
+      }
+      const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+      const [rows] = await pool.query(
+        `SELECT id, form_type, created_at, status, notes, email_sent, payload_json FROM form_submissions ${where} ORDER BY created_at DESC`,
+        params
+      );
+      return res.json({ submissions: (rows as any[]).map(mapDbRowToRecord), database: "mysql" });
+    }
+
+    const db = getSqliteDb();
     if (db) {
       const clauses: string[] = [];
       const params: any[] = [];
@@ -1447,12 +1713,29 @@ app.get(["/api/admin/submissions", "/api/cms/submissions"], requireAdminAuth, (r
 });
 
 // Admin & CMS API: Update submission status or notes
-app.patch(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdminAuth, (req, res) => {
+app.patch(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const { status, notes } = req.body || {};
-    const db = getSqliteDb();
+    const pool = await getMysqlPool();
 
+    if (pool) {
+      const [rows] = await pool.query("SELECT * FROM form_submissions WHERE id = ?", [id]);
+      const existing = (rows as any[])[0];
+      if (!existing) {
+        return res.status(404).json({ error: "Submission not found" });
+      }
+      const nextStatus = status && ["new", "reviewed", "archived"].includes(status) ? status : existing.status;
+      const nextNotes = typeof notes === "string" ? notes : existing.notes;
+      await pool.query("UPDATE form_submissions SET status = ?, notes = ? WHERE id = ?", [nextStatus, nextNotes, id]);
+      const [updatedRows] = await pool.query(
+        "SELECT id, form_type, created_at, status, notes, email_sent, payload_json FROM form_submissions WHERE id = ?",
+        [id]
+      );
+      return res.json({ success: true, submission: mapDbRowToRecord((updatedRows as any[])[0]) });
+    }
+
+    const db = getSqliteDb();
     if (db) {
       const existing = db.prepare("SELECT * FROM form_submissions WHERE id = ?").get(id);
       if (!existing) {
@@ -1484,11 +1767,26 @@ app.patch(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdm
 });
 
 // Admin & CMS API: Delete a submission (and its uploaded PDF if present)
-app.delete(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdminAuth, (req, res) => {
+app.delete(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const db = getSqliteDb();
+    const pool = await getMysqlPool();
 
+    if (pool) {
+      const [rows] = await pool.query("SELECT cv_stored_file FROM form_submissions WHERE id = ?", [id]);
+      const existing = (rows as any[])[0];
+      if (!existing) {
+        return res.status(404).json({ error: "Submission not found" });
+      }
+      if (existing.cv_stored_file) {
+        const filePath = path.join(CMS_UPLOADS_DIR, path.basename(existing.cv_stored_file));
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }
+      await pool.query("DELETE FROM form_submissions WHERE id = ?", [id]);
+      return res.json({ success: true });
+    }
+
+    const db = getSqliteDb();
     if (db) {
       const existing = db.prepare("SELECT cv_stored_file FROM form_submissions WHERE id = ?").get(id) as
         | { cv_stored_file?: string }
@@ -1521,17 +1819,30 @@ app.delete(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAd
   }
 });
 
-// Admin & CMS API: Serve uploaded PDF CVs safely
-app.get(["/api/admin/uploads/:filename", "/api/cms/uploads/:filename"], requireAdminAuth, (req, res) => {
+// Admin & CMS API: Serve uploaded PDF CVs safely (disk first, then MySQL fallback for local/live sync)
+app.get(["/api/admin/uploads/:filename", "/api/cms/uploads/:filename"], requireAdminAuth, async (req, res) => {
   try {
     const safeFilename = path.basename(req.params.filename);
     const filePath = path.join(CMS_UPLOADS_DIR, safeFilename);
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ error: "File not found" });
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `inline; filename="${safeFilename}"`);
+      return res.sendFile(filePath);
     }
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="${safeFilename}"`);
-    return res.sendFile(filePath);
+    const pool = await getMysqlPool();
+    if (pool) {
+      const [rows] = await pool.query(
+        "SELECT cv_pdf_base64 FROM form_submissions WHERE cv_stored_file = ? LIMIT 1",
+        [safeFilename]
+      );
+      const b64 = (rows as any[])[0]?.cv_pdf_base64;
+      if (b64) {
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `inline; filename="${safeFilename}"`);
+        return res.send(Buffer.from(b64, "base64"));
+      }
+    }
+    return res.status(404).json({ error: "File not found" });
   } catch (error: any) {
     return res.status(500).json({ error: "Failed to serve file", message: error.message });
   }
