@@ -1,7 +1,15 @@
 <?php
 require_once __DIR__ . "/admin/config.php";
 
-function sendSmtpMail(string $toList, string $subject, string $htmlBody, string $replyTo = "", string $bcc = ""): bool {
+function sendSmtpMail(
+    string $toList,
+    string $subject,
+    string $htmlBody,
+    string $replyTo = "",
+    string $bcc = "",
+    string $attachmentName = "",
+    string $attachmentBase64 = ""
+): bool {
     $host = getenv("SMTP_HOST") ?: ($_ENV["SMTP_HOST"] ?? "");
     $port = (int)(getenv("SMTP_PORT") ?: ($_ENV["SMTP_PORT"] ?? 587));
     $user = getenv("SMTP_USER") ?: ($_ENV["SMTP_USER"] ?? "");
@@ -67,9 +75,27 @@ function sendSmtpMail(string $toList, string $subject, string $htmlBody, string 
     }
     $headers .= "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n";
     $headers .= "MIME-Version: 1.0\r\n";
-    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
 
-    $dataRes = $cmd($headers . "\r\n" . $htmlBody . "\r\n.");
+    if ($attachmentName !== "" && $attachmentBase64 !== "") {
+        $boundary = "----=_Thirty9_" . bin2hex(random_bytes(8));
+        $headers .= "Content-Type: multipart/mixed; boundary=\"{$boundary}\"\r\n";
+        $safeAttName = basename($attachmentName);
+        $body = "--{$boundary}\r\n";
+        $body .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $body .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+        $body .= $htmlBody . "\r\n\r\n";
+        $body .= "--{$boundary}\r\n";
+        $body .= "Content-Type: application/pdf; name=\"{$safeAttName}\"\r\n";
+        $body .= "Content-Transfer-Encoding: base64\r\n";
+        $body .= "Content-Disposition: attachment; filename=\"{$safeAttName}\"\r\n\r\n";
+        $body .= chunk_split($attachmentBase64) . "\r\n";
+        $body .= "--{$boundary}--\r\n";
+    } else {
+        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $body = $htmlBody;
+    }
+
+    $dataRes = $cmd($headers . "\r\n" . $body . "\r\n.");
     $cmd("QUIT");
     fclose($fp);
     return strpos($dataRes, "250") !== false;
@@ -174,7 +200,16 @@ try {
     </div>";
 
     $to = "harsh@thirty9studio.com, info@thirty9studio.com";
-    $emailSent = sendSmtpMail($to, $subject, $adminHtml, $contactEmail, "mayur.thirty9studio@gmail.com") ? 1 : 0;
+    $attName = !empty($storedData["cvFileName"]) ? (string)$storedData["cvFileName"] : $cvStoredFile;
+    $emailSent = sendSmtpMail(
+        $to,
+        $subject,
+        $adminHtml,
+        $contactEmail,
+        "mayur.thirty9studio@gmail.com",
+        $cvPdfBase64 ? $attName : "",
+        $cvPdfBase64 ?: ""
+    ) ? 1 : 0;
 
     // Send User Confirmation Premium HTML email
     if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
