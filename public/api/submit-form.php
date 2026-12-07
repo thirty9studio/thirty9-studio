@@ -63,40 +63,104 @@ try {
         $subject = "[Newsletter] New Subscription: {$contactEmail}";
     }
 
-    // Build branded HTML email
+    // Build Admin Premium HTML email
     $rowsHtml = "";
     foreach ($storedData as $k => $v) {
         if ($k === "cvStoredFile" || $k === "cvFileUrl" || $v === "" || $v === null) continue;
         $label = htmlspecialchars(ucwords(preg_replace("/([A-Z])/", " $1", (string)$k)), ENT_QUOTES, "UTF-8");
-        $val = htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8");
-        $rowsHtml .= "<tr><td style=\"padding:8px 0;color:#71717a;width:160px;font-family:monospace;text-transform:uppercase;font-size:11px;font-weight:bold;\">{$label}</td><td style=\"padding:8px 0;color:#ffffff;\">{$val}</td></tr>";
+        $val = nl2br(htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"));
+        $rowsHtml .= "<tr>
+          <td style=\"padding:12px 14px;border-bottom:1px solid #18181b;color:#71717a;width:165px;font-family:monospace;text-transform:uppercase;font-size:10px;letter-spacing:1.2px;font-weight:700;vertical-align:top;\">{$label}</td>
+          <td style=\"padding:12px 14px;border-bottom:1px solid #18181b;color:#f4f4f5;font-size:13px;line-height:1.5;\">{$val}</td>
+        </tr>";
     }
     if ($cvStoredFile !== "") {
         $safeFile = htmlspecialchars($cvStoredFile, ENT_QUOTES, "UTF-8");
-        $rowsHtml .= "<tr><td style=\"padding:8px 0;color:#71717a;font-family:monospace;text-transform:uppercase;font-size:11px;font-weight:bold;\">CV Document</td><td style=\"padding:8px 0;color:#e9262a;font-family:monospace;\">PDF Uploaded: {$safeFile} (view in Admin Dashboard)</td></tr>";
+        $rowsHtml .= "<tr>
+          <td style=\"padding:12px 14px;border-bottom:1px solid #18181b;color:#71717a;font-family:monospace;text-transform:uppercase;font-size:10px;letter-spacing:1.2px;font-weight:700;\">CV Document</td>
+          <td style=\"padding:12px 14px;border-bottom:1px solid #18181b;color:#e9262a;font-family:monospace;font-size:12px;font-weight:700;\">PDF Uploaded: {$safeFile} (View in Admin Dashboard)</td>
+        </tr>";
     }
 
     $safeType = htmlspecialchars(strtoupper($formType), ENT_QUOTES, "UTF-8");
-    $htmlBody = "
-    <div style=\"background-color:#000000;color:#d4d4d8;font-family:sans-serif;padding:30px;max-width:600px;border:1px solid #1f1f23;border-top:3px solid #e9262a;\">
-      <div style=\"text-align:center;border-bottom:1px solid #1f1f23;padding-bottom:20px;margin-bottom:25px;\">
-        <h1 style=\"color:#ffffff;font-size:20px;font-weight:900;margin:0;text-transform:uppercase;letter-spacing:2px;\">Thirty9 Studio</h1>
-        <p style=\"color:#e9262a;font-family:monospace;font-size:10px;margin:5px 0 0 0;letter-spacing:3px;font-weight:bold;\">{$safeType} // NEW SUBMISSION</p>
-      </div>
-      <table style=\"width:100%;border-collapse:collapse;font-size:13px;\">{$rowsHtml}</table>
-      <div style=\"margin-top:30px;border-top:1px solid #1f1f23;padding-top:15px;font-family:monospace;font-size:9px;color:#52525b;text-align:center;text-transform:uppercase;letter-spacing:1px;\">
-        Thirty9 Studio // Automated Intake System
+    $adminHtml = "
+    <div style=\"background-color:#050507;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;\">
+      <div style=\"max-width:620px;margin:0 auto;background-color:#0c0c0f;border:1px solid #1f1f23;border-top:3px solid #e9262a;border-radius:14px;overflow:hidden;\">
+        <div style=\"padding:28px 30px;border-bottom:1px solid #18181b;text-align:center;\">
+          <div style=\"font-size:11px;font-family:monospace;letter-spacing:3px;color:#e9262a;text-transform:uppercase;font-weight:700;margin-bottom:6px;\">THIRTY9 STUDIO // ADMIN ALERT</div>
+          <h1 style=\"margin:0;color:#ffffff;font-size:20px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;\">{$safeType} SUBMISSION</h1>
+        </div>
+        <div style=\"padding:22px 26px;\">
+          <table style=\"width:100%;border-collapse:collapse;background-color:#070709;border:1px solid #18181b;border-radius:10px;\">{$rowsHtml}</table>
+        </div>
+        <div style=\"padding:18px 26px;background-color:#070709;border-top:1px solid #18181b;text-align:center;font-family:monospace;font-size:10px;color:#71717a;letter-spacing:1px;text-transform:uppercase;\">
+          Thirty9 Studio &bull; Saved in Admin Dashboard &amp; MySQL
+        </div>
       </div>
     </div>";
 
-    // Send notification email via PHP mail()
     $to = "harsh@thirty9studio.com, info@thirty9studio.com";
     $from = getenv("SMTP_FROM") ?: "noreply@thirty9studio.com";
-    $headers = "MIME-Version: 1.0\r\n";
-    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-    $headers .= "From: Thirty9 Studio <{$from}>\r\n";
-    $headers .= "Bcc: mayur.thirty9studio@gmail.com\r\n";
-    $emailSent = @mail($to, $subject, $htmlBody, $headers) ? 1 : 0;
+    $adminHeaders = "MIME-Version: 1.0\r\n";
+    $adminHeaders .= "Content-Type: text/html; charset=UTF-8\r\n";
+    $adminHeaders .= "From: Thirty9 Studio <{$from}>\r\n";
+    if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
+        $adminHeaders .= "Reply-To: {$contactEmail}\r\n";
+    }
+    $adminHeaders .= "Bcc: mayur.thirty9studio@gmail.com\r\n";
+    $emailSent = @mail($to, $subject, $adminHtml, $adminHeaders) ? 1 : 0;
+
+    // Send User Confirmation Premium HTML email
+    if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
+        $safeName = htmlspecialchars($contactName !== "" ? $contactName : "there", ENT_QUOTES, "UTF-8");
+        $userSubject = "We received your {$formType} submission — Thirty9 Studio";
+        $userHeadline = "Thank You for Reaching Out";
+        $userMessage = "We have received your submission and our team will get back to you shortly.";
+
+        if ($formType === "careers") {
+            $userSubject = "Application Received — Thirty9 Studio";
+            $userHeadline = "Application Received";
+            $userMessage = "Thank you for applying to Thirty9 Studio. Our creative directorate has received your dossier and will review your profile soon.";
+        } elseif ($formType === "booking") {
+            $userSubject = "Discovery Call Reserved — Thirty9 Studio";
+            $userHeadline = "Session Reserved";
+            $userMessage = "Your discovery alignment session request has been logged. Our team will send over the calendar invite and meeting link shortly.";
+        } elseif ($formType === "inquiry") {
+            $userSubject = "Project Brief Received — Thirty9 Studio";
+            $userHeadline = "Project Brief Received";
+            $userMessage = "Thank you for sharing your project vision with Thirty9 Studio. Our strategy team is reviewing your brief and will connect with you soon.";
+        } elseif ($formType === "newsletter") {
+            $userSubject = "Welcome to Thirty9 Studio Intelligence";
+            $userHeadline = "Subscription Confirmed";
+            $userMessage = "You are now subscribed to Thirty9 Studio insights, case studies, and design dispatches.";
+        }
+
+        $userHtml = "
+        <div style=\"background-color:#050507;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;\">
+          <div style=\"max-width:600px;margin:0 auto;background-color:#0c0c0f;border:1px solid #1f1f23;border-top:3px solid #e9262a;border-radius:14px;overflow:hidden;\">
+            <div style=\"padding:32px 30px 24px;border-bottom:1px solid #18181b;text-align:center;\">
+              <div style=\"font-size:10px;font-family:monospace;letter-spacing:3px;color:#e9262a;text-transform:uppercase;font-weight:700;margin-bottom:8px;\">THIRTY9 STUDIO</div>
+              <h1 style=\"margin:0;color:#ffffff;font-size:22px;font-weight:900;letter-spacing:1px;text-transform:uppercase;\">{$userHeadline}</h1>
+            </div>
+            <div style=\"padding:28px 30px;color:#d4d4d8;font-size:14px;line-height:1.7;\">
+              <p style=\"margin:0 0 14px 0;color:#ffffff;font-weight:600;\">Hi {$safeName},</p>
+              <p style=\"margin:0 0 22px 0;color:#a1a1aa;\">{$userMessage}</p>
+              <div style=\"text-align:center;padding-top:8px;\">
+                <a href=\"https://thirty9studio.com\" target=\"_blank\" style=\"display:inline-block;padding:12px 26px;background-color:#e9262a;color:#ffffff;text-decoration:none;font-family:monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:8px;\">Explore Thirty9 Studio</a>
+              </div>
+            </div>
+            <div style=\"padding:18px 26px;background-color:#070709;border-top:1px solid #18181b;text-align:center;font-family:monospace;font-size:10px;color:#71717a;letter-spacing:1px;text-transform:uppercase;\">
+              &copy; Thirty9 Studio &bull; Mumbai, India
+            </div>
+          </div>
+        </div>";
+
+        $userHeaders = "MIME-Version: 1.0\r\n";
+        $userHeaders .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $userHeaders .= "From: Thirty9 Studio <{$from}>\r\n";
+        $userHeaders .= "Reply-To: info@thirty9studio.com\r\n";
+        @mail($contactEmail, $userSubject, $userHtml, $userHeaders);
+    }
 
     $stmt = $pdo->prepare("
         INSERT INTO form_submissions
