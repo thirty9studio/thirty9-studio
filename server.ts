@@ -1,5 +1,7 @@
 import express from "express";
 import path from "path";
+import crypto from "crypto";
+import { DatabaseSync } from "node:sqlite";
 import dotenv from "dotenv";
 import { Readable } from "stream";
 import { GoogleGenAI, Type } from "@google/genai";
@@ -27,10 +29,296 @@ if (apiKey) {
   });
 }
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+
+// Admin SQLite Database Setup + Uploaded PDFs
+const CMS_DATA_DIR = path.join(process.cwd(), "data");
+const CMS_UPLOADS_DIR = path.join(CMS_DATA_DIR, "uploads");
+const CMS_DB_FILE = path.join(CMS_DATA_DIR, "thirty9-admin.db");
+const LEGACY_SUBMISSIONS_FILE = path.join(CMS_DATA_DIR, "form-submissions.json");
+
+interface FormSubmissionRecord {
+  id: string;
+  formType: "careers" | "booking" | "newsletter" | "inquiry" | string;
+  createdAt: string;
+  status: "new" | "reviewed" | "archived";
+  notes?: string;
+  emailSent: boolean;
+  data: Record<string, any>;
+}
+
+let adminDb: DatabaseSync | null = null;
+
+function getAdminDb(): DatabaseSync {
+  if (!fs.existsSync(CMS_DATA_DIR)) {
+    fs.mkdirSync(CMS_DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(CMS_UPLOADS_DIR)) {
+    fs.mkdirSync(CMS_UPLOADS_DIR, { recursive: true });
+  }
+  if (!adminDb) {
+    adminDb = new DatabaseSync(CMS_DB_FILE);
+    adminDb.exec(`
+      CREATE TABLE IF NOT EXISTS form_submissions (
+        id TEXT PRIMARY KEY,
+        form_type TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'new',
+        notes TEXT NOT NULL DEFAULT '',
+        email_sent INTEGER NOT NULL DEFAULT 0,
+        contact_name TEXT NOT NULL DEFAULT '',
+        contact_email TEXT NOT NULL DEFAULT '',
+        contact_phone TEXT NOT NULL DEFAULT '',
+        summary TEXT NOT NULL DEFAULT '',
+        payload_json TEXT NOT NULL,
+        cv_stored_file TEXT NOT NULL DEFAULT '',
+        cv_file_url TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX IF NOT EXISTS idx_submissions_form_type ON form_submissions(form_type);
+      CREATE INDEX IF NOT EXISTS idx_submissions_status ON form_submissions(status);
+      CREATE INDEX IF NOT EXISTS idx_submissions_created_at ON form_submissions(created_at DESC);
+
+      CREATE TABLE IF NOT EXISTS admin_users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'editor',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        last_login_at TEXT NOT NULL DEFAULT ''
+      );
+
+      CREATE TABLE IF NOT EXISTS admin_sessions (
+        token TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON admin_sessions(user_id);
+    `);
+
+    // Migrate any legacy JSON entries once if DB is empty
+    const countRow = adminDb.prepare("SELECT COUNT(*) as cnt FROM form_submissions").get() as { cnt: number };
+    if (countRow.cnt === 0 && fs.existsSync(LEGACY_SUBMISSIONS_FILE)) {
+      try {
+        const legacyRaw = fs.readFileSync(LEGACY_SUBMISSIONS_FILE, "utf-8");
+        const legacyItems = JSON.parse(legacyRaw);
+        if (Array.isArray(legacyItems) && legacyItems.length > 0) {
+          const insertStmt = adminDb.prepare(`
+            INSERT OR IGNORE INTO form_submissions
+            (id, form_type, created_at, status, notes, email_sent, contact_name, contact_email, contact_phone, summary, payload_json, cv_stored_file, cv_file_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `);
+          for (const item of legacyItems) {
+            const d = item.data || {};
+            const meta = extractSubmissionMeta(item.formType, d);
+            insertStmt.run(
+              String(item.id || crypto.randomUUID()),
+              String(item.formType || "unknown"),
+              String(item.createdAt || new Date().toISOString()),
+              String(item.status || "new"),
+              String(item.notes || ""),
+              item.emailSent ? 1 : 0,
+              meta.contactName,
+              meta.contactEmail,
+              meta.contactPhone,
+              meta.summary,
+              JSON.stringify(d),
+              String(d.cvStoredFile || ""),
+              String(d.cvFileUrl || "")
+            );
+          }
+          console.log(`[DB] Migrated ${legacyItems.length} legacy form submissions into SQLite.`);
+        }
+      } catch (err) {
+        console.error("[DB] Legacy JSON migration error:", err);
+      }
+    }
+  }
+  return adminDb;
+}
+
+function extractSubmissionMeta(formType: string, d: Record<string, any>) {
+  if (formType === "careers") {
+    return {
+      contactName: `${d.firstName || ""} ${d.lastName || ""}`.trim() || "Candidate",
+      contactEmail: String(d.email || ""),
+      contactPhone: String(d.phone || ""),
+      summary: String(d.position || ""),
+    };
+  }
+  if (formType === "booking") {
+    return {
+      contactName: String(d.clientName || d.companyName || "Client"),
+      contactEmail: String(d.clientEmail || ""),
+      contactPhone: "",
+      summary: `${d.selectedDate || ""} ${d.selectedTime || ""}`.trim() || String(d.callTopic || ""),
+    };
+  }
+  if (formType === "inquiry") {
+    return {
+      contactName: String(d.clientName || d.companyName || "Client"),
+      contactEmail: String(d.clientEmail || ""),
+      contactPhone: String(d.contactNumber || ""),
+      summary: String(d.projectScope || d.companyName || ""),
+    };
+  }
+  return {
+    contactName: "Subscriber",
+    contactEmail: String(d.email || ""),
+    contactPhone: "",
+    summary: "Newsletter Subscription",
+  };
+}
+
+function mapDbRowToRecord(row: any): FormSubmissionRecord {
+  let parsedData: Record<string, any> = {};
+  try {
+    parsedData = JSON.parse(row.payload_json || "{}");
+  } catch {
+    parsedData = {};
+  }
+  return {
+    id: row.id,
+    formType: row.form_type,
+    createdAt: row.created_at,
+    status: row.status,
+    notes: row.notes || "",
+    emailSent: Boolean(row.email_sent),
+    data: parsedData,
+  };
+}
+
+function saveSubmission(formType: string, rawData: Record<string, any>, emailSent: boolean): FormSubmissionRecord {
+  const db = getAdminDb();
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const storedData: Record<string, any> = { ...rawData };
+
+  // Save uploaded PDF CV to disk instead of storing large base64 in SQLite
+  if (storedData.cvFileName && storedData.cvFileData && typeof storedData.cvFileData === "string") {
+    const safeName = path.basename(String(storedData.cvFileName)).replace(/[^a-zA-Z0-9._-]/g, "_");
+    const savedFilename = `${id}-${safeName}`;
+    const base64Content = storedData.cvFileData.includes(",")
+      ? storedData.cvFileData.split(",")[1]
+      : storedData.cvFileData;
+    try {
+      fs.writeFileSync(path.join(CMS_UPLOADS_DIR, savedFilename), Buffer.from(base64Content, "base64"));
+      storedData.cvStoredFile = savedFilename;
+      storedData.cvFileUrl = `/api/admin/uploads/${encodeURIComponent(savedFilename)}`;
+    } catch (err) {
+      console.error("[DB] Error saving uploaded PDF:", err);
+    }
+    delete storedData.cvFileData;
+  }
+
+  const meta = extractSubmissionMeta(formType, storedData);
+  db.prepare(`
+    INSERT INTO form_submissions
+    (id, form_type, created_at, status, notes, email_sent, contact_name, contact_email, contact_phone, summary, payload_json, cv_stored_file, cv_file_url)
+    VALUES (?, ?, ?, 'new', '', ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id,
+    formType,
+    createdAt,
+    emailSent ? 1 : 0,
+    meta.contactName,
+    meta.contactEmail,
+    meta.contactPhone,
+    meta.summary,
+    JSON.stringify(storedData),
+    String(storedData.cvStoredFile || ""),
+    String(storedData.cvFileUrl || "")
+  );
+
+  return {
+    id,
+    formType,
+    createdAt,
+    status: "new",
+    notes: "",
+    emailSent,
+    data: storedData,
+  };
+}
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password: string, storedHash: string): boolean {
+  const [salt, hash] = storedHash.split(":");
+  if (!salt || !hash) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const hashBuf = Buffer.from(hash, "hex");
+  if (derived.length !== hashBuf.length) return false;
+  return crypto.timingSafeEqual(derived, hashBuf);
+}
+
+function createSessionToken(userId: string): string {
+  const db = getAdminDb();
+  const token = crypto.randomBytes(32).toString("hex");
+  const now = new Date();
+  const expires = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  db.prepare(
+    "INSERT INTO admin_sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)"
+  ).run(token, userId, now.toISOString(), expires.toISOString());
+  return token;
+}
+
+function getAuthenticatedUser(req: express.Request) {
+  const authHeader = req.headers.authorization || "";
+  const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const queryToken = typeof req.query.token === "string" ? req.query.token.trim() : "";
+  const token = bearerToken || queryToken;
+  if (!token) return null;
+
+  const db = getAdminDb();
+  const row = db
+    .prepare(
+      `SELECT u.id, u.name, u.email, u.role, u.is_active, s.expires_at
+       FROM admin_sessions s
+       JOIN admin_users u ON u.id = s.user_id
+       WHERE s.token = ?`
+    )
+    .get(token) as
+    | { id: string; name: string; email: string; role: string; is_active: number; expires_at: string }
+    | undefined;
+
+  if (!row) return null;
+  if (!row.is_active || new Date(row.expires_at).getTime() < Date.now()) {
+    db.prepare("DELETE FROM admin_sessions WHERE token = ?").run(token);
+    return null;
+  }
+  return { id: row.id, name: row.name, email: row.email, role: row.role, token };
+}
+
+function requireAdminAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const user = getAuthenticatedUser(req);
+  if (!user) {
+    return res.status(401).json({ error: "Unauthorized. Please log in." });
+  }
+  (req as any).adminUser = user;
+  next();
+}
+
+interface EmailAttachment {
+  filename: string;
+  content: string;
+  encoding?: string;
+  contentType?: string;
+}
 
 // Nodemailer & Logging Notification Helper Functions
-async function sendNotificationEmail(subject: string, htmlContent: string, plainText: string) {
+async function sendNotificationEmail(
+  subject: string,
+  htmlContent: string,
+  plainText: string,
+  attachments?: EmailAttachment[]
+) {
   const smtpHost = process.env.SMTP_HOST;
   const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : undefined;
   const smtpUser = process.env.SMTP_USER;
@@ -58,6 +346,7 @@ async function sendNotificationEmail(subject: string, htmlContent: string, plain
         subject: subject,
         text: plainText,
         html: htmlContent,
+        ...(attachments && attachments.length > 0 ? { attachments } : {}),
       });
 
       console.log(`[SMTP] Email successfully sent: ${info.messageId}`);
@@ -432,9 +721,24 @@ app.post("/api/submit-form", async (req, res) => {
     let subject = "";
     let plainText = "";
     let htmlContent = "";
+    const attachments: EmailAttachment[] = [];
 
     if (formType === "careers") {
-      const { firstName, lastName, email, phone, position, cvLink, portfolioLink, comments } = data;
+      const { firstName, lastName, email, phone, position, cvLink, cvFileName, cvFileData, portfolioLink, comments } = data;
+
+      if (cvFileName && cvFileData && typeof cvFileData === "string") {
+        const base64Content = cvFileData.includes(",") ? cvFileData.split(",")[1] : cvFileData;
+        attachments.push({
+          filename: cvFileName,
+          content: base64Content,
+          encoding: "base64",
+          contentType: "application/pdf",
+        });
+      }
+
+      const cvSummaryText = cvFileName
+        ? `Uploaded PDF: ${cvFileName} (attached)`
+        : (cvLink || "None provided");
       
       subject = `[Careers] Candidate Dossier: ${firstName} ${lastName} (${position})`;
       plainText = `
@@ -444,7 +748,7 @@ Candidate: ${firstName} ${lastName}
 Target Position: ${position}
 Email: ${email}
 Phone: ${phone}
-CV Link: ${cvLink || "None provided"}
+CV Document: ${cvSummaryText}
 Portfolio Link: ${portfolioLink || "None provided"}
 
 Comments/Narrative:
@@ -480,7 +784,11 @@ ${comments || "No comments provided."}
       <tr>
         <td style="padding: 8px 0; color: #71717a; font-family: monospace; text-transform: uppercase; font-size: 11px; font-weight: bold;">CV Document</td>
         <td style="padding: 8px 0; color: #ffffff;">
-          ${cvLink ? `<a href="${cvLink}" target="_blank" style="color: #e9262a; text-decoration: none; font-family: monospace;">ACCESS CV &rarr;</a>` : `<span style="color: #71717a; font-style: italic;">Not provided</span>`}
+          ${cvFileName
+            ? `<span style="color: #e9262a; font-family: monospace;">PDF ATTACHED: ${cvFileName}</span>`
+            : cvLink
+              ? `<a href="${cvLink}" target="_blank" style="color: #e9262a; text-decoration: none; font-family: monospace;">ACCESS CV &rarr;</a>`
+              : `<span style="color: #71717a; font-style: italic;">Not provided</span>`}
         </td>
       </tr>
       <tr>
@@ -678,11 +986,344 @@ Project Description:
       return res.status(400).json({ error: "Invalid formType" });
     }
 
-    const emailResult = await sendNotificationEmail(subject, htmlContent, plainText);
-    return res.json({ success: true, emailResult });
+    const emailResult = await sendNotificationEmail(subject, htmlContent, plainText, attachments);
+    const savedRecord = saveSubmission(formType, data, Boolean((emailResult as any)?.sent));
+    return res.json({ success: true, emailResult, submissionId: savedRecord.id });
   } catch (error: any) {
     console.error("Form submission handling error:", error);
     return res.status(505).json({ error: "Internal Server Error", message: error.message });
+  }
+});
+
+// Admin Auth API: Check current session
+app.get("/api/admin/auth/me", (req, res) => {
+  try {
+    const db = getAdminDb();
+    const countRow = db.prepare("SELECT COUNT(*) as cnt FROM admin_users").get() as { cnt: number };
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.json({ authenticated: false, hasUsers: countRow.cnt > 0 });
+    }
+    return res.json({
+      authenticated: true,
+      hasUsers: countRow.cnt > 0,
+      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Auth check failed", message: error.message });
+  }
+});
+
+// Admin Auth API: Signup
+app.post("/api/admin/auth/signup", (req, res) => {
+  try {
+    const db = getAdminDb();
+    const { name, email, password } = req.body || {};
+    const cleanName = String(name || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPassword = String(password || "");
+
+    if (!cleanName || !cleanEmail || cleanPassword.length < 6) {
+      return res.status(400).json({ error: "Name, valid email, and password (min 6 chars) are required." });
+    }
+
+    const existing = db.prepare("SELECT id FROM admin_users WHERE email = ?").get(cleanEmail);
+    if (existing) {
+      return res.status(409).json({ error: "An account with this email already exists." });
+    }
+
+    const countRow = db.prepare("SELECT COUNT(*) as cnt FROM admin_users").get() as { cnt: number };
+    const role = countRow.cnt === 0 ? "admin" : "editor";
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+
+    db.prepare(
+      `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, created_at, last_login_at)
+       VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
+    ).run(id, cleanName, cleanEmail, hashPassword(cleanPassword), role, now, now);
+
+    const token = createSessionToken(id);
+    return res.json({
+      success: true,
+      token,
+      user: { id, name: cleanName, email: cleanEmail, role },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Signup failed", message: error.message });
+  }
+});
+
+// Admin Auth API: Login
+app.post("/api/admin/auth/login", (req, res) => {
+  try {
+    const db = getAdminDb();
+    const { email, password } = req.body || {};
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPassword = String(password || "");
+
+    if (!cleanEmail || !cleanPassword) {
+      return res.status(400).json({ error: "Email and password are required." });
+    }
+
+    const userRow = db
+      .prepare("SELECT id, name, email, password_hash, role, is_active FROM admin_users WHERE email = ?")
+      .get(cleanEmail) as
+      | { id: string; name: string; email: string; password_hash: string; role: string; is_active: number }
+      | undefined;
+
+    if (!userRow || !verifyPassword(cleanPassword, userRow.password_hash)) {
+      return res.status(401).json({ error: "Invalid email or password." });
+    }
+    if (!userRow.is_active) {
+      return res.status(403).json({ error: "This account is disabled. Contact an administrator." });
+    }
+
+    db.prepare("UPDATE admin_users SET last_login_at = ? WHERE id = ?").run(new Date().toISOString(), userRow.id);
+    const token = createSessionToken(userRow.id);
+    return res.json({
+      success: true,
+      token,
+      user: { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Login failed", message: error.message });
+  }
+});
+
+// Admin Auth API: Logout
+app.post("/api/admin/auth/logout", (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (user?.token) {
+      getAdminDb().prepare("DELETE FROM admin_sessions WHERE token = ?").run(user.token);
+    }
+    return res.json({ success: true });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Logout failed", message: error.message });
+  }
+});
+
+// Admin User Management API: List users
+app.get("/api/admin/users", requireAdminAuth, (_req, res) => {
+  try {
+    const rows = getAdminDb()
+      .prepare("SELECT id, name, email, role, is_active, created_at, last_login_at FROM admin_users ORDER BY created_at DESC")
+      .all()
+      .map((u: any) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        isActive: Boolean(u.is_active),
+        createdAt: u.created_at,
+        lastLoginAt: u.last_login_at,
+      }));
+    return res.json({ users: rows });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to load users", message: error.message });
+  }
+});
+
+// Admin User Management API: Create user
+app.post("/api/admin/users", requireAdminAuth, (req, res) => {
+  try {
+    const currentUser = (req as any).adminUser;
+    if (currentUser.role !== "admin") {
+      return res.status(403).json({ error: "Only admins can create users." });
+    }
+    const db = getAdminDb();
+    const { name, email, password, role } = req.body || {};
+    const cleanName = String(name || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPassword = String(password || "");
+    const cleanRole = ["admin", "editor", "viewer"].includes(role) ? role : "editor";
+
+    if (!cleanName || !cleanEmail || cleanPassword.length < 6) {
+      return res.status(400).json({ error: "Name, valid email, and password (min 6 chars) are required." });
+    }
+
+    const existing = db.prepare("SELECT id FROM admin_users WHERE email = ?").get(cleanEmail);
+    if (existing) {
+      return res.status(409).json({ error: "Email already exists." });
+    }
+
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, created_at, last_login_at)
+       VALUES (?, ?, ?, ?, ?, 1, ?, '')`
+    ).run(id, cleanName, cleanEmail, hashPassword(cleanPassword), cleanRole, now);
+
+    return res.json({
+      success: true,
+      user: { id, name: cleanName, email: cleanEmail, role: cleanRole, isActive: true, createdAt: now, lastLoginAt: "" },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to create user", message: error.message });
+  }
+});
+
+// Admin User Management API: Update user role / active status / name
+app.patch("/api/admin/users/:id", requireAdminAuth, (req, res) => {
+  try {
+    const currentUser = (req as any).adminUser;
+    if (currentUser.role !== "admin") {
+      return res.status(403).json({ error: "Only admins can update users." });
+    }
+    const db = getAdminDb();
+    const { id } = req.params;
+    const { name, role, isActive, password } = req.body || {};
+
+    const existing = db.prepare("SELECT * FROM admin_users WHERE id = ?").get(id) as any;
+    if (!existing) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const nextName = typeof name === "string" && name.trim() ? name.trim() : existing.name;
+    const nextRole = role && ["admin", "editor", "viewer"].includes(role) ? role : existing.role;
+    const nextActive = typeof isActive === "boolean" ? (isActive ? 1 : 0) : existing.is_active;
+    const nextHash = typeof password === "string" && password.length >= 6 ? hashPassword(password) : existing.password_hash;
+
+    if (id === currentUser.id && nextActive === 0) {
+      return res.status(400).json({ error: "You cannot disable your own account." });
+    }
+
+    db.prepare(
+      "UPDATE admin_users SET name = ?, role = ?, is_active = ?, password_hash = ? WHERE id = ?"
+    ).run(nextName, nextRole, nextActive, nextHash, id);
+
+    if (!nextActive) {
+      db.prepare("DELETE FROM admin_sessions WHERE user_id = ?").run(id);
+    }
+
+    return res.json({
+      success: true,
+      user: {
+        id,
+        name: nextName,
+        email: existing.email,
+        role: nextRole,
+        isActive: Boolean(nextActive),
+        createdAt: existing.created_at,
+        lastLoginAt: existing.last_login_at,
+      },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to update user", message: error.message });
+  }
+});
+
+// Admin User Management API: Delete user
+app.delete("/api/admin/users/:id", requireAdminAuth, (req, res) => {
+  try {
+    const currentUser = (req as any).adminUser;
+    if (currentUser.role !== "admin") {
+      return res.status(403).json({ error: "Only admins can delete users." });
+    }
+    const { id } = req.params;
+    if (id === currentUser.id) {
+      return res.status(400).json({ error: "You cannot delete your own account." });
+    }
+    const db = getAdminDb();
+    const existing = db.prepare("SELECT id FROM admin_users WHERE id = ?").get(id);
+    if (!existing) {
+      return res.status(404).json({ error: "User not found." });
+    }
+    db.prepare("DELETE FROM admin_sessions WHERE user_id = ?").run(id);
+    db.prepare("DELETE FROM admin_users WHERE id = ?").run(id);
+    return res.json({ success: true });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to delete user", message: error.message });
+  }
+});
+
+// Admin & CMS API: List all saved form submissions from SQLite
+app.get(["/api/admin/submissions", "/api/cms/submissions"], requireAdminAuth, (req, res) => {
+  try {
+    const db = getAdminDb();
+    const { formType, status } = req.query;
+    const clauses: string[] = [];
+    const params: any[] = [];
+
+    if (formType && typeof formType === "string" && formType !== "all") {
+      clauses.push("form_type = ?");
+      params.push(formType);
+    }
+    if (status && typeof status === "string" && status !== "all") {
+      clauses.push("status = ?");
+      params.push(status);
+    }
+
+    const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+    const rows = db
+      .prepare(`SELECT * FROM form_submissions ${where} ORDER BY created_at DESC`)
+      .all(...params);
+    return res.json({ submissions: rows.map(mapDbRowToRecord), database: "sqlite" });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to load submissions", message: error.message });
+  }
+});
+
+// Admin & CMS API: Update submission status or notes in SQLite
+app.patch(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdminAuth, (req, res) => {
+  try {
+    const db = getAdminDb();
+    const { id } = req.params;
+    const { status, notes } = req.body || {};
+
+    const existing = db.prepare("SELECT * FROM form_submissions WHERE id = ?").get(id);
+    if (!existing) {
+      return res.status(404).json({ error: "Submission not found" });
+    }
+
+    const nextStatus = status && ["new", "reviewed", "archived"].includes(status) ? status : (existing as any).status;
+    const nextNotes = typeof notes === "string" ? notes : (existing as any).notes;
+
+    db.prepare("UPDATE form_submissions SET status = ?, notes = ? WHERE id = ?").run(nextStatus, nextNotes, id);
+    const updated = db.prepare("SELECT * FROM form_submissions WHERE id = ?").get(id);
+    return res.json({ success: true, submission: mapDbRowToRecord(updated) });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to update submission", message: error.message });
+  }
+});
+
+// Admin & CMS API: Delete a submission from SQLite (and its uploaded PDF if present)
+app.delete(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAdminAuth, (req, res) => {
+  try {
+    const db = getAdminDb();
+    const { id } = req.params;
+    const existing = db.prepare("SELECT cv_stored_file FROM form_submissions WHERE id = ?").get(id) as
+      | { cv_stored_file?: string }
+      | undefined;
+    if (!existing) {
+      return res.status(404).json({ error: "Submission not found" });
+    }
+    if (existing.cv_stored_file) {
+      const filePath = path.join(CMS_UPLOADS_DIR, path.basename(existing.cv_stored_file));
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+    db.prepare("DELETE FROM form_submissions WHERE id = ?").run(id);
+    return res.json({ success: true });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to delete submission", message: error.message });
+  }
+});
+
+// Admin & CMS API: Serve uploaded PDF CVs safely
+app.get(["/api/admin/uploads/:filename", "/api/cms/uploads/:filename"], requireAdminAuth, (req, res) => {
+  try {
+    const safeFilename = path.basename(req.params.filename);
+    const filePath = path.join(CMS_UPLOADS_DIR, safeFilename);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: "File not found" });
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${safeFilename}"`);
+    return res.sendFile(filePath);
+  } catch (error: any) {
+    return res.status(500).json({ error: "Failed to serve file", message: error.message });
   }
 });
 
