@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { CareerPosition } from "../../types";
-import { ChevronDown, ChevronUp, Check, ArrowRight, UserCheck } from "lucide-react";
+import { ChevronDown, ChevronUp, Check, ArrowRight, UserCheck, Upload, FileText, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
 import GlitchHeading from "../GlitchHeading";
@@ -14,6 +14,8 @@ export default function CareersView({ positions }: CareersViewProps) {
 
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // Temporarily hide accordion behavior while keeping the implementation intact
+  const showAccordion = false;
   
   // Application Form State
   const [firstName, setFirstName] = useState("");
@@ -22,6 +24,9 @@ export default function CareersView({ positions }: CareersViewProps) {
   const [phone, setPhone] = useState("");
   const [position, setPosition] = useState("");
   const [cvLink, setCvLink] = useState("");
+  const [cvMode, setCvMode] = useState<"link" | "pdf">("link");
+  const [cvFileName, setCvFileName] = useState("");
+  const [cvFileData, setCvFileData] = useState("");
   const [portfolioLink, setPortfolioLink] = useState("");
   const [comments, setComments] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -35,8 +40,38 @@ export default function CareersView({ positions }: CareersViewProps) {
     }
   };
 
+  const handleCvFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      alert("Please upload a valid PDF file.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("PDF file size must be 5MB or less.");
+      e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCvFileName(file.name);
+        setCvFileData(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (cvMode === "pdf" && !cvFileData) {
+      alert("Please upload your CV PDF or switch to Link mode.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/submit-form", {
@@ -50,7 +85,9 @@ export default function CareersView({ positions }: CareersViewProps) {
             email,
             phone,
             position,
-            cvLink,
+            cvLink: cvMode === "link" ? cvLink : "",
+            cvFileName: cvMode === "pdf" ? cvFileName : "",
+            cvFileData: cvMode === "pdf" ? cvFileData : "",
             portfolioLink,
             comments
           }
@@ -68,6 +105,8 @@ export default function CareersView({ positions }: CareersViewProps) {
       setEmail("");
       setPhone("");
       setCvLink("");
+      setCvFileName("");
+      setCvFileData("");
       setPortfolioLink("");
       setComments("");
     } catch (err) {
@@ -154,13 +193,13 @@ export default function CareersView({ positions }: CareersViewProps) {
                     hidden: { opacity: 0, y: 20 },
                     visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 16 } }
                   }}
-                  className="bg-[#121212] border border-zinc-900 rounded-2xl hover:border-[#e9262a] transition-all overflow-hidden cursor-pointer shadow-sm hover:shadow-[0_10px_35px_rgba(233,38,42,0.15)]"
+                  className={`bg-[#121212] border border-zinc-900 rounded-2xl hover:border-[#e9262a] transition-all overflow-hidden shadow-sm hover:shadow-[0_10px_35px_rgba(233,38,42,0.15)] ${showAccordion ? "cursor-pointer" : ""}`}
                 >
                   {/* Accordion Trigger Header */}
                   <div
                     id={`career-hdr-${pos.id}`}
-                    onClick={() => toggleExpand(pos.id)}
-                    className="p-6 flex items-center justify-between cursor-pointer select-none group"
+                    onClick={showAccordion ? () => toggleExpand(pos.id) : undefined}
+                    className={`p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 select-none group ${showAccordion ? "cursor-pointer" : ""}`}
                   >
                     <div className="space-y-1.5 font-sans">
                       <span className="px-2.5 py-0.5 bg-zinc-900 border border-zinc-800 text-[#e9262a] font-mono text-[9px] tracking-widest uppercase rounded font-bold">
@@ -176,17 +215,31 @@ export default function CareersView({ positions }: CareersViewProps) {
                       </div>
                     </div>
                     
-                    <motion.div 
-                      whileHover={{ scale: 1.1 }}
-                      className="p-2 border border-zinc-800 group-hover:border-[#e9262a] rounded-full transition-colors text-zinc-500 group-hover:text-white"
-                    >
-                      {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </motion.div>
+                    {showAccordion ? (
+                      <motion.div 
+                        whileHover={{ scale: 1.1 }}
+                        className="p-2 border border-zinc-800 group-hover:border-[#e9262a] rounded-full transition-colors text-zinc-500 group-hover:text-white"
+                      >
+                        {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                      </motion.div>
+                    ) : (
+                      <Button
+                        id={`apply-now-btn-${pos.id}`}
+                        onClick={() => {
+                          setPosition(pos.title);
+                          document.getElementById("careers-application-form")?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="bg-[#e9262a] hover:bg-red-500 text-white border-transparent shadow-sm self-start sm:self-center shrink-0"
+                        icon={<ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
+                      >
+                        Apply Now
+                      </Button>
+                    )}
                   </div>
 
                   {/* Collapsible content panel */}
                   <AnimatePresence>
-                    {isExpanded && (
+                    {showAccordion && isExpanded && (
                       <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
@@ -379,27 +432,93 @@ export default function CareersView({ positions }: CareersViewProps) {
                         {pos.title}
                       </option>
                     ))}
-                    <option value="Graphic designer" className="bg-[#111111] text-white">Graphic designer</option>
-                    <option value="Copy writer" className="bg-[#111111] text-white">Copy writer</option>
-                    <option value="Social Media Manager" className="bg-[#111111] text-white">Social Media Manager</option>
-                    <option value="Other / General Application" className="bg-[#111111] text-white">Other / General Application</option>
                   </select>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Link to CV */}
+                  {/* Link to CV / PDF Upload */}
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-mono text-zinc-400 uppercase block font-bold tracking-wider">
-                      Link to CV:
-                    </label>
-                    <input
-                      type="url"
-                      required
-                      value={cvLink}
-                      onChange={(e) => setCvLink(e.target.value)}
-                      className="w-full h-11 px-3.5 bg-black border border-zinc-800 focus:border-[#e9262a] rounded-lg text-white text-sm focus:outline-none transition-colors"
-                      placeholder="https://drive.google.com/file/d/..."
-                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[9px] font-mono text-zinc-400 uppercase block font-bold tracking-wider">
+                        {cvMode === "link" ? "Link to CV:" : "Upload CV (PDF):"}
+                      </label>
+                      <div className="inline-flex rounded-md border border-zinc-800 bg-black p-0.5 text-[9px] font-mono uppercase">
+                        <button
+                          type="button"
+                          onClick={() => setCvMode("link")}
+                          className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                            cvMode === "link"
+                              ? "bg-[#e9262a] text-white font-bold"
+                              : "text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          Link
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCvMode("pdf")}
+                          className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                            cvMode === "pdf"
+                              ? "bg-[#e9262a] text-white font-bold"
+                              : "text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          PDF
+                        </button>
+                      </div>
+                    </div>
+
+                    {cvMode === "link" ? (
+                      <input
+                        type="url"
+                        required
+                        value={cvLink}
+                        onChange={(e) => setCvLink(e.target.value)}
+                        className="w-full h-11 px-3.5 bg-black border border-zinc-800 focus:border-[#e9262a] rounded-lg text-white text-sm focus:outline-none transition-colors"
+                        placeholder="https://drive.google.com/file/d/..."
+                      />
+                    ) : (
+                      <div className="relative">
+                        <input
+                          id="cv-pdf-upload"
+                          type="file"
+                          accept=".pdf,application/pdf"
+                          onChange={handleCvFileChange}
+                          className="sr-only"
+                        />
+                        <div className="w-full h-11 px-3.5 bg-black border border-zinc-800 hover:border-[#e9262a] rounded-lg text-sm flex items-center justify-between gap-2 transition-colors">
+                          <label
+                            htmlFor="cv-pdf-upload"
+                            className="flex items-center gap-2 cursor-pointer flex-1 min-w-0 text-zinc-400 hover:text-white transition-colors"
+                          >
+                            {cvFileName ? (
+                              <>
+                                <FileText className="w-4 h-4 text-[#e9262a] shrink-0" />
+                                <span className="text-white truncate">{cvFileName}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="w-4 h-4 text-zinc-500 shrink-0" />
+                                <span className="truncate">Choose PDF file (max 5MB)...</span>
+                              </>
+                            )}
+                          </label>
+                          {cvFileName && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCvFileName("");
+                                setCvFileData("");
+                              }}
+                              aria-label="Remove uploaded PDF"
+                              className="text-zinc-500 hover:text-white transition-colors cursor-pointer shrink-0"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Portfolio link */}

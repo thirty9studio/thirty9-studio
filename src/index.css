@@ -295,10 +295,10 @@ textarea:focus-visible,
 }
 
 /* Custom Cursor global style to hide browser default cursor on desktop */
-html.cursor-none-global,
-html.cursor-none-global *,
-body:not(.touch-device),
-body:not(.touch-device) * {
+html:not(.admin-native-cursor).cursor-none-global,
+html:not(.admin-native-cursor).cursor-none-global *,
+html:not(.admin-native-cursor) body:not(.touch-device),
+html:not(.admin-native-cursor) body:not(.touch-device) * {
   cursor: none !important;
 }
 
@@ -368,14 +368,37 @@ html.lenis body {
 }
 
 /* Optimize wide tracking classes for the Presicav font globally */
-.tracking-\[0\.15em\] { letter-spacing: 0.06em !important; }
-.tracking-\[0\.18em\] { letter-spacing: 0.06em !important; }
-.tracking-\[0\.2em\] { letter-spacing: 0.08em !important; }
-.tracking-\[0\.25em\] { letter-spacing: 0.08em !important; }
-.tracking-\[0\.3em\] { letter-spacing: 0.1em !important; }
-.tracking-\[0\.35em\] { letter-spacing: 0.1em !important; }
-.tracking-\[0\.4em\] { letter-spacing: 0.12em !important; }
-.tracking-widest { letter-spacing: 0.08em !important; }
+.tracking-\[0\.15em\] {
+  letter-spacing: 0.06em !important;
+}
+
+.tracking-\[0\.18em\] {
+  letter-spacing: 0.06em !important;
+}
+
+.tracking-\[0\.2em\] {
+  letter-spacing: 0.08em !important;
+}
+
+.tracking-\[0\.25em\] {
+  letter-spacing: 0.08em !important;
+}
+
+.tracking-\[0\.3em\] {
+  letter-spacing: 0.1em !important;
+}
+
+.tracking-\[0\.35em\] {
+  letter-spacing: 0.1em !important;
+}
+
+.tracking-\[0\.4em\] {
+  letter-spacing: 0.12em !important;
+}
+
+.tracking-widest {
+  letter-spacing: 0.08em !important;
+}
 
 /* Make webkit date picker calendar indicator white on dark background and display pointer cursor */
 input[type="date"]::-webkit-calendar-picker-indicator {
@@ -389,13 +412,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     transform: translateY(-2px);
     opacity: 0;
   }
+
   20% {
     opacity: 1;
   }
+
   60% {
     transform: translateY(6px);
     opacity: 0;
   }
+
   100% {
     transform: translateY(6px);
     opacity: 0;
@@ -410,6 +436,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -420,11 +447,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @keyframes pulseGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.35;
     transform: scale(0.92);
     filter: blur(10px);
   }
+
   50% {
     opacity: 0.85;
     transform: scale(1.15);
@@ -440,6 +470,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   0% {
     transform: translate3d(0, 0, 0);
   }
+
   100% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -465,5 +496,3 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .animate-ticker-fast:hover {
   animation-play-state: paused;
 }
-
-
