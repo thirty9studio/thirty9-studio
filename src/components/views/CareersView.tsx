@@ -524,11 +524,10 @@ export default function CareersView({ positions }: CareersViewProps) {
                   {/* Portfolio link */}
                   <div className="space-y-1.5">
                     <label className="text-[9px] font-mono text-zinc-400 uppercase block font-bold tracking-wider">
-                      Portfolio link:
+                      Portfolio link (Optional):
                     </label>
                     <input
                       type="url"
-                      required
                       value={portfolioLink}
                       onChange={(e) => setPortfolioLink(e.target.value)}
                       className="w-full h-11 px-3.5 bg-black border border-zinc-800 focus:border-[#e9262a] rounded-lg text-white text-sm focus:outline-none transition-colors"
