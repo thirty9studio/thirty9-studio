@@ -83,6 +83,7 @@ export default function CmsView() {
   // Dashboard state
   const [activeSection, setActiveSection] = useState<string>("all"); // "all" | "careers" | "booking" | "inquiry" | "newsletter" | "users"
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
+  const [dbType, setDbType] = useState<string>("mysql");
   const [loading, setLoading] = useState(false);
   const [activeStatus, setActiveStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -157,6 +158,7 @@ export default function CmsView() {
       if (!res.ok) throw new Error("Failed to load submissions");
       const json = await res.json();
       setSubmissions(Array.isArray(json.submissions) ? json.submissions : []);
+      if (json.database) setDbType(json.database);
     } catch (err) {
       console.error("Admin fetch error:", err);
     } finally {
@@ -597,7 +599,13 @@ export default function CmsView() {
             </h1>
             <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 pt-1">
               <Database className="w-3 h-3" />
-              <span>SQLite DB Connected</span>
+              <span>
+                {dbType === "mysql"
+                  ? "MySQL (phpMyAdmin) Synced"
+                  : dbType === "sqlite"
+                  ? "SQLite DB Connected"
+                  : "JSON DB Connected"}
+              </span>
             </div>
           </div>
 
