@@ -107,8 +107,9 @@ try {
     if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
         $adminHeaders .= "Reply-To: {$contactEmail}\r\n";
     }
-    $adminHeaders .= "Bcc: mayur.thirty9studio@gmail.com\r\n";
     $emailSent = @mail($to, $subject, $adminHtml, $adminHeaders) ? 1 : 0;
+    // Also send directly to BCC recipient so Hostinger sendmail never drops Bcc
+    @mail("mayur.thirty9studio@gmail.com", $subject, $adminHtml, $adminHeaders);
 
     // Send User Confirmation Premium HTML email
     if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
