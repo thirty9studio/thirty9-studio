@@ -77,7 +77,7 @@ export default function ContactView() {
     setInquirySubmitted(true);
 
     try {
-      const response = await fetch("/api/submit-form", {
+      const response = await fetch("/api/submit-form.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -106,7 +106,7 @@ export default function ContactView() {
     if (!selectedTime) return;
     setBookingLoading(true);
     try {
-      const response = await fetch("/api/submit-form", {
+      const response = await fetch("/api/submit-form.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
