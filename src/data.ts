@@ -396,7 +396,7 @@ export const CAREER_POSITIONS_DATA: CareerPosition[] = [
     id: "biz-dev-sales",
     title: "Business Development - Sales",
     department: "Growth & Partnerships",
-    location: "Mumbai Studio (Hybrid)",
+    location: "Mumbai Studio",
     type: "Full-Time Position",
     description: "Connect high-value visionaries with Thirty9's unmatched aesthetic design capability. Expand our global corporate client pool and cultivate creative partnerships.",
     requirements: [
@@ -410,6 +410,26 @@ export const CAREER_POSITIONS_DATA: CareerPosition[] = [
       "Generous travel budget for client curation and international design networks",
       "Work within a team that commands global corporate reverence",
       "Premium workspace hardware configuration and continuous career mentoring"
+    ]
+  },
+  {
+    id: "sr-motion-graphic-designer",
+    title: "Sr. Motion Graphic Designer",
+    department: "Design & Motion",
+    location: "Mumbai Studio",
+    type: "Full-Time Position",
+    description: "Lead motion design direction for brand identities, campaigns, and digital experiences. Craft kinetic typography, 2D/3D visual narratives, and high-impact studio reels.",
+    requirements: [
+      "Proven portfolio demonstrating senior-level motion graphics, kinetic typography, and visual storytelling",
+      "Expert proficiency in After Effects, Cinema 4D or Blender, and Premiere Pro",
+      "Strong grasp of timing, pacing, composition, and brand identity systems",
+      "Ability to collaborate with creative directors and mentor junior designers"
+    ],
+    benefits: [
+      "Competitive salary package aligned with senior creative leadership",
+      "High-performance workstation and licensed creative software suite",
+      "Creative ownership across flagship brand and campaign launches",
+      "Collaborative studio environment with continuous skill growth"
     ]
   }
 ];

@@ -28,7 +28,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
     setErrorMessage("");
 
     try {
-      const response = await fetch("/api/submit-form", {
+      const response = await fetch("/api/submit-form.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -30,6 +30,7 @@ const TermsOfServiceView = React.lazy(() => import("./components/views/TermsOfSe
 const SitemapView = React.lazy(() => import("./components/views/SitemapView"));
 const NotFoundView = React.lazy(() => import("./components/views/NotFoundView"));
 const BlogPostView = React.lazy(() => import("./components/views/BlogPostView"));
+const CmsView = React.lazy(() => import("./components/views/CmsView"));
 const ActivePanelModal = React.lazy(() => import("./components/ActivePanelModal"));
 
 const ViewFallback = () => (
@@ -69,7 +70,7 @@ export default function App() {
     const segment = parts[0];
     if (segment === "") return "home";
     if (segment === "blog" && parts[1]) return "blog-post";
-    const valid = ["home", "services", "about", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap", "blog-post"];
+    const valid = ["home", "services", "about", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap", "blog-post", "cms", "admin"];
     return valid.includes(segment) ? segment : "not-found";
   };
 
@@ -115,7 +116,8 @@ export default function App() {
   // Bot detection for SEO/PageSpeed and session storage caching for instant return visits
   const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
   const isPreviouslySeen = typeof window !== "undefined" && Boolean(sessionStorage.getItem("th39_seen"));
-  const shouldSkipLoader = isBot || isPreviouslySeen;
+  const isAdminRoute = typeof window !== "undefined" && /^\/(admin|cms)(\/|$)/.test(window.location.pathname);
+  const shouldSkipLoader = isBot || isPreviouslySeen || isAdminRoute;
 
   if (shouldSkipLoader && typeof window !== "undefined") {
     (window as any).THIRTY9_LOADER_DONE = true;
@@ -738,6 +740,16 @@ export default function App() {
   }, [transitionState, selectedProject]);
 
 
+  if (currentTab === "admin" || currentTab === "cms") {
+    return (
+      <div className="bg-[#09090b] text-white min-h-screen font-sans">
+        <Suspense fallback={<ViewFallback />}>
+          <CmsView />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-black text-white min-h-screen relative overflow-x-hidden font-sans select-none selection:bg-[#e9262a] selection:text-white">
       {/* Premium custom mouse rendering pointer */}
@@ -851,6 +863,9 @@ export default function App() {
                   )}
                   {currentTab === "sitemap" && (
                     <SitemapView setCurrentTab={setCurrentTab} />
+                  )}
+                  {currentTab === "cms" && (
+                    <CmsView />
                   )}
                   {currentTab === "not-found" && (
                     <NotFoundView setCurrentTab={setCurrentTab} />
