@@ -296,10 +296,13 @@ export default function CmsView() {
   const deleteSubmission = async (id: string) => {
     if (!confirm("Delete this form submission permanently from the database?")) return;
     try {
-      const res = await fetch(`/api/admin/submissions.php?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(
+        `/api/admin/submissions.php?id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       if (!res.ok) throw new Error("Delete failed");
       setSubmissions((prev) => prev.filter((s) => s.id !== id));
       if (selected?.id === id) setSelected(null);
@@ -1240,7 +1243,15 @@ export default function CmsView() {
                 className="w-full p-3 bg-black border border-zinc-800 focus:border-[#e9262a] rounded-lg text-xs text-white focus:outline-none"
               />
 
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => deleteSubmission(selected.id)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-red-900/60 bg-red-950/30 hover:bg-red-950/60 text-red-400 text-xs font-mono uppercase font-bold cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete Entry
+                </button>
                 <button
                   type="button"
                   onClick={handleSaveNotes}
