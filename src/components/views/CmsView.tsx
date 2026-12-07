@@ -209,7 +209,7 @@ export default function CmsView() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setAuthError(json.error || "Authentication failed");
+        setAuthError(json.message ? `${json.error}: ${json.message}` : (json.error || "Authentication failed"));
         return;
       }
       localStorage.setItem(TOKEN_STORAGE_KEY, json.token);
