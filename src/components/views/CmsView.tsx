@@ -151,9 +151,13 @@ export default function CmsView() {
     if (!t) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/submissions.php", {
-        headers: { Authorization: `Bearer ${t}` },
-      });
+      const res = await fetch(
+        `/api/admin/submissions.php?token=${encodeURIComponent(t)}&_t=${Date.now()}`,
+        {
+          cache: "no-store",
+          headers: { Authorization: `Bearer ${t}` },
+        }
+      );
       if (res.status === 401) {
         handleLogout();
         return;
@@ -173,9 +177,13 @@ export default function CmsView() {
     if (!t) return;
     setUsersLoading(true);
     try {
-      const res = await fetch("/api/admin/users.php", {
-        headers: { Authorization: `Bearer ${t}` },
-      });
+      const res = await fetch(
+        `/api/admin/users.php?token=${encodeURIComponent(t)}&_t=${Date.now()}`,
+        {
+          cache: "no-store",
+          headers: { Authorization: `Bearer ${t}` },
+        }
+      );
       if (res.ok) {
         const json = await res.json();
         setUsers(Array.isArray(json.users) ? json.users : []);
