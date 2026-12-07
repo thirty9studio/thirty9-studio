@@ -1,6 +1,80 @@
 <?php
 require_once __DIR__ . "/admin/config.php";
 
+function sendSmtpMail(string $toList, string $subject, string $htmlBody, string $replyTo = "", string $bcc = ""): bool {
+    $host = getenv("SMTP_HOST") ?: ($_ENV["SMTP_HOST"] ?? "");
+    $port = (int)(getenv("SMTP_PORT") ?: ($_ENV["SMTP_PORT"] ?? 587));
+    $user = getenv("SMTP_USER") ?: ($_ENV["SMTP_USER"] ?? "");
+    $pass = getenv("SMTP_PASS") ?: ($_ENV["SMTP_PASS"] ?? "");
+    $from = getenv("SMTP_FROM") ?: ($_ENV["SMTP_FROM"] ?? $user ?: "noreply@thirty9studio.com");
+
+    if ($host === "" || $user === "" || $pass === "") {
+        $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Thirty9 Studio <{$from}>\r\n";
+        if ($replyTo !== "" && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+            $headers .= "Reply-To: {$replyTo}\r\n";
+        }
+        $ok = @mail($toList, $subject, $htmlBody, $headers);
+        if ($bcc !== "") @mail($bcc, $subject, $htmlBody, $headers);
+        return $ok;
+    }
+
+    $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false]]);
+    $fp = @stream_socket_client("tcp://{$host}:{$port}", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) return false;
+
+    $read = function () use ($fp): string {
+        $out = "";
+        while ($line = fgets($fp, 515)) {
+            $out .= $line;
+            if (strlen($line) < 4 || $line[3] === " ") break;
+        }
+        return $out;
+    };
+    $cmd = function (string $c) use ($fp, $read): string {
+        fwrite($fp, $c . "\r\n");
+        return $read();
+    };
+
+    $read();
+    $cmd("EHLO thirty9studio.com");
+    if ($port === 587) {
+        $cmd("STARTTLS");
+        @stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+        $cmd("EHLO thirty9studio.com");
+    }
+    $cmd("AUTH LOGIN");
+    $cmd(base64_encode($user));
+    $authRes = $cmd(base64_encode($pass));
+    if (strpos($authRes, "235") === false) {
+        fclose($fp);
+        return false;
+    }
+
+    $cmd("MAIL FROM:<{$user}>");
+    $recipients = array_filter(array_map("trim", explode(",", $toList)));
+    if ($bcc !== "") $recipients[] = trim($bcc);
+    foreach ($recipients as $rcpt) {
+        if (filter_var($rcpt, FILTER_VALIDATE_EMAIL)) {
+            $cmd("RCPT TO:<{$rcpt}>");
+        }
+    }
+    $cmd("DATA");
+
+    $headers = "From: Thirty9 Studio <{$from}>\r\n";
+    $headers .= "To: {$toList}\r\n";
+    if ($replyTo !== "" && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        $headers .= "Reply-To: {$replyTo}\r\n";
+    }
+    $headers .= "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n";
+    $headers .= "MIME-Version: 1.0\r\n";
+    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+
+    $dataRes = $cmd($headers . "\r\n" . $htmlBody . "\r\n.");
+    $cmd("QUIT");
+    fclose($fp);
+    return strpos($dataRes, "250") !== false;
+}
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     jsonResponse(["error" => "Method not allowed"], 405);
 }
@@ -100,16 +174,7 @@ try {
     </div>";
 
     $to = "harsh@thirty9studio.com, info@thirty9studio.com";
-    $from = getenv("SMTP_FROM") ?: "noreply@thirty9studio.com";
-    $adminHeaders = "MIME-Version: 1.0\r\n";
-    $adminHeaders .= "Content-Type: text/html; charset=UTF-8\r\n";
-    $adminHeaders .= "From: Thirty9 Studio <{$from}>\r\n";
-    if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
-        $adminHeaders .= "Reply-To: {$contactEmail}\r\n";
-    }
-    $emailSent = @mail($to, $subject, $adminHtml, $adminHeaders) ? 1 : 0;
-    // Also send directly to BCC recipient so Hostinger sendmail never drops Bcc
-    @mail("mayur.thirty9studio@gmail.com", $subject, $adminHtml, $adminHeaders);
+    $emailSent = sendSmtpMail($to, $subject, $adminHtml, $contactEmail, "mayur.thirty9studio@gmail.com") ? 1 : 0;
 
     // Send User Confirmation Premium HTML email
     if (filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
@@ -156,11 +221,7 @@ try {
           </div>
         </div>";
 
-        $userHeaders = "MIME-Version: 1.0\r\n";
-        $userHeaders .= "Content-Type: text/html; charset=UTF-8\r\n";
-        $userHeaders .= "From: Thirty9 Studio <{$from}>\r\n";
-        $userHeaders .= "Reply-To: info@thirty9studio.com\r\n";
-        @mail($contactEmail, $userSubject, $userHtml, $userHeaders);
+        sendSmtpMail($contactEmail, $userSubject, $userHtml, "info@thirty9studio.com");
     }
 
     $stmt = $pdo->prepare("
