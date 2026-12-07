@@ -120,7 +120,7 @@ export default function CmsView() {
     const checkAuth = async () => {
       setAuthChecking(true);
       try {
-        const res = await fetch("/api/admin/auth/me", {
+        const res = await fetch("/api/admin/auth.php?action=me", {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const data = await res.json();
@@ -148,7 +148,7 @@ export default function CmsView() {
     if (!t) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/submissions", {
+      const res = await fetch("/api/admin/submissions.php", {
         headers: { Authorization: `Bearer ${t}` },
       });
       if (res.status === 401) {
@@ -170,7 +170,7 @@ export default function CmsView() {
     if (!t) return;
     setUsersLoading(true);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await fetch("/api/admin/users.php", {
         headers: { Authorization: `Bearer ${t}` },
       });
       if (res.ok) {
@@ -196,7 +196,7 @@ export default function CmsView() {
     setAuthError("");
     setAuthSubmitting(true);
     try {
-      const endpoint = authMode === "signup" ? "/api/admin/auth/signup" : "/api/admin/auth/login";
+      const endpoint = authMode === "signup" ? "/api/admin/auth.php?action=signup" : "/api/admin/auth.php?action=login";
       const body =
         authMode === "signup"
           ? { name: authName, email: authEmail, password: authPassword }
@@ -229,7 +229,7 @@ export default function CmsView() {
   const handleLogout = async () => {
     try {
       if (token) {
-        await fetch("/api/admin/auth/logout", {
+        await fetch("/api/admin/auth.php?action=logout", {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -276,7 +276,7 @@ export default function CmsView() {
     patch: { status?: "new" | "reviewed" | "archived"; notes?: string }
   ) => {
     try {
-      const res = await fetch(`/api/admin/submissions/${id}`, {
+      const res = await fetch(`/api/admin/submissions.php?id=${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: authHeaders(),
         body: JSON.stringify(patch),
@@ -293,7 +293,7 @@ export default function CmsView() {
   const deleteSubmission = async (id: string) => {
     if (!confirm("Delete this form submission permanently from the database?")) return;
     try {
-      const res = await fetch(`/api/admin/submissions/${id}`, {
+      const res = await fetch(`/api/admin/submissions.php?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -309,7 +309,7 @@ export default function CmsView() {
     e.preventDefault();
     setUserActionError("");
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await fetch("/api/admin/users.php", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({
@@ -340,7 +340,7 @@ export default function CmsView() {
     patch: { role?: string; isActive?: boolean }
   ) => {
     try {
-      const res = await fetch(`/api/admin/users/${id}`, {
+      const res = await fetch(`/api/admin/users.php?id=${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: authHeaders(),
         body: JSON.stringify(patch),
@@ -359,7 +359,7 @@ export default function CmsView() {
   const handleDeleteUser = async (id: string) => {
     if (!confirm("Delete this user account permanently?")) return;
     try {
-      const res = await fetch(`/api/admin/users/${id}`, {
+      const res = await fetch(`/api/admin/users.php?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -443,8 +443,11 @@ export default function CmsView() {
     setSavingNotes(false);
   };
 
-  const pdfHref = (url: string) =>
-    url ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : "";
+  const pdfHref = (url: string) => {
+    if (!url) return "";
+    const file = url.split("/").pop() || "";
+    return `/api/admin/upload.php?file=${encodeURIComponent(file)}&token=${encodeURIComponent(token)}`;
+  };
 
   // Loading auth screen
   if (authChecking) {
