@@ -120,7 +120,10 @@ export default function CmsView() {
     const checkAuth = async () => {
       setAuthChecking(true);
       try {
-        const res = await fetch("/api/admin/auth.php?action=me", {
+        const meUrl = token
+          ? `/api/admin/auth.php?action=me&token=${encodeURIComponent(token)}`
+          : "/api/admin/auth.php?action=me";
+        const res = await fetch(meUrl, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const data = await res.json();
