@@ -1,5 +1,38 @@
 # https://www.robotstxt.org/robotstxt.html
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api/
+
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api/
 
 Sitemap: https://www.thirty9studio.com/sitemap.xml

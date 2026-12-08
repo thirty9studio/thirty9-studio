@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thirty9 Studio | Creative Design & Branding Agency</title>
+  <title>Creative & Branding Agency in Mumbai | Thirty9 Studio</title>
   <meta name="description"
-    content="Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression." />
+    content="Thirty9 Studio is a Mumbai-based creative agency specialising in branding, graphic design, social media, motion graphics and website development." />
   <meta name="keywords"
     content="branding agency, creative studio, UI/UX design, motion graphics, Mumbai design agency, luxury brand identity, web development, event production" />
   <meta name="robots" content="index, follow" />
@@ -34,19 +34,85 @@
 
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Thirty9 Studio | Creative Design & Branding  Agency" />
+  <meta property="og:title" content="Creative & Branding Agency in Mumbai | Thirty9 Studio" />
   <meta property="og:description"
-    content="Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression." />
+    content="Thirty9 Studio is a Mumbai-based creative agency specialising in branding, graphic design, social media, motion graphics and website development." />
   <meta property="og:url" content="https://www.thirty9studio.com/" />
   <meta property="og:site_name" content="Thirty9 Studio" />
   <meta property="og:image" content="https://www.thirty9studio.com/og-image.png" />
 
   <!-- Twitter Card Metadata -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Thirty9 Studio | Creative Design & Branding  Agency" />
+  <meta name="twitter:title" content="Creative & Branding Agency in Mumbai | Thirty9 Studio" />
   <meta name="twitter:description"
-    content="Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression." />
+    content="Thirty9 Studio is a Mumbai-based creative agency specialising in branding, graphic design, social media, motion graphics and website development." />
   <meta name="twitter:image" content="https://www.thirty9studio.com/og-image.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": ["Organization", "ProfessionalService"],
+          "@id": "https://www.thirty9studio.com/#organization",
+          "name": "Thirty9 Studio",
+          "legalName": "Thirty9 Studio Private Limited",
+          "url": "https://www.thirty9studio.com/",
+          "logo": "https://www.thirty9studio.com/favicon.png",
+          "image": "https://www.thirty9studio.com/og-image.png",
+          "slogan": "Designing Tomorrow's Identity.",
+          "description": "Thirty9 Studio is a multidisciplinary creative and branding agency based in Goregaon East, Mumbai, helping ambitious businesses build distinctive and memorable brand experiences across brand strategy, visual identity, graphic design, packaging design, social media creatives, website design and development, UI/UX design, motion graphics, video production, AI-powered creative solutions, and event branding.",
+          "telephone": "+919326126355",
+          "email": "info@thirty9studio.com",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "A-712, 7th Floor, Corporate Avenue, Sonawala Road, Opp. BLA Business Park, Goregaon East",
+            "addressLocality": "Mumbai",
+            "addressRegion": "Maharashtra",
+            "postalCode": "400063",
+            "addressCountry": "IN"
+          },
+          "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "10:30",
+            "closes": "19:30"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+919326126355",
+            "email": "info@thirty9studio.com",
+            "contactType": "customer service"
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Mumbai" },
+            { "@type": "Country", "name": "India" },
+            { "@type": "Place", "name": "Worldwide" }
+          ],
+          "sameAs": [
+            "https://www.instagram.com/thirty9_studio/",
+            "https://www.google.com/search?kgmid=/g/11tshr0chg&q=Thirty9+Studio+Private+Limited"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.thirty9studio.com/#website",
+          "url": "https://www.thirty9studio.com/",
+          "name": "Thirty9 Studio",
+          "publisher": {
+            "@id": "https://www.thirty9studio.com/#organization"
+          }
+        }
+      ]
+    }
+  </script>
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/favicon.png" />
 
@@ -124,7 +190,7 @@
       style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
 
-  <div id="root">
+  <div id="root"><!--SSR_ROOT_START-->
     <style>
       .initial-loader {
         position: fixed;
@@ -166,7 +232,7 @@
     <div class="initial-loader">
       <img src="/logo.png" width="200" height="80" alt="Thirty9 Studio" fetchpriority="high" />
     </div>
-  </div>
+  <!--SSR_ROOT_END--></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
