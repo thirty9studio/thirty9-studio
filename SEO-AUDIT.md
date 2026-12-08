@@ -1,0 +1,26 @@
+# Thirty9 Studio — SEO, AEO, GEO & Technical Audit
+
+**Branch:** `seo-aeo-geo-optimisation`
+**Date:** 2026-12-08
+**Scope:** Full-stack technical SEO, AEO, GEO, Local SEO, and structured data audit & implementation.
+
+## 1. Initial Audit Findings
+1. **Bot-Specific Content Delivery (Cloaking Risk):** `server.ts` previously injected `getStaticSEOContent()` into `#root` only when `isBot` matched the `User-Agent` header.
+2. **Routing & Sitemap Inconsistency:** `/blog/the-festive-post-nobody-asked-for` was listed in `public/sitemap.xml` and existed in `src/data.ts`, but was missing from `server.ts`'s `blogs` metadata registry (causing HTTP 404).
+3. **Admin/CMS HTTP Status:** `/admin` and `/cms` were not in `server.ts`'s `staticPages`, causing them to return HTTP 404 instead of HTTP 200 with `noindex, nofollow`.
+4. **Unverified Location Reference:** `server.ts` referenced "Mumbai & Bangalore, India", whereas verified operations are in Goregaon East, Mumbai, Maharashtra, India.
+5. **Metadata & Canonical Normalization:** `index.html` had a double space in `og:title` and `twitter:title`, and `server.ts` did not normalize trailing slashes on `canonical` and `og:url`.
+6. **Client/Server Metadata Sync:** Client-side navigation in `src/App.tsx` did not synchronize `document.title`, `meta[name="description"]`, `canonical`, `og:*`, or route-level JSON-LD with `server.ts`.
+
+## 2. Implemented Fixes
+- **Centralized Route & Metadata Registry (`src/seo/routes.ts`):** Single source of truth for all public routes, titles, descriptions, canonicals, robots directives, and semantic summaries.
+- **Uniform Initial HTML (`server.ts`):** Removed `isBot` user-agent cloaking; all valid public routes now receive semantic HTML in `#root` on initial response, which React replaces cleanly on mount.
+- **Legacy 301 Redirects:** Preserved `/about-us` -> `/about` (301) and `/work` -> `/projects` (301).
+- **Client-Side Sync (`src/seo/useSeoMeta.ts` & `src/App.tsx`):** Synchronizes document head metadata, canonicals, and `WebPage` + `BreadcrumbList` JSON-LD on SPA navigation.
+- **Structured Data (`index.html`):** Added `Organization`, `ProfessionalService`, and `WebSite` JSON-LD with verified Goregaon East, Mumbai, Maharashtra, India address.
+- **Crawlers & Discovery (`public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`):** Explicitly allowed `Googlebot`, `Bingbot`, `OAI-SearchBot`, `PerplexityBot`, and `Claude-SearchBot` on public routes; disallowed `/admin`, `/cms`, `/api/`; synced `sitemap.xml` with all verified routes; added `llms.txt`.
+
+## 3. Remaining Business Information Required
+- Verified street address, postal code, and official phone number for Goregaon East, Mumbai (for `LocalBusiness` / `PostalAddress` completeness).
+- Confirmed opening hours, Google Business Profile URL, and Google Maps link.
+- Confirmation of whether Bangalore is an active office (currently removed as unverified).
