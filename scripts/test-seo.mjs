@@ -64,7 +64,20 @@ async function runTests() {
   assert.equal(robotsRes.status, 200);
   assert.equal(robotsRes.headers.get("cache-control"), "public, max-age=3600");
 
-  // 6. Crawler parity
+  // 6. Verified LocalBusiness / Organization JSON-LD & Contact initial HTML
+  const homeHtml = await (await fetch(`${BASE_URL}/`)).text();
+  assert.match(homeHtml, /"\+919326126355"/);
+  assert.match(homeHtml, /"info@thirty9studio\.com"/);
+  assert.match(homeHtml, /"400063"/);
+  assert.match(homeHtml, /A-712, 7th Floor, Corporate Avenue/);
+  assert.match(homeHtml, /"OpeningHoursSpecification"/);
+
+  const contactHtml = await (await fetch(`${BASE_URL}/contact`)).text();
+  assert.match(contactHtml, /tel:\+919326126355/);
+  assert.match(contactHtml, /mailto:info@thirty9studio\.com/);
+  assert.match(contactHtml, /400063/);
+
+  // 7. Crawler parity
   const bodies = await Promise.all(
     ["Mozilla/5.0", "Googlebot/2.1", "Bingbot/2.0", "OAI-SearchBot/1.0", "PerplexityBot/1.0"].map(
       async (ua) => {
