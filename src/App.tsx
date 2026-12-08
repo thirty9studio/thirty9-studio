@@ -12,6 +12,7 @@ import ScrollProgress from "./components/ScrollProgress";
 import ClientTicker from "./components/ClientTicker";
 import ScrollToTop from "./components/ScrollToTop";
 import AmbientLightBleed from "./components/AmbientLightBleed";
+import { useSeoMeta } from "./seo/useSeoMeta";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,6 +89,7 @@ export default function App() {
   const [currentTab, setCurrentTabState] = useState<string>(
     getTabFromPath(window.location.pathname)
   );
+  useSeoMeta(window.location.pathname);
   const [language, setLanguage] = useState<"EN" | "HI">("EN");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
