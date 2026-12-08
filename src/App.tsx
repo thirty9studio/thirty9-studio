@@ -12,6 +12,7 @@ import ScrollProgress from "./components/ScrollProgress";
 import ClientTicker from "./components/ClientTicker";
 import ScrollToTop from "./components/ScrollToTop";
 import AmbientLightBleed from "./components/AmbientLightBleed";
+import { useSeoMeta } from "./seo/useSeoMeta";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,6 +89,8 @@ export default function App() {
   const [currentTab, setCurrentTabState] = useState<string>(
     getTabFromPath(window.location.pathname)
   );
+  const [currentPath, setCurrentPath] = useState<string>(window.location.pathname);
+  useSeoMeta(currentPath);
   const [language, setLanguage] = useState<"EN" | "HI">("EN");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -95,6 +98,7 @@ export default function App() {
     const path = customPath || ((tab === "home" ? "/" : `/${tab}`) + (urlParams ? `?${urlParams}` : ""));
     window.history.pushState({ tab }, "", path);
     setCurrentTabState(tab);
+    setCurrentPath(path.split("?")[0]);
     window.dispatchEvent(new PopStateEvent('popstate', { state: { tab } }));
   };
 
@@ -103,6 +107,7 @@ export default function App() {
     const onPopState = (e: PopStateEvent) => {
       const tab = e.state?.tab ?? getTabFromPath(window.location.pathname);
       setCurrentTabState(tab);
+      setCurrentPath(window.location.pathname);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -113,11 +118,10 @@ export default function App() {
   const initialBlogPostSlug = getBlogPostSlugFromPath(window.location.pathname);
 
   // Custom Loading Animation Screen State
-  // Bot detection for SEO/PageSpeed and session storage caching for instant return visits
-  const isBot = typeof window !== "undefined" && /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
+  // Session storage caching for instant return visits
   const isPreviouslySeen = typeof window !== "undefined" && Boolean(sessionStorage.getItem("th39_seen"));
   const isAdminRoute = typeof window !== "undefined" && /^\/(admin|cms)(\/|$)/.test(window.location.pathname);
-  const shouldSkipLoader = isBot || isPreviouslySeen || isAdminRoute;
+  const shouldSkipLoader = isPreviouslySeen || isAdminRoute;
 
   if (shouldSkipLoader && typeof window !== "undefined") {
     (window as any).THIRTY9_LOADER_DONE = true;
@@ -230,10 +234,9 @@ export default function App() {
     const canvas = globalCanvasRef.current;
     if (!canvas) return;
 
-    // Skip WebGL and 2D canvas animation loops entirely on mobile/touch screens or during automated audits (Lighthouse/PageSpeed)
-    // to guarantee 100/100 Core Web Vitals and 0ms Total Blocking Time
+    // Skip WebGL and 2D canvas animation loops on mobile/touch screens
     const isMobile = window.innerWidth < 768 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-    if (isMobile || isBot) {
+    if (isMobile) {
       canvas.width = 0;
       canvas.height = 0;
       canvas.style.display = "none";
@@ -616,105 +619,7 @@ export default function App() {
     if (lenis) {
       lenis.scrollTo(0, { immediate: true });
     }
-
-    // Dynamic SEO Meta updates
-    const tabMeta: Record<string, { title: string; desc: string }> = {
-      "home": {
-        title: "Thirty9 Studio | Creative Design & Branding  Agency",
-        desc: "Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression."
-      },
-      "services": {
-        title: "Services - Design | Branding | Web Development",
-        desc: "Discover how we help brands through strategy, design, websites, content, and creative thinking."
-      },
-      "about": {
-        title: "About - Our Story | Thirty9 Studio",
-        desc: "Meet the people, ideas, and values behind Thirty9 Studio. Learn how our approach turns business goals into meaningful creative work."
-      },
-      "projects": {
-        title: "Branding Portfolio | Thirty9 Studio",
-        desc: "Explore our creativity across branding, websites, social media, and visual identity, created for businesses with ambitious ideas."
-      },
-      "careers": {
-        title: "Careers at Thirty9 Studio",
-        desc: "Join our team that values curiosity, collaboration, and work that makes an impact."
-      },
-      "blog": {
-        title: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
-        desc: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
-      },
-      "contact": {
-        title: "Contact | Get in touch - Thirty9 Studio Pvt Ltd",
-        desc: "We'd love to hear you out and explore how we can build something meaningful together."
-      },
-      "privacy-policy": {
-        title: "Privacy Policy | Thirty9 Studio",
-        desc: "Learn how we collect, use, and protect the information you share while using the Thirty9 Studio website and services."
-      },
-      "terms-of-service": {
-        title: "Terms of Service | Thirty9 Studio",
-        desc: "Read the terms that govern your use of our website, services, content, and other information provided by Thirty9 Studio."
-      },
-      "sitemap": {
-        title: "Sitemap | Thirty9 Studio",
-        desc: "Browse every page on the Thirty9 Studio website, from services and projects to insights and company information."
-      },
-      "not-found": {
-        title: "404 // Coordinate Out of Boundaries",
-        desc: "The requested directory coordinate does not exist. Return to the Thirty9 Studio creative portal."
-      }
-    };
-
-    let meta = tabMeta[currentTab] || tabMeta["home"];
-    if (currentTab === "projects" && typeof window !== "undefined") {
-      if (window.location.pathname.includes("social-media")) {
-        meta = {
-          title: "Social Media Case Study | Thirty9 Studio",
-          desc: "Your Brain Has a Better Memory Than Your Feed. We make creatives that have a fighting chance of sticking around."
-        };
-      } else if (window.location.pathname.includes("website")) {
-        meta = {
-          title: "Website UI/UX Case Study | Thirty9 Studio",
-          desc: "A clean custom-coded responsive experience. Stripping away template fatigue to build high-performance web applications."
-        };
-      }
-    }
-    document.title = meta.title;
-
-    let descEl = document.querySelector('meta[name="description"]');
-    if (!descEl) {
-      descEl = document.createElement('meta');
-      descEl.setAttribute('name', 'description');
-      document.head.appendChild(descEl);
-    }
-    descEl.setAttribute('content', meta.desc);
-
-    let canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (!canonicalEl) {
-      canonicalEl = document.createElement('link');
-      canonicalEl.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalEl);
-    }
-    const path = window.location.pathname === "/" ? "" : window.location.pathname.replace(/\/$/, "");
-    const canonicalUrl = `https://www.thirty9studio.com${path}`;
-    canonicalEl.setAttribute('href', canonicalUrl);
-
-    // Update OpenGraph & Twitter tags for dynamic SEO syncing
-    const ogTitleEl = document.querySelector('meta[property="og:title"]');
-    if (ogTitleEl) ogTitleEl.setAttribute('content', meta.title);
-
-    const ogDescEl = document.querySelector('meta[property="og:description"]');
-    if (ogDescEl) ogDescEl.setAttribute('content', meta.desc);
-
-    const ogUrlEl = document.querySelector('meta[property="og:url"]');
-    if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalUrl);
-
-    const twitterTitleEl = document.querySelector('meta[name="twitter:title"]');
-    if (twitterTitleEl) twitterTitleEl.setAttribute('content', meta.title);
-
-    const twitterDescEl = document.querySelector('meta[name="twitter:description"]');
-    if (twitterDescEl) twitterDescEl.setAttribute('content', meta.desc);
-  }, [currentTab]);
+  }, [currentTab, currentPath]);
 
   // Lock body scroll and Lenis during preloader phase and project details modal overlay
   useEffect(() => {

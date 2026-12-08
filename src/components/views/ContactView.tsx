@@ -5,6 +5,7 @@ import ParallaxZoom from "../ParallaxZoom";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import GlitchHeading from "../GlitchHeading";
 import { Button } from "../Button";
+import { BUSINESS_INFO } from "../../seo/business";
 
 export default function ContactView() {
   const headlineReveal = useTextReveal("Ready to build something worth talking about?");
@@ -504,28 +505,15 @@ export default function ContactView() {
                       >
                         <h3 className="text-xl font-black text-white uppercase tracking-tight">MUMBAI HQ</h3>
                         <p className="text-zinc-400 text-xs font-light leading-relaxed font-sans">
-                          712, Corporate Avenue, Sonawala Rd, <span className="whitespace-nowrap">Goregaon (E),</span> Mumbai 400063, India. Our physical office designed for beautiful creative collaborations, visual layout sets, and premium interactive styling.
+                          {BUSINESS_INFO.address.streetAddress}, {BUSINESS_INFO.address.addressLocality}, {BUSINESS_INFO.address.addressRegion} {BUSINESS_INFO.address.postalCode}, India. Our physical office designed for beautiful creative collaborations, visual layout sets, and premium interactive styling.
                         </p>
 
                         <div className="grid grid-cols-2 gap-4 font-mono text-[10px] text-zinc-450 border-t border-zinc-905 border-zinc-900 pt-4">
                           <div className="space-y-1">
-                            <span className="text-zinc-500 uppercase">COORDINATES</span>
-                            <div className="text-white font-bold flex items-center gap-1.5">
-                              <span>19.1611° N, 72.8507° E</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigator.clipboard.writeText("19.1611, 72.8507");
-                                  setCopiedCoords(true);
-                                  setTimeout(() => setCopiedCoords(false), 2000);
-                                }}
-                                className="text-zinc-500 hover:text-white transition-colors cursor-pointer"
-                                title="Copy Coordinates"
-                              >
-                                <Copy className="w-3.5 h-3.5" />
-                              </button>
+                            <span className="text-zinc-500 uppercase">WORKING HOURS</span>
+                            <div className="text-white font-bold">
+                              <span>{BUSINESS_INFO.openingHoursDisplay}</span>
                             </div>
-                            {copiedCoords && <span className="text-[7px] text-green-400 font-bold block animate-fade-in pl-0.5">COPIED TO CLIPBOARD</span>}
                           </div>
                           <div className="space-y-1">
                             <span className="text-zinc-500 uppercase">LOCAL TIME</span>

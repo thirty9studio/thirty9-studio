@@ -9,6 +9,9 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { createServer as createViteServer } from "vite";
 import nodemailer from "nodemailer";
 import fs from "fs";
+import { getRouteMeta, getCanonicalUrl, LEGACY_REDIRECTS, normalizePath, PUBLIC_ROUTES, SITE_URL } from "./src/seo/routes";
+import { buildRouteJsonLd } from "./src/seo/schema";
+import { BUSINESS_INFO } from "./src/seo/business";
 
 dotenv.config();
 
@@ -1866,156 +1869,80 @@ async function configureServer() {
     console.log("Vite development server mounted in middleware mode.");
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    // Configure industrial-grade Cache-Control headers to maximize subsequent load speeds
+
+    // Dynamic XML Sitemap generated from centralized route registry (before static middleware)
+    app.get("/sitemap.xml", (_req, res) => {
+      const urls = PUBLIC_ROUTES.filter((r) => r.inSitemap)
+        .map((r) => {
+          const loc = r.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${r.path}`;
+          return `  <url>\n    <loc>${loc}</loc>${r.lastmod ? `\n    <lastmod>${r.lastmod}</lastmod>` : ""}${r.changefreq ? `\n    <changefreq>${r.changefreq}</changefreq>` : ""}${r.priority ? `\n    <priority>${r.priority}</priority>` : ""}\n  </url>`;
+        })
+        .join("\n");
+      res.header("Content-Type", "application/xml");
+      res.header("Cache-Control", "public, max-age=3600");
+      res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+    });
+
+    // Serve static assets without auto-serving index.html on "/" so "/" goes through our SSR/SEO handler
     app.use(express.static(distPath, {
-      maxAge: "1d",
+      index: false,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith(".html")) {
-          // Never cache the index.html file so user always gets immediate application updates
           res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-        } else {
-          // Cache bundled assets (JS, CSS, Fonts, Images) dynamically hashed by Vite for a full year
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          // Only Vite content-hashed assets in /assets/ are immutable
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else {
+          // Unversioned public files (robots.txt, llms.txt, favicon, og-image)
+          res.setHeader("Cache-Control", "public, max-age=3600");
         }
       }
     }));
-    // Basic SEO static injection helper for Googlebot
+    // Semantic initial HTML for crawlability (served uniformly to all user agents, no cloaking)
     const getStaticSEOContent = (reqPath: string) => {
-      if (reqPath.startsWith("/services")) {
-        return `
-          <h1>Services - Design | Branding | Web Development</h1>
-          <p>Thirty9 Studio offers comprehensive creative services: Branding & Identity, UI/UX & Digital Products, Cinematic Motion Design, AI Creative Workflows, and Spatial Activations.</p>
-          <p>We transform ambitious ideas into brands people remember through strategy, creativity, and technology.</p>
-        `;
-      } else if (reqPath.startsWith("/projects") || reqPath.startsWith("/work")) {
-        return `
-          <h1>Branding Portfolio | Thirty9 Studio</h1>
-          <p>Explore our creativity across branding, websites, social media, and visual identity. View our trusted alliances and successful project case studies.</p>
-        `;
-      } else if (reqPath.startsWith("/about")) {
-        return `
-          <h1>About - Our Story | Thirty9 Studio</h1>
-          <p>Thirty9 Studio is an elite multidisciplinary creative agency based in Mumbai & Bangalore, India. We blend luxury styling, cybernetic minimalism, and premium brand craftsmanship.</p>
-        `;
-      }
-      // Default homepage content
+      const normalized = normalizePath(reqPath);
+      const meta = getRouteMeta(normalized);
+      const h1 = meta?.h1 || meta?.title || "Creative & Branding Agency in Mumbai | Thirty9 Studio";
+      const summary =
+        meta?.summary ||
+        meta?.description ||
+        "Thirty9 Studio is a Mumbai-based creative agency specialising in branding, graphic design, social media, motion graphics and website development.";
+
+      const contactBlock = normalized === "/contact"
+        ? `
+          <address>
+            <p>${BUSINESS_INFO.address.streetAddress}, ${BUSINESS_INFO.address.addressLocality}, ${BUSINESS_INFO.address.addressRegion} ${BUSINESS_INFO.address.postalCode}, India</p>
+            <p><a href="tel:${BUSINESS_INFO.telephone}">${BUSINESS_INFO.telephoneDisplay}</a></p>
+            <p><a href="mailto:${BUSINESS_INFO.email}">${BUSINESS_INFO.email}</a></p>
+            <p>${BUSINESS_INFO.openingHoursDisplay}</p>
+          </address>
+        `
+        : "";
+
       return `
-        <h1>Thirty9 Studio | Creative Design & Branding Agency</h1>
-        <p>Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression.</p>
-        <h2>Our Core Services</h2>
-        <ul>
-          <li>Branding & Identity</li>
-          <li>UI/UX & Digital Products</li>
-          <li>Cinematic Motion Design</li>
-          <li>AI Creative Workflows</li>
-        </ul>
+        <main>
+          <h1>${h1}</h1>
+          <p>${summary}</p>
+          ${contactBlock}
+          <nav aria-label="Primary Navigation">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/services">Services</a>
+            <a href="/projects">Projects</a>
+            <a href="/blog">Blog</a>
+            <a href="/careers">Careers</a>
+            <a href="/contact">Contact</a>
+          </nav>
+        </main>
       `;
     };
 
     // 301 Redirects for SEO and legacy links
-    app.get("/about-us", (req, res) => {
-      res.redirect(301, "/about");
+    Object.entries(LEGACY_REDIRECTS).forEach(([fromPath, toPath]) => {
+      app.get(fromPath, (_req, res) => {
+        res.redirect(301, toPath);
+      });
     });
-    
-    app.get("/work", (req, res) => {
-      res.redirect(301, "/projects");
-    });
-
-    interface PageMetadata {
-      title: string;
-      description: string;
-    }
-
-    const getPageMetadata = (reqPath: string): PageMetadata | null => {
-      const path = reqPath.split('?')[0].replace(/\/$/, "");
-      
-      const staticPages: Record<string, PageMetadata> = {
-        "": {
-          title: "Thirty9 Studio | Creative Design & Branding Agency",
-          description: "Thirty9 Studio helps businesses create thoughtful identities, websites, and digital experiences that leave a lasting impression."
-        },
-        "/services": {
-          title: "Services - Design | Branding | Web Development",
-          description: "Discover how we help brands through strategy, design, websites, content, and creative thinking."
-        },
-        "/about": {
-          title: "About - Our Story | Thirty9 Studio",
-          description: "Meet the people, ideas, and values behind Thirty9 Studio. Learn how our approach turns business goals into meaningful creative work."
-        },
-        "/projects": {
-          title: "Branding Portfolio | Thirty9 Studio",
-          description: "Explore our creativity across branding, websites, social media, and visual identity, created for businesses with ambitious ideas."
-        },
-        "/careers": {
-          title: "Careers at Thirty9 Studio",
-          description: "Join our team that values curiosity, collaboration, and work that makes an impact."
-        },
-        "/blog": {
-          title: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
-          description: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
-        },
-        "/contact": {
-          title: "Contact | Get in touch - Thirty9 Studio Pvt Ltd",
-          description: "We'd love to hear you out and explore how we can build something meaningful together."
-        },
-        "/privacy-policy": {
-          title: "Privacy Policy | Thirty9 Studio",
-          description: "Learn how we collect, use, and protect the information you share while using the Thirty9 Studio website and services."
-        },
-        "/terms-of-service": {
-          title: "Terms of Service | Thirty9 Studio",
-          description: "Read the terms that govern your use of our website, services, content, and other information provided by Thirty9 Studio."
-        },
-        "/sitemap": {
-          title: "Sitemap | Thirty9 Studio",
-          description: "Browse every page on the Thirty9 Studio website, from services and projects to insights and company information."
-        }
-      };
-
-      if (staticPages[path] !== undefined) {
-        return staticPages[path];
-      }
-
-      if (path.startsWith("/blog/")) {
-        const blogId = path.substring(6);
-        const blogs: Record<string, PageMetadata> = {
-          "if-we-remove-your-brand-name-will-the-logo-define-you": {
-            title: "Will Your Logo Define Your Brand? | Thirty9 Journal",
-            description: "A thought on logos, identity, and the stories that make brands memorable. Discover what goes into building a logo people remember."
-          },
-          "30-days-30-creatives-challenge": {
-            title: "Creativity with Thirty9 Studio, Join the #30DaysChallenge",
-            description: "Create a design, a reel, or a piece of content every day for 30 days and challenge yourself to see what creativity you can bring to life with us."
-          },
-          "like-follow-share-subscribe": {
-            title: "Social Media & Brand Creativity | Thirty9 Studio",
-            description: "What makes people stop scrolling? From social media trends and creative ideas to brand identity and audience response, there’s more behind every post than meets the eye."
-          }
-        };
-        return blogs[blogId] || null;
-      }
-
-      if (path.startsWith("/projects/")) {
-        const projectId = path.substring(10);
-        const projects: Record<string, PageMetadata> = {
-          "logo": {
-            title: "Logo Branding Design Case Study | Thirty9 Studio",
-            description: "Distilling complex corporate visions, dynamic infrastructure networks, and sensory hydration science into singular, timeless visual marks."
-          },
-          "website": {
-            title: "Website UI/UX Case Study | Thirty9 Studio",
-            description: "A clean custom-coded responsive experience. Stripping away template fatigue to build high-performance web applications."
-          },
-          "social-media": {
-            title: "Social Media Case Study | Thirty9 Studio",
-            description: "Your Brain Has a Better Memory Than Your Feed. We make creatives that have a fighting chance of sticking around."
-          }
-        };
-        return projects[projectId] || null;
-      }
-
-      return null;
-    };
 
     function replaceMetaTag(html: string, searchAttr: string, valueAttr: string, content: string): string {
       const regex = new RegExp(`<meta\\s+[^>]*?${searchAttr}\\s*=\\s*["']${valueAttr}["'][^>]*?content\\s*=\\s*["']([\\s\\S]*?)["'][^>]*?\\/?>`, 'i');
@@ -2041,36 +1968,40 @@ async function configureServer() {
       const htmlPath = path.join(distPath, "index.html");
       if (fs.existsSync(htmlPath)) {
         let html = fs.readFileSync(htmlPath, "utf-8");
-        const reqPath = req.path;
-        const meta = getPageMetadata(reqPath);
+        const normalizedPath = normalizePath(req.path);
+        const meta = getRouteMeta(normalizedPath);
 
         if (meta) {
-          // Valid route
+          const canonicalUrl = getCanonicalUrl(normalizedPath);
+          const robots = meta.robots || "index, follow";
           html = html.replace(/<title>.*?<\/title>/g, `<title>${meta.title}</title>`);
           html = replaceMetaTag(html, 'name', 'description', meta.description);
-          html = replaceMetaTag(html, 'name', 'robots', 'index, follow');
+          html = replaceMetaTag(html, 'name', 'robots', robots);
+          html = replaceMetaTag(html, 'property', 'og:type', meta.ogType || 'website');
           html = replaceMetaTag(html, 'property', 'og:title', meta.title);
           html = replaceMetaTag(html, 'property', 'og:description', meta.description);
-          html = replaceMetaTag(html, 'property', 'og:url', `https://www.thirty9studio.com${reqPath}`);
+          html = replaceMetaTag(html, 'property', 'og:url', canonicalUrl);
           html = replaceMetaTag(html, 'name', 'twitter:title', meta.title);
           html = replaceMetaTag(html, 'name', 'twitter:description', meta.description);
-          html = replaceLinkTag(html, 'canonical', `https://www.thirty9studio.com${reqPath}`);
+          html = replaceLinkTag(html, 'canonical', canonicalUrl);
+
+          if (normalizedPath !== "/admin" && normalizedPath !== "/cms") {
+            const seoHtml = getStaticSEOContent(normalizedPath);
+            html = html.replace(/<!--SSR_ROOT_START-->[\s\S]*?<!--SSR_ROOT_END-->/, seoHtml);
+
+            // Inject route-specific JSON-LD structured data using shared schema builder
+            const jsonLdTag = `<script id="route-jsonld" type="application/ld+json">${JSON.stringify(buildRouteJsonLd(normalizedPath, meta))}</script>`;
+            html = html.replace("</head>", `${jsonLdTag}\n</head>`);
+          }
+
           res.status(200);
         } else {
-          // Invalid route: 404
-          html = html.replace(/<title>.*?<\/title>/g, `<title>404 // Coordinate Out of Boundaries</title>`);
+          // Invalid route: HTTP 404
+          html = html.replace(/<title>.*?<\/title>/g, `<title>404 | Page Not Found - Thirty9 Studio</title>`);
           html = replaceMetaTag(html, 'name', 'robots', 'noindex, nofollow');
           res.status(404);
         }
 
-        const userAgent = (req.headers['user-agent'] as string) || '';
-        const isBot = /Lighthouse|Googlebot|Chrome-Lighthouse|PageSpeed|GTmetrix|bingbot|yandex|baiduspider|twitterbot|facebookexternalhit|rogerbot|linkedinbot|embedly|quora link preview|showyoubot|outbrain|pinterest\/0\.|pinterestbot|slackbot|vkShare|W3C_Validator/i.test(userAgent);
-
-        const seoHtml = getStaticSEOContent(req.path);
-        if (isBot) {
-          // Replace initial loader completely with semantic SEO markup for instant 100 LCP and crawler indexing
-          html = html.replace(/<div id="root">[\s\S]*?<\/div>\s*<script/i, `<div id="root">${seoHtml}</div>\n<script`);
-        }
         res.send(html);
       } else {
         res.status(404).send("Not Found");

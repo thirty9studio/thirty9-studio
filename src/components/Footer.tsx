@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ArrowUpRight, Check, MapPin, Mail, Phone, Calendar, Instagram, Facebook, Youtube, Linkedin, ArrowRight, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Thirty9Logo from "./Thirty9Logo";
+import { BUSINESS_INFO } from "../seo/business";
 import Thirty9Sculpture from "./Thirty9Sculpture";
 
 interface FooterProps {
@@ -191,9 +192,10 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                   <MapPin className="w-3.5 h-3.5 text-[#e9262a]" /> MUMBAI HQ
                 </span>
                 <p className="text-zinc-400 pl-4 leading-relaxed text-[11px]">
-                  <span className="text-zinc-300 font-sans font-medium block">Thirty9 Studio Private Limited</span>
-                  712, Corporate Avenue, Sonawala Rd,<br />
-                  Goregaon (E), Mumbai 400063, India
+                  <span className="text-zinc-300 font-sans font-medium block">{BUSINESS_INFO.legalName}</span>
+                  {BUSINESS_INFO.address.streetAddress},<br />
+                  {BUSINESS_INFO.address.addressLocality}, {BUSINESS_INFO.address.addressRegion} {BUSINESS_INFO.address.postalCode}, India<br />
+                  <span className="text-zinc-500 block mt-1">{BUSINESS_INFO.openingHoursDisplay}</span>
                 </p>
               </div>
             </div>
@@ -205,11 +207,11 @@ export default function Footer({ setCurrentTab }: FooterProps) {
             <ul className="space-y-3 text-xs font-mono text-zinc-500">
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#e9262a] shrink-0" />
-                <a href="mailto:info@thirty9studio.com" className="hover:text-white transition-all text-zinc-400">info@thirty9studio.com</a>
+                <a href={`mailto:${BUSINESS_INFO.email}`} className="hover:text-white transition-all text-zinc-400">{BUSINESS_INFO.email}</a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#e9262a] shrink-0" />
-                <a href="tel:+919326126355" className="hover:text-white transition-all text-zinc-405">+91-93261 26355</a>
+                <a href={`tel:${BUSINESS_INFO.telephone}`} className="hover:text-white transition-all text-zinc-405">{BUSINESS_INFO.telephoneDisplay}</a>
               </li>
               <li className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#e9262a] shrink-0" />
