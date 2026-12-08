@@ -32,52 +32,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
     window.scrollTo(0, 0);
   }, [postId]);
 
-  // SEO
-  useEffect(() => {
-    if (post) {
-      document.title = post.metaTitle || `${post.title} | 39 Studio`;
 
-      const setMeta = (name: string, content: string, isProperty = false) => {
-        const attr = isProperty ? 'property' : 'name';
-        let meta = document.querySelector(`meta[${attr}="${name}"]`);
-        if (!meta) {
-          meta = document.createElement('meta');
-          meta.setAttribute(attr, name);
-          document.head.appendChild(meta);
-        }
-        meta.setAttribute('content', content);
-      };
-
-      const tmp = document.createElement('div');
-      tmp.innerHTML = post.content.split('\n\n')[0] || '';
-      const rawText = tmp.textContent || tmp.innerText || '';
-      const excerpt = post.metaDescription || (rawText.length > 155 ? rawText.substring(0, 155) + '...' : rawText);
-
-      setMeta('description', excerpt);
-      setMeta('keywords', post.tags.join(', '));
-      setMeta('author', post.author);
-
-      // Open Graph
-      setMeta('og:title', post.title, true);
-      setMeta('og:description', excerpt, true);
-      setMeta('og:type', 'article', true);
-      setMeta('og:url', window.location.href, true);
-
-      // Resolve image for OG
-      let imgUrl = post.visualUrl;
-      if (imgUrl === 'branding') imgUrl = brandingImg;
-      else if (imgUrl === 'uiux') imgUrl = uiuxImg;
-      else if (imgUrl === 'motion') imgUrl = motionImg;
-
-      if (imgUrl) setMeta('og:image', imgUrl, true);
-
-      // Twitter
-      setMeta('twitter:card', 'summary_large_image');
-      setMeta('twitter:title', post.title);
-      setMeta('twitter:description', excerpt);
-      if (imgUrl) setMeta('twitter:image', imgUrl);
-    }
-  }, [post, brandingImg, uiuxImg, motionImg]);
 
   if (!post) {
     return (

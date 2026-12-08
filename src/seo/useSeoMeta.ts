@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { getCanonicalUrl, getRouteMeta, normalizePath, SITE_URL } from "./routes";
+import { getCanonicalUrl, getRouteMeta, normalizePath } from "./routes";
+import { buildRouteJsonLd } from "./schema";
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
@@ -62,39 +63,7 @@ export function useSeoMeta(pathname: string) {
       upsertCanonical(canonical);
 
       if (normalized !== "/admin" && normalized !== "/cms") {
-        const segments = normalized === "/" ? [] : normalized.slice(1).split("/");
-        const breadcrumbItems = [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${SITE_URL}/`,
-          },
-          ...segments.map((seg, idx) => ({
-            "@type": "ListItem",
-            position: idx + 2,
-            name: seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-            item: `${SITE_URL}/${segments.slice(0, idx + 1).join("/")}`,
-          })),
-        ];
-
-        upsertJsonLd("route-jsonld", {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "WebPage",
-              "@id": `${canonical}#webpage`,
-              url: canonical,
-              name: meta.title,
-              description: meta.description,
-              isPartOf: { "@id": `${SITE_URL}/#website` },
-            },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: breadcrumbItems,
-            },
-          ],
-        });
+        upsertJsonLd("route-jsonld", buildRouteJsonLd(normalized, meta));
       } else {
         removeJsonLd("route-jsonld");
         removeCanonical();
