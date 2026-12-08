@@ -159,7 +159,7 @@ export default function ContactView() {
 
       {/* 2. INTAKE CORE (INQUIRY VS SCHEDULE CALENDAR) */}
       <ParallaxZoom>
-        <section className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 text-left">
+        <section className="max-w-3xl mx-auto px-6 text-left">
 
           {/* Left column: Inquiry Dossier Form */}
           <motion.div
@@ -167,15 +167,14 @@ export default function ContactView() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.65, ease: "easeOut" }}
-            className="lg:col-span-6 bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden shadow-sm"
+            className="w-full bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden shadow-sm"
           >
             <div className="absolute top-0 right-0 w-24 h-24 bg-black rounded-bl-3xl border-l border-b border-zinc-900 flex items-center justify-center font-mono text-[8px] text-zinc-550 font-bold select-none">
               SECURE BRIEF
             </div>
 
             <div className="space-y-1">
-              <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase block font-bold">CHANNEL O1 // WRITTEN BRIEF</span>
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans">{constructInquiryReveal}</h2>
+                            <h2 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans">{constructInquiryReveal}</h2>
             </div>
 
             <AnimatePresence mode="wait">
@@ -312,144 +311,6 @@ export default function ContactView() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.div>
-
-          {/* Right column: Interactive Discovery Calendar Scheduler */}
-          <motion.div
-            initial={{ opacity: 0, x: 35 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-            className="lg:col-span-6 bg-[#121212] border border-zinc-900 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden flex flex-col justify-between shadow-sm"
-          >
-            <div className="space-y-4 text-left">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase block font-bold">CHANNEL O2 // CALENDAR TIMING</span>
-                <h2 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans">{bookAlignmentReveal}</h2>
-                <p className="text-xs text-[#8c8c8c] text-zinc-400 font-light leading-relaxed">Lock a 1-on-1 discovery slot with a Studio Creative Partner.</p>
-              </div>
-
-              <AnimatePresence mode="wait">
-                {bookingConfirmed ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="py-12 text-center space-y-4 text-white"
-                  >
-                    <div className="w-12 h-12 bg-green-950 border border-green-900 text-green-400 rounded-full flex items-center justify-center mx-auto">
-                      <Calendar className="w-6 h-6 animate-pulse" />
-                    </div>
-                    <h3 className="text-lg font-bold text-white uppercase font-mono tracking-tight text-center">discovery slot booked</h3>
-                    <div className="p-4 bg-black border border-zinc-900 rounded-xl block max-w-sm mx-auto text-left space-y-1 text-xs font-mono">
-                      <p className="text-zinc-500">TOPIC: <span className="text-white font-bold">{callTopic}</span></p>
-                      <p className="text-zinc-500">DATE: <span className="text-white font-bold">{selectedDate}</span></p>
-                      <p className="text-zinc-500">TIME SLOT: <span className="text-[#e9262a] font-black">{selectedTime}</span></p>
-                    </div>
-                    <p className="text-zinc-405 text-zinc-400 text-[11px] leading-relaxed max-w-sm mx-auto font-light">
-                      A technical Google Meet link and invite details have been registered. Check your email calendar indexes.
-                    </p>
-                    <div className="pt-2 flex justify-center">
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => {
-                          setBookingConfirmed(false);
-                          setSelectedTime("");
-                        }}
-                        className="px-5 py-2 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono tracking-widest uppercase cursor-pointer text-zinc-450 hover:text-white font-bold"
-                      >
-                        Reschedule slot
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <form onSubmit={handleBookingSubmit} className="space-y-4 text-xs font-sans text-left">
-                    <div className="space-y-1">
-                      <label className="text-zinc-500 font-mono text-[9px] uppercase font-bold">Alignment Topic</label>
-                      <select
-                        value={callTopic}
-                        onChange={(e) => setCallTopic(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-black border border-zinc-900 rounded-lg text-white font-mono text-xs focus:outline-none cursor-pointer font-bold"
-                      >
-                        <option value="Technical Curation Scope" className="bg-[#121212] py-2 text-white">Technical Curation Scope (30 Min)</option>
-                        <option value="Initial Visual Audit Map" className="bg-[#121212] py-2 text-white">Initial Visual Audit Map (45 Min)</option>
-                        <option value="Venture Raising Integration" className="bg-[#121212] py-2 text-white">Venture & Seed Raising Strategy (30 Min)</option>
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <label className="text-zinc-500 font-mono text-[9px] uppercase font-bold">Target Date</label>
-                        <input
-                          type="date"
-                          required
-                          value={selectedDate}
-                          onChange={(e) => setSelectedDate(e.target.value)}
-                          onClick={(e) => {
-                            try {
-                              e.currentTarget.showPicker();
-                            } catch (err) {
-                              console.error(err);
-                            }
-                          }}
-                          className="w-full px-3.5 py-2 bg-black border border-zinc-900 rounded-lg text-white font-mono text-xs focus:outline-none font-bold cursor-pointer"
-                        />
-                      </div>
-
-                      <div className="space-y-1 select-none">
-                        <label className="text-zinc-500 font-mono text-[9px] uppercase font-bold">Available Times (IST)</label>
-                        <div className="grid grid-cols-1 gap-1.5 overflow-y-auto max-h-[120px] pr-2 pt-1 border border-zinc-900 rounded p-2 bg-black">
-                          {timeSlots.map((slot) => {
-                            const isSelected = selectedTime === slot;
-                            return (
-                              <motion.button
-                                key={slot}
-                                type="button"
-                                whileHover={{ scale: 1.01, x: 2 }}
-                                whileTap={{ scale: 0.99 }}
-                                onClick={() => setSelectedTime(slot)}
-                                className={`flex items-center justify-between text-left px-2.5 py-1.5 rounded text-[11px] font-mono cursor-pointer transition-colors border ${isSelected
-                                  ? "bg-red-950/40 border-[#e9262a] text-[#e9262a] font-bold"
-                                  : "bg-zinc-950 border-zinc-900 hover:bg-zinc-900 text-zinc-400"
-                                  }`}
-                              >
-                                <span>{slot}</span>
-                                <Clock className={`w-3.5 h-3.5 ${isSelected ? "text-[#e9262a] animate-pulse" : "text-zinc-650"}`} />
-                              </motion.button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    <Button
-                      type="submit"
-                      id="book-call-btn"
-                      disabled={!selectedTime || bookingLoading}
-                      isLoading={bookingLoading}
-                      loadingText="COMPILING TIMESLOTS..."
-                      className="w-full bg-[#e9262a] hover:bg-red-700 text-white border-transparent shadow-sm"
-                    >
-                      Secure Calendar Slot Opportunity
-                    </Button>
-                  </form>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Strategic High-Contrast Solid Black Box Indicator */}
-            <div className="p-5 bg-black text-white border border-zinc-900 rounded-2xl flex items-start gap-3 mt-4 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#e9262a]" />
-              <Award className="w-5 h-5 text-[#e9262a] flex-shrink-0 animate-pulse mt-0.5" />
-              <div className="space-y-1 text-left">
-                <span className="text-[8px] font-mono text-zinc-400 tracking-widest block uppercase font-bold">STUDIO PRIVACY COMPLIANCE</span>
-                <p className="text-[10px] text-zinc-300 leading-normal font-sans font-light">
-                  All scheduled calls are backed by encrypted digital environments. Brief files and strategic discussions remain bound under non-disclosure certifications.
-                </p>
-              </div>
-            </div>
-
           </motion.div>
 
         </section>
