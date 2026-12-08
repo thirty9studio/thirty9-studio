@@ -34,9 +34,11 @@
   - `/robots.txt` -> `200`, `Cache-Control: public, max-age=3600` (unversioned files no longer marked `immutable`).
 
 ## 4. Verified LocalBusiness Information (Implemented)
-- **Business Config:** `src/seo/business.ts`
+- **Business Config:** `src/seo/business.ts` (connected to `ContactView.tsx`, `Footer.tsx`, and `server.ts`)
 - **Address:** A-712, 7th Floor, Corporate Avenue, Sonawala Road, Opp. BLA Business Park, Goregaon East, Mumbai, Maharashtra 400063, India
 - **Telephone:** `+919326126355`
 - **Email:** `info@thirty9studio.com`
 - **Opening Hours:** Monday - Friday, `10:30` - `19:30` IST
 - **Google Business Profile:** Resolved and added to `sameAs` in `index.html` JSON-LD.
+- **Coordinates:** Removed unverified hardcoded coordinates from `ContactView.tsx`.
+- **Latest Verification:** `npm run lint`, `npm run build`, and `npm run test:seo` all passed (exit code `0`).

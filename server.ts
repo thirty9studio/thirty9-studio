@@ -11,6 +11,7 @@ import nodemailer from "nodemailer";
 import fs from "fs";
 import { getRouteMeta, getCanonicalUrl, LEGACY_REDIRECTS, normalizePath, PUBLIC_ROUTES, SITE_URL } from "./src/seo/routes";
 import { buildRouteJsonLd } from "./src/seo/schema";
+import { BUSINESS_INFO } from "./src/seo/business";
 
 dotenv.config();
 
@@ -1910,10 +1911,10 @@ async function configureServer() {
       const contactBlock = normalized === "/contact"
         ? `
           <address>
-            <p>A-712, 7th Floor, Corporate Avenue, Sonawala Road, Opp. BLA Business Park, Goregaon East, Mumbai, Maharashtra 400063, India</p>
-            <p><a href="tel:+919326126355">+91 93261 26355</a></p>
-            <p><a href="mailto:info@thirty9studio.com">info@thirty9studio.com</a></p>
-            <p>Monday - Friday: 10:30 AM - 7:30 PM IST</p>
+            <p>${BUSINESS_INFO.address.streetAddress}, ${BUSINESS_INFO.address.addressLocality}, ${BUSINESS_INFO.address.addressRegion} ${BUSINESS_INFO.address.postalCode}, India</p>
+            <p><a href="tel:${BUSINESS_INFO.telephone}">${BUSINESS_INFO.telephoneDisplay}</a></p>
+            <p><a href="mailto:${BUSINESS_INFO.email}">${BUSINESS_INFO.email}</a></p>
+            <p>${BUSINESS_INFO.openingHoursDisplay}</p>
           </address>
         `
         : "";
