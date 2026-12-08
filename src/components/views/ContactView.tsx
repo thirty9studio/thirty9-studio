@@ -174,7 +174,8 @@ export default function ContactView() {
             </div>
 
             <div className="space-y-1">
-                            <h2 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans">{constructInquiryReveal}</h2>
+              <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase block font-bold">CHANNEL // WRITTEN BRIEF</span>
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans">{constructInquiryReveal}</h2>
             </div>
 
             <AnimatePresence mode="wait">
