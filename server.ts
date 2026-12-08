@@ -10,6 +10,7 @@ import { createServer as createViteServer } from "vite";
 import nodemailer from "nodemailer";
 import fs from "fs";
 import { getRouteMeta, getCanonicalUrl, LEGACY_REDIRECTS, normalizePath, PUBLIC_ROUTES, SITE_URL } from "./src/seo/routes";
+import { buildRouteJsonLd } from "./src/seo/schema";
 
 dotenv.config();
 
@@ -1867,23 +1868,8 @@ async function configureServer() {
     console.log("Vite development server mounted in middleware mode.");
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    // Serve static assets without auto-serving index.html on "/" so "/" goes through our SSR/SEO handler
-    app.use(express.static(distPath, {
-      index: false,
-      setHeaders: (res, filePath) => {
-        if (filePath.endsWith(".html")) {
-          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
-          // Only Vite content-hashed assets in /assets/ are immutable
-          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-        } else {
-          // Unversioned public files (robots.txt, sitemap.xml, llms.txt, favicon, og-image)
-          res.setHeader("Cache-Control", "public, max-age=3600");
-        }
-      }
-    }));
 
-    // Dynamic XML Sitemap generated from centralized route registry
+    // Dynamic XML Sitemap generated from centralized route registry (before static middleware)
     app.get("/sitemap.xml", (_req, res) => {
       const urls = PUBLIC_ROUTES.filter((r) => r.inSitemap)
         .map((r) => {
@@ -1895,6 +1881,22 @@ async function configureServer() {
       res.header("Cache-Control", "public, max-age=3600");
       res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     });
+
+    // Serve static assets without auto-serving index.html on "/" so "/" goes through our SSR/SEO handler
+    app.use(express.static(distPath, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          // Only Vite content-hashed assets in /assets/ are immutable
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else {
+          // Unversioned public files (robots.txt, llms.txt, favicon, og-image)
+          res.setHeader("Cache-Control", "public, max-age=3600");
+        }
+      }
+    }));
     // Semantic initial HTML for crawlability (served uniformly to all user agents, no cloaking)
     const getStaticSEOContent = (reqPath: string) => {
       const normalized = normalizePath(reqPath);
@@ -1974,43 +1976,8 @@ async function configureServer() {
             const seoHtml = getStaticSEOContent(normalizedPath);
             html = html.replace(/<!--SSR_ROOT_START-->[\s\S]*?<!--SSR_ROOT_END-->/, seoHtml);
 
-            // Inject route-specific JSON-LD structured data
-            const segments = normalizedPath === "/" ? [] : normalizedPath.slice(1).split("/");
-            const breadcrumbItems = [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-              ...segments.map((seg, idx) => ({
-                "@type": "ListItem",
-                position: idx + 2,
-                name: seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-                item: `${SITE_URL}/${segments.slice(0, idx + 1).join("/")}`,
-              })),
-            ];
-            const graph: Record<string, unknown>[] = [
-              {
-                "@type": "WebPage",
-                "@id": `${canonicalUrl}#webpage`,
-                url: canonicalUrl,
-                name: meta.title,
-                description: meta.description,
-                isPartOf: { "@id": `${SITE_URL}/#website` },
-              },
-              {
-                "@type": "BreadcrumbList",
-                itemListElement: breadcrumbItems,
-              },
-            ];
-            if (normalizedPath.startsWith("/blog/") && normalizedPath !== "/blog") {
-              graph.push({
-                "@type": "BlogPosting",
-                headline: meta.h1 || meta.title,
-                description: meta.description,
-                url: canonicalUrl,
-                datePublished: meta.lastmod || "2026-08-17",
-                author: { "@id": `${SITE_URL}/#organization` },
-                publisher: { "@id": `${SITE_URL}/#organization` },
-              });
-            }
-            const jsonLdTag = `<script id="route-jsonld" type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`;
+            // Inject route-specific JSON-LD structured data using shared schema builder
+            const jsonLdTag = `<script id="route-jsonld" type="application/ld+json">${JSON.stringify(buildRouteJsonLd(normalizedPath, meta))}</script>`;
             html = html.replace("</head>", `${jsonLdTag}\n</head>`);
           }
 
