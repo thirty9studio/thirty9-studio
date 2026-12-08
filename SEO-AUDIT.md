@@ -20,7 +20,20 @@
 - **Structured Data (`index.html`):** Added `Organization`, `ProfessionalService`, and `WebSite` JSON-LD with verified Goregaon East, Mumbai, Maharashtra, India address.
 - **Crawlers & Discovery (`public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`):** Explicitly allowed `Googlebot`, `Bingbot`, `OAI-SearchBot`, `PerplexityBot`, and `Claude-SearchBot` on public routes; disallowed `/admin`, `/cms`, `/api/`; synced `sitemap.xml` with all verified routes; added `llms.txt`.
 
-## 3. Remaining Business Information Required
+## 3. Second-Round QA & Verification Results
+- **TypeScript (`tsc --noEmit`):** Passed (exit code 0).
+- **Production Build (`npm run build`):** Passed (exit code 0; `dist/index.html` and `dist/server.cjs`).
+- **Production HTTP Tests (`NODE_ENV=production node dist/server.cjs`):**
+  - `/` -> `200`, `<title>Creative & Branding Agency in Mumbai | Thirty9 Studio</title>`, `<h1>` in `#root`, `route-jsonld` present.
+  - `/services` -> `200`, `<h1>` in `#root`, `route-jsonld` present.
+  - `/projects/logo` -> `200`, `<h1>` in `#root`, `route-jsonld` present.
+  - `/blog/the-festive-post-nobody-asked-for` -> `200`, `<h1>` in `#root`, `BlogPosting` JSON-LD present.
+  - `/admin` -> `200`, `noindex, nofollow`, no SEO injection.
+  - `/non-existent-page` -> `404`, `noindex, nofollow`.
+  - `/sitemap.xml` -> `200`, `application/xml`, `Cache-Control: public, max-age=3600`.
+  - `/robots.txt` -> `200`, `Cache-Control: public, max-age=3600` (unversioned files no longer marked `immutable`).
+
+## 4. Remaining Business Information Required
 - Verified street address, postal code, and official phone number for Goregaon East, Mumbai (for `LocalBusiness` / `PostalAddress` completeness).
 - Confirmed opening hours, Google Business Profile URL, and Google Maps link.
 - Confirmation of whether Bangalore is an active office (currently removed as unverified).
