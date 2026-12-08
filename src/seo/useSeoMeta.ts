@@ -32,6 +32,16 @@ function upsertJsonLd(id: string, data: Record<string, unknown>) {
   el.textContent = JSON.stringify(data);
 }
 
+function removeJsonLd(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function removeCanonical() {
+  const el = document.querySelector('link[rel="canonical"]');
+  if (el) el.remove();
+}
+
 export function useSeoMeta(pathname: string) {
   useEffect(() => {
     const normalized = normalizePath(pathname);
@@ -85,10 +95,15 @@ export function useSeoMeta(pathname: string) {
             },
           ],
         });
+      } else {
+        removeJsonLd("route-jsonld");
+        removeCanonical();
       }
     } else {
       document.title = "404 | Page Not Found - Thirty9 Studio";
       upsertMeta("name", "robots", "noindex, nofollow");
+      removeJsonLd("route-jsonld");
+      removeCanonical();
     }
   }, [pathname]);
 }
