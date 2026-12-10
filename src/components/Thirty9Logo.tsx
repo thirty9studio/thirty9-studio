@@ -26,7 +26,7 @@ export default function Thirty9Logo({
   };
 
   return (
-    <div className="flex h-16 sm:h-20 w-40 sm:w-48 items-center justify-center overflow-hidden text-left select-none no-magnetic" data-no-magnetic="true">
+    <div className="flex items-center text-left select-none no-magnetic" data-no-magnetic="true">
       <img
         src="/Gemini_Generated_Gif.gif"
         alt="Thirty9 Studio"
@@ -36,7 +36,7 @@ export default function Thirty9Logo({
         loading="eager"
         decoding="async"
         fetchPriority="high"
-        className={`${logoHeights[iconSize]} w-full object-cover scale-[1.32] pointer-events-none`}
+        className={`${logoHeights[iconSize]} w-auto object-contain pointer-events-none`}
       />
     </div>
   );
