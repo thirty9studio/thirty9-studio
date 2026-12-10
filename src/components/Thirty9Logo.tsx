@@ -20,13 +20,13 @@ export default function Thirty9Logo({
   // Brand logo height mapping to keep it responsive and clean
   const logoHeights = {
     sm: "h-10 sm:h-12",
-    md: "h-14 sm:h-18",
+    md: "h-16 sm:h-20",
     lg: "h-18 sm:h-20",
     xl: "h-22 sm:h-24",
   };
 
   return (
-    <div className="flex items-center text-left select-none no-magnetic" data-no-magnetic="true">
+    <div className="flex h-16 sm:h-20 w-40 sm:w-48 items-center justify-center overflow-hidden text-left select-none no-magnetic" data-no-magnetic="true">
       <img
         src="/Gemini_Generated_Gif.gif"
         alt="Thirty9 Studio"
@@ -36,7 +36,7 @@ export default function Thirty9Logo({
         loading="eager"
         decoding="async"
         fetchPriority="high"
-        className={`${logoHeights[iconSize]} w-auto object-contain`}
+        className={`${logoHeights[iconSize]} w-full object-cover scale-[1.32] pointer-events-none`}
       />
     </div>
   );
