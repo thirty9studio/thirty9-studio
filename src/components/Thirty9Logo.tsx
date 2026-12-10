@@ -1,5 +1,4 @@
 import React from "react";
-import logoUrl from "../assets/images/logo.png";
 
 interface Thirty9LogoProps {
   iconSize?: "sm" | "md" | "lg" | "xl";
@@ -29,7 +28,7 @@ export default function Thirty9Logo({
   return (
     <div className="flex items-center text-left select-none no-magnetic" data-no-magnetic="true">
       <img
-        src={logoUrl}
+        src="/Gemini_Generated_Gif.gif"
         alt="Thirty9 Studio"
         title="Thirty9 Studio"
         width={120}
