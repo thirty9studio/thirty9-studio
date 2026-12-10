@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 interface Thirty9LogoProps {
   iconSize?: "sm" | "md" | "lg" | "xl";
@@ -17,6 +17,12 @@ export default function Thirty9Logo({
   textColor = "text-white",
   subtextColor = "text-[#888888]",
 }: Thirty9LogoProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    videoRef.current?.play().catch(() => {});
+  }, []);
+
   // Brand logo height mapping to keep it responsive and clean
   const logoHeights = {
     sm: "h-10 sm:h-12",
@@ -27,15 +33,16 @@ export default function Thirty9Logo({
 
   return (
     <div className="flex items-center text-left select-none no-magnetic" data-no-magnetic="true">
-      <img
-        src="/Gemini_Generated_Gif.gif"
-        alt="Thirty9 Studio"
+      <video
+        ref={videoRef}
+        src="/christmas_logo.mp4"
+        aria-label="Thirty9 Studio"
         title="Thirty9 Studio"
-        width={120}
-        height={48}
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
         className={`${logoHeights[iconSize]} w-auto object-contain pointer-events-none`}
       />
     </div>
