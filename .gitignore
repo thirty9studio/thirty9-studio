@@ -7,4 +7,5 @@ coverage/
 .env*
 !.env.example
 src/assets/images/clients_original/
+public/media/*.mp4
 data/

@@ -8,12 +8,7 @@ import ParallaxZoom from "../ParallaxZoom";
 import ScrollRevealHeading from "../ScrollRevealHeading";
 import LazyImage from "../LazyImage";
 import { Button } from "../Button";
-import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
-import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
-import aluslimVideo from "../../assets/images/projects/Websites/aluslimindia.mp4";
-import istreetVideo from "../../assets/images/projects/Websites/Istreetnetwork.mp4";
-import medinovationVideo from "../../assets/images/projects/Websites/Medinovation.mp4";
-import pathshalaVideo from "../../assets/images/projects/Websites/Pathshala.mp4";
+import { mediaVideo } from "../../media";
 
 
 interface WebsiteCaseStudyViewProps {
@@ -106,13 +101,13 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
   const activeProject = websites[simulatorProjectIdx];
   const websitePreviewVideos: Record<string, string> = {
-    "aluslim-india": aluslimVideo,
-    "istreet-network": istreetVideo,
-    byvtymudeti: pathshalaVideo,
-    "kliq-store": kliqVideo,
-    medinovation: medinovationVideo,
+    "aluslim-india": mediaVideo("aluslimindia.mp4"),
+    "istreet-network": mediaVideo("Istreetnetwork.mp4"),
+    byvtymudeti: mediaVideo("Pathshala.mp4"),
+    "kliq-store": mediaVideo("Kliq.mp4"),
+    medinovation: mediaVideo("Medinovation.mp4"),
   };
-  const activePreviewVideo = websitePreviewVideos[activeProject.id] ?? websiteProjectVideo;
+  const activePreviewVideo = websitePreviewVideos[activeProject.id] ?? mediaVideo("website-project.mp4");
   const otherWebsiteProjects = WEBSITE_PROJECTS_DATA.filter((website) => website.id !== activeProject.id);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -381,7 +376,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                         {activeProject.id === "kliq-store" ? (
                           isVideo2InView ? (
                             <video
-                              src={kliqVideo}
+                              src={mediaVideo("Kliq.mp4")}
                               autoPlay
                               muted
                               loop
@@ -395,7 +390,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                         ) : activeProject.id === "aluslim-india" ? (
                           isVideo2InView ? (
                             <video
-                              src={aluslimVideo}
+                              src={mediaVideo("aluslimindia.mp4")}
                               autoPlay
                               muted
                               loop
@@ -409,7 +404,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                         ) : activeProject.id === "istreet-network" ? (
                           isVideo2InView ? (
                             <video
-                              src={istreetVideo}
+                              src={mediaVideo("Istreetnetwork.mp4")}
                               autoPlay
                               muted
                               loop
@@ -423,7 +418,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                         ) : activeProject.id === "medinovation" ? (
                           isVideo2InView ? (
                             <video
-                              src={medinovationVideo}
+                              src={mediaVideo("Medinovation.mp4")}
                               autoPlay
                               muted
                               loop
@@ -437,7 +432,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                         ) : activeProject.id === "byvtymudeti" ? (
                           isVideo2InView ? (
                             <video
-                              src={pathshalaVideo}
+                              src={mediaVideo("Pathshala.mp4")}
                               autoPlay
                               muted
                               loop
@@ -960,7 +955,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
               >
                 <div className="mb-4 aspect-[4/3] overflow-hidden rounded-xl bg-zinc-950">
                   <video
-                    src={websitePreviewVideos[site.id] ?? websiteProjectVideo}
+                    src={websitePreviewVideos[site.id] ?? mediaVideo("website-project.mp4")}
                     autoPlay
                     muted
                     loop

@@ -10,12 +10,7 @@ import GlitchHeading from "../GlitchHeading";
 import WebsiteCaseStudyView from "./WebsiteCaseStudyView";
 import SocialMediaCaseStudyView from "./SocialMediaCaseStudyView";
 import { WEBSITE_PROJECTS_DATA } from "../../data";
-import logoProjectVideo from "../../assets/images/projects/logo-project.mp4";
-import aluslimVideo from "../../assets/images/projects/Websites/aluslimindia.mp4";
-import istreetVideo from "../../assets/images/projects/Websites/Istreetnetwork.mp4";
-import byvtyVideo from "../../assets/images/projects/Websites/Pathshala.mp4";
-import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
-import medinovationVideo from "../../assets/images/projects/Websites/Medinovation.mp4";
+import { mediaVideo } from "../../media";
 import socialHeroBannerImg from "../../assets/images/projects/social-media/hero_banner.jpg";
 
 interface ProjectsViewProps {
@@ -190,11 +185,11 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
 
 export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
   const websitePreviewVideos: Record<string, string> = {
-    "aluslim-india": aluslimVideo,
-    "istreet-network": istreetVideo,
-    byvtymudeti: byvtyVideo,
-    "kliq-store": kliqVideo,
-    medinovation: medinovationVideo,
+    "aluslim-india": mediaVideo("aluslimindia.mp4"),
+    "istreet-network": mediaVideo("Istreetnetwork.mp4"),
+    byvtymudeti: mediaVideo("Pathshala.mp4"),
+    "kliq-store": mediaVideo("Kliq.mp4"),
+    medinovation: mediaVideo("Medinovation.mp4"),
   };
   const websiteCards: Project[] = WEBSITE_PROJECTS_DATA.map((website) => {
     const [tagline, ...descriptionLines] = website.description.split("\n");
@@ -547,7 +542,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       <div className="my-6 relative aspect-[16/10] overflow-hidden rounded-xl border border-zinc-900 group-hover:border-zinc-800/80 bg-zinc-950/40 z-10" style={{ transform: "translateZ(30px)" }}>
                         {p.id === "aether-carbon" ? (
                           <video
-                            src={logoProjectVideo}
+                            src={mediaVideo("logo-project.mp4")}
                             autoPlay
                             muted
                             loop
