@@ -79,7 +79,7 @@ export default function CustomCursor() {
       if (ringRef.current) {
         ringRef.current.style.opacity = "1";
         ringRef.current.style.background = label
-          ? "linear-gradient(135deg, #e9262a, #ff5a2a)"
+          ? "#e9262a"
           : interactive ? "rgba(233, 38, 42, 0.12)" : "transparent";
         ringRef.current.style.borderColor = label
           ? "transparent"
