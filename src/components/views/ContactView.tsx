@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Mail, Phone, MapPin, Calendar, Clock, CheckCircle2, Award, Sparkles, Send, Bell, Cpu, Zap, Check, RefreshCw, Globe, Compass, Navigation, Copy, ExternalLink, Wifi, Terminal, Sliders, Eye, Activity, ShieldAlert, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import GlitchHeading from "../GlitchHeading";
 import { Button } from "../Button";
@@ -10,7 +11,6 @@ import { BUSINESS_INFO } from "../../seo/business";
 export default function ContactView() {
   const headlineReveal = useTextReveal("Ready to build something worth talking about?");
 
-  const constructInquiryReveal = useTextReveal("Construct Inquiry");
   const bookAlignmentReveal = useTextReveal("Book Alignment Session");
 
   const physicalWorkspacesReveal = useTextReveal("Our Physical Workspaces");
@@ -175,7 +175,7 @@ export default function ContactView() {
 
             <div className="space-y-1">
               <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase block font-bold">CHANNEL // WRITTEN BRIEF</span>
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans">{constructInquiryReveal}</h2>
+              <ScrollRevealHeading as="h2" text="Construct Inquiry" className="text-xl md:text-2xl font-bold tracking-tight uppercase text-white font-sans" />
             </div>
 
             <AnimatePresence mode="wait">
@@ -334,9 +334,7 @@ export default function ContactView() {
               <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                 OUR CORE WORKSPACES
               </span>
-              <h2 className="text-3xl md:text-5xl font-black tracking-tight uppercase text-white font-sans">
-                <GlitchHeading text="Our Physical Workspaces" as="span" className="text-3xl md:text-5xl font-black" />
-              </h2>
+              <ScrollRevealHeading as="h2" text="Our Physical Workspaces" className="text-3xl md:text-5xl font-black tracking-tight uppercase text-white font-sans" />
             </motion.div>
 
             {/* Interactive Terminal Interface Frame */}

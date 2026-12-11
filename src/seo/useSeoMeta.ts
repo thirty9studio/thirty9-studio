@@ -1,6 +1,25 @@
 import { useEffect } from "react";
-import { getCanonicalUrl, getRouteMeta, normalizePath } from "./routes";
+import { getCanonicalUrl, getRouteMeta, normalizePath, type RouteMeta } from "./routes";
 import { buildRouteJsonLd } from "./schema";
+import { WEBSITE_PROJECTS_DATA } from "../data";
+
+function getWebsiteProjectMeta(path: string): RouteMeta | null {
+  const match = path.match(/^\/projects\/([^/]+)$/);
+  if (!match) return null;
+
+  const project = WEBSITE_PROJECTS_DATA.find((website) => website.id === match[1]);
+  if (!project) return null;
+
+  return {
+    path,
+    title: `${project.name} Website Case Study | Thirty9 Studio`,
+    description: project.description.replace(/\s+/g, " ").trim(),
+    robots: "index, follow",
+    ogType: "article",
+    h1: `${project.name} Website Design & Development`,
+    summary: `${project.challengeDesc || "Website design and development"} ${project.approachDesc || ""} ${project.resultDesc || ""}`.trim(),
+  };
+}
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
@@ -46,7 +65,7 @@ function removeCanonical() {
 export function useSeoMeta(pathname: string) {
   useEffect(() => {
     const normalized = normalizePath(pathname);
-    const meta = getRouteMeta(normalized);
+    const meta = getRouteMeta(normalized) ?? getWebsiteProjectMeta(normalized);
 
     if (meta) {
       const canonical = getCanonicalUrl(normalized);
@@ -54,6 +73,8 @@ export function useSeoMeta(pathname: string) {
       document.title = meta.title;
       upsertMeta("name", "description", meta.description);
       upsertMeta("name", "robots", robots);
+      upsertMeta("name", "author", "Thirty9 Studio");
+      upsertMeta("name", "publisher", "Thirty9 Studio Private Limited");
       upsertMeta("property", "og:type", meta.ogType || "website");
       upsertMeta("property", "og:title", meta.title);
       upsertMeta("property", "og:description", meta.description);

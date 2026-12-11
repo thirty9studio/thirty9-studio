@@ -7,6 +7,7 @@ import {
 import { motion, useScroll, useTransform, useSpring, AnimatePresence, useMotionValue } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import LazyImage from "../LazyImage";
 import { Button } from "../Button";
 
@@ -218,9 +219,7 @@ export default function SocialMediaCaseStudyView({ onBack, setCurrentTab }: Soci
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               // STATIC POSTS
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
-              The single-post challenge.
-            </h2>
+            <ScrollRevealHeading as="h2" text="The single-post challenge." className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white" />
             <p className="text-sm sm:text-base text-zinc-400 font-light max-w-2xl leading-relaxed">
               Our writers and designers have one blink to make it love at first sight.
             </p>
@@ -306,9 +305,7 @@ export default function SocialMediaCaseStudyView({ onBack, setCurrentTab }: Soci
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               // CAROUSELS
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
-              The art of the swipe.
-            </h2>
+            <ScrollRevealHeading as="h2" text="The art of the swipe." className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white" />
             <p className="text-sm sm:text-base text-zinc-400 font-light max-w-2xl leading-relaxed">
               Here’s where we ask our team to stop, because once you’re hooked, there’s always one more swipe.
             </p>
@@ -367,9 +364,7 @@ export default function SocialMediaCaseStudyView({ onBack, setCurrentTab }: Soci
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   // REELS
                 </span>
-                <h3 className="text-2xl sm:text-4xl font-black uppercase text-white tracking-tight">
-                  Some Ideas Just Can’t Sit Still.
-                </h3>
+                <ScrollRevealHeading as="h3" text="Some Ideas Just Can’t Sit Still." className="text-2xl sm:text-4xl font-black uppercase text-white tracking-tight" />
                 <p className="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed">
                   So our motion designers gave them a little room to move and groove.
                 </p>
@@ -411,9 +406,7 @@ export default function SocialMediaCaseStudyView({ onBack, setCurrentTab }: Soci
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   // STORIES
                 </span>
-                <h3 className="text-2xl sm:text-4xl font-black uppercase text-white tracking-tight">
-                  And the 24-hour stuff.
-                </h3>
+                <ScrollRevealHeading as="h3" text="And the 24-hour stuff." className="text-2xl sm:text-4xl font-black uppercase text-white tracking-tight" />
                 <p className="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed">
                   Stories that keep the brand talking between the big moments.
                 </p>
@@ -452,9 +445,7 @@ export default function SocialMediaCaseStudyView({ onBack, setCurrentTab }: Soci
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               // MORE FROM THE FEED
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-tight">
-              And then there are the ones that don't fit neatly into a box.
-            </h2>
+            <ScrollRevealHeading as="h2" text="And then there are the ones that don't fit neatly into a box." className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-tight" />
             <p className="text-sm sm:text-base text-zinc-400 font-light leading-relaxed">
               Video carousels. Campaign creatives. Launches. GIFs. Interactive content. Different formats, different moments, different ways to make a brand matter.
             </p>
@@ -482,9 +473,7 @@ export default function SocialMediaCaseStudyView({ onBack, setCurrentTab }: Soci
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
               // CORE PILLARS & METHODOLOGY
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
-              WHAT GOES INTO A GOOD CREATIVE?
-            </h2>
+            <ScrollRevealHeading as="h2" text="WHAT GOES INTO A GOOD CREATIVE?" className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
