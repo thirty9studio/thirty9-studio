@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { TeamMember } from "../types";
-import { X, ArrowUpRight, Linkedin, Instagram, Facebook, Globe, Sparkles } from "lucide-react";
+import { X, ArrowUpRight, Globe, Sparkles } from "lucide-react";
+import { FaLinkedinIn, FaInstagram, FaFacebookF } from "react-icons/fa6";
 
 interface TeamMemberModalProps {
   member: TeamMember | null;
@@ -11,11 +12,11 @@ interface TeamMemberModalProps {
 const getSocialIcon = (platform: string) => {
   switch (platform.toLowerCase()) {
     case "linkedin":
-      return <Linkedin className="w-4 h-4" />;
+      return <FaLinkedinIn className="w-4 h-4" />;
     case "instagram":
-      return <Instagram className="w-4 h-4" />;
+      return <FaInstagram className="w-4 h-4" />;
     case "facebook":
-      return <Facebook className="w-4 h-4" />;
+      return <FaFacebookF className="w-4 h-4" />;
     default:
       return <Globe className="w-4 h-4" />;
   }
