@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Check, MapPin, Mail, Phone, Calendar, Instagram, Facebook, Youtube, Linkedin, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowUpRight, Check, MapPin, Mail, Phone, Calendar, ArrowRight, Loader2 } from "lucide-react";
+import { FaFacebookF, FaYoutube, FaLinkedinIn, FaInstagram } from "react-icons/fa6";
 import { motion, AnimatePresence } from "motion/react";
 import Thirty9Logo from "./Thirty9Logo";
 import { BUSINESS_INFO } from "../seo/business";
@@ -236,10 +237,10 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           <div className="flex flex-wrap items-center gap-4 justify-center md:pr-20">
             <div className="flex items-center gap-2">
               {[
-                { icon: <Facebook className="w-4 h-4" />, href: "https://www.facebook.com/share/1GvrogLuAG/?mibextid=wwXIfr", area: "Facebook" },
-                { icon: <Youtube className="w-4 h-4" />, href: "https://youtube.com/@thirtyninestudio?si=Rv2_mlL-TU9mZTf9", area: "YouTube" },
-                { icon: <Linkedin className="w-4 h-4" />, href: "https://www.linkedin.com/company/thirty9-studio/", area: "LinkedIn" },
-                { icon: <Instagram className="w-4 h-4" />, href: "https://www.instagram.com/thirty9_studio", area: "Instagram" },
+                { icon: <FaFacebookF className="w-4 h-4" />, href: "https://www.facebook.com/share/1GvrogLuAG/?mibextid=wwXIfr", area: "Facebook" },
+                { icon: <FaYoutube className="w-4 h-4" />, href: "https://youtube.com/@thirtyninestudio?si=Rv2_mlL-TU9mZTf9", area: "YouTube" },
+                { icon: <FaLinkedinIn className="w-4 h-4" />, href: "https://www.linkedin.com/company/thirty9-studio/", area: "LinkedIn" },
+                { icon: <FaInstagram className="w-4 h-4" />, href: "https://www.instagram.com/thirty9_studio", area: "Instagram" },
               ].map((social, sIdx) => (
                 <a
                   key={sIdx}

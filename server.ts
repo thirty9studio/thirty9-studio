@@ -1825,7 +1825,8 @@ app.delete(["/api/admin/submissions/:id", "/api/cms/submissions/:id"], requireAd
 // Admin & CMS API: Serve uploaded PDF CVs safely (disk first, then MySQL fallback for local/live sync)
 app.get(["/api/admin/uploads/:filename", "/api/cms/uploads/:filename"], requireAdminAuth, async (req, res) => {
   try {
-    const safeFilename = path.basename(req.params.filename);
+    const filenameParam = req.params.filename;
+    const safeFilename = path.basename(Array.isArray(filenameParam) ? filenameParam[0] ?? "" : filenameParam);
     const filePath = path.join(CMS_UPLOADS_DIR, safeFilename);
     if (fs.existsSync(filePath)) {
       res.setHeader("Content-Type", "application/pdf");
