@@ -168,62 +168,28 @@ export default function App() {
   useEffect(() => {
     // Skip Lenis entirely on touch devices and small screens for 100% native lag-free momentum scroll
     const isMobile = window.innerWidth < 1024 || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-    if (isMobile) return;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isMobile || prefersReducedMotion) return;
 
-    let lenisInstance: Lenis | null = null;
-    let updateLenis: ((time: number) => void) | null = null;
-    let initialized = false;
+    const lenisInstance = new Lenis({
+      lerp: 0.1,
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      syncTouch: false,
+    });
 
-    const startLenis = () => {
-      if (initialized) return;
-      initialized = true;
-
-      // Clean up start triggers
-      window.removeEventListener("wheel", startLenis);
-      window.removeEventListener("scroll", startLenis);
-      window.removeEventListener("mousemove", startLenis);
-      window.removeEventListener("keydown", startLenis);
-
-      lenisInstance = new Lenis({
-        lerp: 0.08,
-        orientation: "vertical",
-        gestureOrientation: "vertical",
-        smoothWheel: true,
-        wheelMultiplier: 1.0,
-        syncTouch: false,
-      });
-
-      // Synchronize Lenis scroll with GSAP ScrollTrigger for locked 60/120fps sync
-      lenisInstance.on("scroll", ScrollTrigger.update);
-
-      updateLenis = (time: number) => {
-        if (lenisInstance) {
-          lenisInstance.raf(time * 1000);
-        }
-      };
-      gsap.ticker.add(updateLenis);
-      gsap.ticker.lagSmoothing(0);
-
-      (window as any).lenis = lenisInstance;
-    };
-
-    // Trigger on first user interaction so scrolling is smooth the exact millisecond user touches mouse/keyboard
-    window.addEventListener("wheel", startLenis, { passive: true, once: true });
-    window.addEventListener("scroll", startLenis, { passive: true, once: true });
-    window.addEventListener("mousemove", startLenis, { passive: true, once: true });
-    window.addEventListener("keydown", startLenis, { passive: true, once: true });
-
-    // Idle fallback for synthetic tests after Lighthouse TBT measurement window
-    const idleTimer = setTimeout(startLenis, 2500);
+    // Keep scroll-linked GSAP and Motion effects in sync with Lenis from the first frame.
+    lenisInstance.on("scroll", ScrollTrigger.update);
+    const updateLenis = (time: number) => lenisInstance.raf(time * 1000);
+    gsap.ticker.add(updateLenis);
+    gsap.ticker.lagSmoothing(0);
+    (window as any).lenis = lenisInstance;
 
     return () => {
-      clearTimeout(idleTimer);
-      window.removeEventListener("wheel", startLenis);
-      window.removeEventListener("scroll", startLenis);
-      window.removeEventListener("mousemove", startLenis);
-      window.removeEventListener("keydown", startLenis);
-      if (updateLenis) gsap.ticker.remove(updateLenis);
-      if (lenisInstance) lenisInstance.destroy();
+      gsap.ticker.remove(updateLenis);
+      lenisInstance.destroy();
       delete (window as any).lenis;
     };
   }, []);

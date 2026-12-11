@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "motion/react";
 import { Scale, FileSignature, KeyRound, AlertTriangle } from "lucide-react";
 import GlitchHeading from "../GlitchHeading";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 
 export default function TermsOfServiceView() {
   return (
@@ -25,27 +26,30 @@ export default function TermsOfServiceView() {
 
       <div className="border-t border-zinc-900 pt-10 space-y-8 leading-relaxed font-light text-sm sm:text-base">
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <FileSignature className="w-4 h-4 text-[#e9262a]" /> 1. Project Engagements
-          </h3>
+          <div className="flex items-center gap-2">
+            <FileSignature className="w-4 h-4 shrink-0 text-[#e9262a]" />
+            <ScrollRevealHeading as="h3" text="1. Project Engagements" className="text-lg font-bold text-white uppercase tracking-wider" />
+          </div>
           <p>
             All custom creative campaigns, visual identity projects, design systems, and web application assets built by Thirty9 Studio are governed by specific client contract specifications. Final source files and intellectual property rights transfer only upon complete invoice settlement.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-[#e9262a]" /> 2. Proprietary Assets
-          </h3>
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-4 h-4 shrink-0 text-[#e9262a]" />
+            <ScrollRevealHeading as="h3" text="2. Proprietary Assets" className="text-lg font-bold text-white uppercase tracking-wider" />
+          </div>
           <p>
             This website, including its 3D graphics, customized layout configurations, particles, and branding elements, is the sole intellectual property of Thirty9 Studio. Unauthorized duplication, modification, or distribution of this site's design or underlying React code is strictly prohibited.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#e9262a]" /> 3. Liability Limits
-          </h3>
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#e9262a]" />
+            <ScrollRevealHeading as="h3" text="3. Liability Limits" className="text-lg font-bold text-white uppercase tracking-wider" />
+          </div>
           <p>
             Thirty9 Studio provides design consultancy and technical development on an "as-is" basis. We optimize for speed, security, and scalability, but are not liable for direct, indirect, or incidental damages resulting from server downtime, marketing metrics shifts, or third-party platform alterations.
           </p>

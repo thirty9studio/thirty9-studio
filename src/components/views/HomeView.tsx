@@ -9,6 +9,7 @@ import { Project, ServiceCategory, ProcessStep, Testimonial } from "../../types"
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring, useScroll, useInView, useMotionTemplate } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import HeroVideoBackground from "../HeroVideoBackground";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import { SERVICES_GRID_DATA } from "../../data";
@@ -2319,7 +2320,7 @@ export default function HomeView({
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   className="text-left"
                 >
-                  <GlitchHeading text={"We don't loudly\npretend, we choose\nto silently convince."} className="text-3xl md:text-5xl font-bold tracking-tight text-white uppercase text-left" />
+                  <ScrollRevealHeading as="h2" text={"We don't loudly\npretend, we choose\nto silently convince."} className="text-3xl md:text-5xl font-bold tracking-tight text-white uppercase text-left" />
                 </motion.div>
               </div>
             </Parallax>
@@ -2369,7 +2370,7 @@ export default function HomeView({
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="text-left"
           >
-            <GlitchHeading text="Studio Architectures" className="text-2xl md:text-3xl font-extrabold tracking-tight text-white uppercase select-none" />
+            <ScrollRevealHeading as="h2" text="Studio Architectures" className="text-2xl md:text-3xl font-extrabold tracking-tight text-white uppercase select-none" />
           </motion.div>
           <motion.p
             initial={{ opacity: 0, y: 20 }}

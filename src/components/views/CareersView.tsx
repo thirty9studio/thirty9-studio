@@ -3,6 +3,7 @@ import { CareerPosition } from "../../types";
 import { ChevronDown, ChevronUp, Check, ArrowRight, UserCheck, Upload, FileText, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import GlitchHeading from "../GlitchHeading";
 import { Button } from "../Button";
 
@@ -166,9 +167,7 @@ export default function CareersView({ positions }: CareersViewProps) {
             >
               01 // OPPORTUNITIES
             </motion.span>
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white uppercase font-sans">
-              <GlitchHeading text="ACTIVE VACANT RECORDS" as="span" className="text-2xl md:text-3xl font-black tracking-tight uppercase text-left" />
-            </h2>
+            <ScrollRevealHeading as="h2" text="ACTIVE VACANT RECORDS" className="text-2xl md:text-3xl font-black tracking-tight text-white uppercase font-sans" />
           </div>
 
           <motion.div 
@@ -323,9 +322,7 @@ export default function CareersView({ positions }: CareersViewProps) {
               <span className="text-[10px] font-mono tracking-widest text-[#e9262a] uppercase font-bold block">
                 02 // APPLICATION CONSOLE
               </span>
-              <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight font-sans">
-                Join the Team
-              </h2>
+              <ScrollRevealHeading as="h2" text="Join the Team" className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight font-sans" />
               <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
                 Share your journey and explore opportunities in our creative design workspace. Complete the quick form below.
               </p>
