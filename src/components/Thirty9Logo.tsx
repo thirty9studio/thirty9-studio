@@ -21,7 +21,7 @@ export default function Thirty9Logo({
   // Brand logo height mapping to keep it responsive and clean
   const logoHeights = {
     sm: "h-10 sm:h-12",
-    md: "h-12 sm:h-15",
+    md: "h-12 sm:h-16",
     lg: "h-18 sm:h-20",
     xl: "h-22 sm:h-24",
   };
@@ -37,7 +37,7 @@ export default function Thirty9Logo({
         loading="eager"
         decoding="async"
         fetchPriority="high"
-        className={`${logoHeights[iconSize]} w-auto object-contain`}
+        className={`${logoHeights[iconSize]} w-auto object-contain pointer-events-none`}
       />
     </div>
   );

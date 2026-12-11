@@ -1,17 +1,14 @@
 import React, { useRef, useState, useEffect } from "react";
 import { WebsiteProject } from "../../types";
+import { WEBSITE_PROJECTS_DATA } from "../../data";
 import { ChevronLeft, Globe, Monitor, Smartphone, Tablet, ChevronRight, Check, ArrowUpRight, ShieldCheck, Award, Activity, Code, Sparkles, ChevronDown } from "lucide-react";
 import { motion, useScroll, useTransform, useSpring, AnimatePresence, useMotionValue, useInView } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import LazyImage from "../LazyImage";
 import { Button } from "../Button";
-import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
-import kliqVideo from "../../assets/images/projects/Websites/Kliq.mp4";
-import aluslimVideo from "../../assets/images/projects/Websites/aluslimindia.mp4";
-import istreetVideo from "../../assets/images/projects/Websites/Istreetnetwork.mp4";
-import medinovationVideo from "../../assets/images/projects/Websites/Medinovation.mp4";
-import pathshalaVideo from "../../assets/images/projects/Websites/Pathshala.mp4";
+import { mediaVideo } from "../../media";
 
 
 interface WebsiteCaseStudyViewProps {
@@ -79,16 +76,21 @@ function TiltCard({ children, className = "" }: { children: React.ReactNode; cla
 
 export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseStudyViewProps) {
   const heroRef = useRef<HTMLDivElement>(null);
-  const video1ContainerRef = useRef<HTMLDivElement>(null);
+  const caseStudyRef = useRef<HTMLElement>(null);
   const video2ContainerRef = useRef<HTMLDivElement>(null);
-  const isVideo1InView = useInView(video1ContainerRef, { once: true, margin: "200px" });
   const isVideo2InView = useInView(video2ContainerRef, { once: true, margin: "200px" });
+  const fullWidthPreviewRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: fullWidthPreviewProgress } = useScroll({
+    target: fullWidthPreviewRef,
+    offset: ["start end", "end start"],
+  });
+  const fullWidthPreviewScale = useTransform(fullWidthPreviewProgress, [0, 0.5, 1], [0.82, 1, 1.12]);
 
   const { scrollYProgress: heroScrollProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  
+
   const heroOpacity = useTransform(heroScrollProgress, [0, 0.6], [1, 0]);
   const heroScale = useTransform(heroScrollProgress, [0, 0.6], [1, 0.96]);
   const heroY = useTransform(heroScrollProgress, [0, 1], ["0%", "15%"]);
@@ -98,6 +100,15 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   const [simulatorProjectIdx, setSimulatorProjectIdx] = useState(0);
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
   const activeProject = websites[simulatorProjectIdx];
+  const websitePreviewVideos: Record<string, string> = {
+    "aluslim-india": mediaVideo("aluslimindia.mp4"),
+    "istreet-network": mediaVideo("Istreetnetwork.mp4"),
+    byvtymudeti: mediaVideo("Pathshala.mp4"),
+    "kliq-store": mediaVideo("Kliq.mp4"),
+    medinovation: mediaVideo("Medinovation.mp4"),
+  };
+  const activePreviewVideo = websitePreviewVideos[activeProject.id] ?? mediaVideo("website-project.mp4");
+  const otherWebsiteProjects = WEBSITE_PROJECTS_DATA.filter((website) => website.id !== activeProject.id);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -126,7 +137,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      
+
       if (bannerTriggerRef.current && vitalsEndRef.current) {
         const startRect = bannerTriggerRef.current.getBoundingClientRect();
         const endRect = vitalsEndRef.current.getBoundingClientRect();
@@ -146,7 +157,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       }
       lastScrollYRef.current = currentScrollY;
     };
-    
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
@@ -210,13 +221,13 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
     try {
       // Fetch data from Google PageSpeed Insights API
       const apiEndpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&category=performance&category=accessibility&category=best-practices&category=seo&strategy=desktop`;
-      
+
       const response = await fetch(apiEndpoint);
       if (!response.ok) throw new Error("API failed");
-      
+
       const data = await response.json();
       const categories = data?.lighthouseResult?.categories;
-      
+
       if (categories) {
         setAuditScores({
           perf: Math.round((categories.performance?.score || 0) * 100),
@@ -249,6 +260,219 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
     };
   }, [simulatorProjectIdx]);
 
+  const websitePreview = websites.length === 1 ? (
+    <div className="w-full space-y-8">
+      <div className="max-w-7xl mx-auto px-6 flex flex-col gap-3">
+        <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold">04 // LIVE WEBSITE PREVIEW</span>
+        <ScrollRevealHeading as="h2" text="The work, up close." className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white" />
+      </div>
+      <div className="w-full aspect-video overflow-hidden rounded-2xl bg-zinc-950">
+        <motion.video
+          src={activePreviewVideo}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          style={{ scale: fullWidthPreviewScale }}
+          className="w-full h-full rounded-2xl object-cover"
+        />
+      </div>
+    </div>
+  ) : (
+    <>
+            {/* Right Column: Dynamic Morphed Viewport Frame */}
+            <div className="w-full flex flex-col items-center gap-6">
+              {websites.length === 1 && (
+                <span className="self-start text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold">
+                  04 // LIVE WEBSITE PREVIEW
+                </span>
+              )}
+
+
+              {/* Viewport Frame Container */}
+              <div className={`w-full ${websites.length === 1 ? "h-[min(70vw,720px)] min-h-[420px]" : "h-[520px]"} bg-[#070709] border border-zinc-900 rounded-[32px] flex items-center justify-center p-6 relative overflow-hidden shadow-inner`}>
+                {/* Visual grid backdrop */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.007)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.007)_1px,transparent_1px)] bg-[size:30px_30px] pointer-events-none" />
+                {/* Soft ambient center glow to make device bezels pop */}
+                <div className="absolute w-[350px] h-[350px] rounded-full bg-[#e9262a]/5 blur-[90px] pointer-events-none" />
+
+                {/* Hardware Mockup Wrapper */}
+                <div className={`flex flex-col items-center justify-center w-full ${websites.length === 1 ? "max-w-none" : "max-w-lg md:max-w-xl lg:max-w-2xl"} relative`}>
+
+                  <motion.div
+                    layout
+                    transition={{ type: "spring", stiffness: 85, damping: 20 }}
+                    className={`bg-[#070707] shadow-[0_30px_80px_rgba(0,0,0,0.85)] relative flex flex-col transition-all duration-300 ${
+                      simulatorMode === "desktop"
+                        ? websites.length === 1 ? "border-[8px] border-zinc-900 rounded-t-2xl w-full h-[min(55vw,580px)] min-h-[320px]" : "border-[8px] border-zinc-900 rounded-t-2xl w-full h-[380px]"
+                        : simulatorMode === "tablet"
+                          ? "border-[12px] border-zinc-900 rounded-[32px] w-[320px] h-[440px]"
+                          : "border-[12px] border-zinc-900 rounded-[42px] w-[220px] h-[440px]"
+                    }`}
+                    style={{ maxWidth: "100%" }}
+                  >
+                    {/* Status Bar Indicators (Tablet and Mobile only) */}
+                    {simulatorMode === "tablet" && (
+                      <div className="absolute top-1 left-5 right-5 flex items-center justify-between text-[7px] font-mono text-zinc-600 select-none pointer-events-none z-30">
+                        <span>9:41 AM</span>
+                        <div className="flex items-center gap-1">
+                          <span>100%</span>
+                          <div className="w-4 h-2 border border-zinc-650/40 rounded-sm p-0.5 flex items-center">
+                            <div className="w-full h-full bg-zinc-550 rounded-2xs" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {simulatorMode === "mobile" && (
+                      <div className="absolute top-1 left-6 right-6 flex items-center justify-between text-[7px] font-mono text-zinc-600 select-none pointer-events-none z-30">
+                        <span>9:41</span>
+                        <div className="flex items-center gap-1">
+                          <div className="w-2.5 h-1.5 bg-zinc-550/40 rounded-3xs" />
+                          <div className="w-3.5 h-2 border border-zinc-650/40 rounded-sm p-0.5 flex items-center">
+                            <div className="w-full h-full bg-zinc-550 rounded-2xs" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Dynamic Island for Mobile Mode */}
+                    {simulatorMode === "mobile" && (
+                      <div className="w-16 h-3 bg-black rounded-full absolute top-2 left-1/2 -translate-x-1/2 z-40 flex items-center justify-center pointer-events-none">
+                        <div className="w-1.5 h-1.5 rounded-full bg-zinc-900 ml-auto mr-1.5" />
+                      </div>
+                    )}
+
+                    {/* iOS Home Indicator Bar (Tablet and Mobile only) */}
+                    {simulatorMode !== "desktop" && (
+                      <div className="w-20 h-1 bg-white/20 rounded-full absolute bottom-1.5 left-1/2 -translate-x-1/2 pointer-events-none z-30" />
+                    )}
+
+                    {/* Browser Chrome Address Bar (Desktop only) */}
+                    {simulatorMode === "desktop" && (
+                      <div className="h-6 bg-zinc-950 border-b border-zinc-900 px-3 flex items-center justify-between select-none rounded-t-lg">
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-1.5 h-1.5 rounded-full bg-red-500/30" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-yellow-500/30" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-green-500/30" />
+                        </div>
+                        <div className="text-[7.5px] font-mono text-zinc-650 truncate max-w-[150px] sm:max-w-xs select-text">
+                          {activeProject.url}
+                        </div>
+                        <div className="w-6" />
+                      </div>
+                    )}
+
+                    {/* Screenshot frame (Dynamic rounding for phone vs tablet vs desktop) */}
+                    <div ref={video2ContainerRef} className={`flex-1 w-full overflow-hidden bg-zinc-950 relative ${
+                      simulatorMode === "mobile"
+                        ? "rounded-[32px] pt-4"
+                        : simulatorMode === "tablet"
+                          ? "rounded-[22px] pt-3"
+                          : "rounded-b-lg"
+                    }`}>
+                      <div className="w-full h-full relative">
+                        {activeProject.id === "kliq-store" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={mediaVideo("Kliq.mp4")}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "aluslim-india" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={mediaVideo("aluslimindia.mp4")}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "istreet-network" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={mediaVideo("Istreetnetwork.mp4")}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "medinovation" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={mediaVideo("Medinovation.mp4")}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : activeProject.id === "byvtymudeti" ? (
+                          isVideo2InView ? (
+                            <video
+                              src={mediaVideo("Pathshala.mp4")}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
+                          )
+                        ) : (
+                          <LazyImage
+                            src={
+                              simulatorMode === "desktop"
+                                ? activeProject.screenshotUrl
+                                : simulatorMode === "tablet"
+                                  ? activeProject.screenshotUrl.replace("/1200/800", "/768/1024")
+                                  : activeProject.screenshotUrl.replace("/1200/800", "/375/812")
+                            }
+                            alt={activeProject.name}
+                            className="w-full h-full object-cover object-top"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* MacBook keyboard base hinge lip (Desktop only) */}
+                  {simulatorMode === "desktop" && (
+                    <div className="w-full h-3 bg-zinc-800 border-t border-zinc-700 rounded-b-xl relative flex items-center justify-center shadow-lg pointer-events-none z-30">
+                      <div className="w-16 h-1.5 bg-zinc-900 rounded-b-md absolute top-0" />
+                    </div>
+                  )}
+
+                </div>
+              </div>
+            </div>
+    </>
+  );
   return (
     <div className="w-full min-h-screen bg-[#030303] text-zinc-300 relative select-none font-sans">
 
@@ -257,42 +481,39 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* ================================================================ */}
       <div ref={heroRef} className="max-w-7xl mx-auto px-6 pt-32 pb-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
-          {/* Left Headline Information */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <span className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-[#e9262a] font-mono text-[9px] tracking-[0.25em] uppercase rounded font-bold">
-              STUDIO CASE STUDY // UI & UX
-            </span>
-            
-            <h1 className="text-5xl sm:text-7xl font-sans font-black tracking-tight text-white uppercase leading-none">
-              WEBSITES
-            </h1>
-            
-            <h2 className="text-xl sm:text-2xl font-mono text-[#e9262a] font-bold tracking-tight uppercase">
-              Worth every visit.
-            </h2>
-            
-            <p className="text-zinc-400 text-base sm:text-lg leading-relaxed font-light font-sans">
-              The place where a brand truly comes to life. Each section unfolds with purpose, every interaction adds to the experience.
-            </p>
-          </div>
 
-          {/* Right Curated Core Graphics Showcase Frame */}
-          <div ref={video1ContainerRef} className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
-            {isVideo1InView ? (
-              <video
-                src={websiteProjectVideo}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="w-full aspect-[16/10] object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
-              />
+          {/* Left Headline Information */}
+          <div className="lg:col-span-12 space-y-6 text-left">
+            <span className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-[#e9262a] font-mono text-[9px] tracking-[0.25em] uppercase rounded font-bold">
+              STUDIO CASE STUDY // {websites.length === 1 ? activeProject.category : "UI & UX"}
+            </span>
+
+            <h1 className="text-3xl sm:text-5xl font-sans font-black tracking-tight text-white uppercase leading-none">
+              {websites.length === 1 ? activeProject.name : "WEBSITES"}
+            </h1>
+
+            {websites.length === 1 ? (
+              <a
+                href={`https://${activeProject.url.replace(/^https?:\/\//, "")}`}
+                target="_blank"
+                rel="nofollow noreferrer noopener"
+                className="inline-flex items-center gap-2 text-xl sm:text-2xl font-mono text-[#e9262a] font-bold tracking-tight uppercase underline decoration-transparent underline-offset-4 hover:decoration-current transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e9262a]"
+                aria-label={`Visit ${activeProject.url} (opens in a new tab)`}
+              >
+                <Globe aria-hidden="true" className="h-5 w-5 shrink-0" />
+                {activeProject.url}
+              </a>
             ) : (
-              <div className="w-full aspect-[16/10] bg-zinc-950/40 animate-pulse" />
+              <h2 className="text-xl sm:text-2xl font-mono text-[#e9262a] font-bold tracking-tight uppercase">
+                Worth every visit.
+              </h2>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 pointer-events-none" />
+
+            <p className="text-zinc-400 text-base sm:text-lg leading-relaxed font-light font-sans">
+              {websites.length === 1
+                ? activeProject.description.replace("\n", " ")
+                : "The place where a brand truly comes to life. Each section unfolds with purpose, every interaction adds to the experience."}
+            </p>
           </div>
 
         </div>
@@ -305,29 +526,30 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* ================================================================ */}
       <section className="py-20 bg-[#030303] border-t border-zinc-900 relative">
         <div className="max-w-7xl mx-auto px-6 space-y-12">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start relative">
-            
+
+          <div className={`grid grid-cols-1 ${websites.length > 1 ? "lg:grid-cols-12" : "lg:grid-cols-1"} gap-12 lg:gap-16 items-start relative`}>
+
             {/* Left Column: Project controller & details */}
-            <div className="lg:col-span-5 text-left space-y-8 lg:sticky lg:top-32 z-40">
+            <div className={`${websites.length > 1 ? "lg:col-span-5 lg:sticky lg:top-32" : "w-full"} text-left space-y-8 z-40`}>
               <div className="space-y-3">
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-                  01 // CONTROLLER HUB
+                  {websites.length === 1 ? "02 // WEBSITE CASE STUDY" : "01 // CONTROLLER HUB"}
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none">
-                  Where Ideas <br />
-                  <span className="text-[#e9262a]">Go Live.</span>
-                </h2>
+                {websites.length > 1 && (
+                  <ScrollRevealHeading as="h2" text="Where Ideas Go Live." className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none" />
+                )}
                 <p className="text-zinc-550 text-xs font-light leading-relaxed">
-                  Not all our work fits on one page. Here's a curated selection of some of our favourites.
+                  {websites.length === 1
+                    ? activeProject.description.replace("\n", " ")
+                    : "Not all our work fits on one page. Here's a curated selection of some of our favourites."}
                 </p>
               </div>
               {/* Website Selector Accordion */}
-              <div className="flex flex-col gap-2 select-none w-full">
+              {websites.length > 1 ? <div className="flex flex-col gap-2 select-none w-full">
                 {websites.map((site, index) => {
                   const isActive = expandedIdx === index;
                   const isSimulatorActive = simulatorProjectIdx === index;
-                  
+
                   return (
                     <div
                       key={site.id}
@@ -411,194 +633,21 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
                     </div>
                   );
                 })}
-              </div>
-            </div>
-
-            {/* Right Column: Dynamic Morphed Viewport Frame */}
-            <div className="lg:col-span-7 flex flex-col items-center gap-6">
-              
-
-              {/* Viewport Frame Container */}
-              <div className="w-full h-[520px] bg-[#070709] border border-zinc-900 rounded-[32px] flex items-center justify-center p-6 relative overflow-hidden shadow-inner">
-                {/* Visual grid backdrop */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.007)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.007)_1px,transparent_1px)] bg-[size:30px_30px] pointer-events-none" />
-                {/* Soft ambient center glow to make device bezels pop */}
-                <div className="absolute w-[350px] h-[350px] rounded-full bg-[#e9262a]/5 blur-[90px] pointer-events-none" />
-
-                {/* Hardware Mockup Wrapper */}
-                <div className="flex flex-col items-center justify-center w-full max-w-lg md:max-w-xl lg:max-w-2xl relative">
-                  
-                  <motion.div
-                    layout
-                    transition={{ type: "spring", stiffness: 85, damping: 20 }}
-                    className={`bg-[#070707] shadow-[0_30px_80px_rgba(0,0,0,0.85)] relative flex flex-col transition-all duration-300 ${
-                      simulatorMode === "desktop"
-                        ? "border-[8px] border-zinc-900 rounded-t-2xl w-full h-[380px]"
-                        : simulatorMode === "tablet"
-                          ? "border-[12px] border-zinc-900 rounded-[32px] w-[320px] h-[440px]"
-                          : "border-[12px] border-zinc-900 rounded-[42px] w-[220px] h-[440px]"
-                    }`}
-                    style={{ maxWidth: "100%" }}
-                  >
-                    {/* Status Bar Indicators (Tablet and Mobile only) */}
-                    {simulatorMode === "tablet" && (
-                      <div className="absolute top-1 left-5 right-5 flex items-center justify-between text-[7px] font-mono text-zinc-600 select-none pointer-events-none z-30">
-                        <span>9:41 AM</span>
-                        <div className="flex items-center gap-1">
-                          <span>100%</span>
-                          <div className="w-4 h-2 border border-zinc-650/40 rounded-sm p-0.5 flex items-center">
-                            <div className="w-full h-full bg-zinc-550 rounded-2xs" />
-                          </div>
-                        </div>
+              </div> : (
+                <div className="space-y-5">
+                  {[activeProject.challengeTitle && [activeProject.challengeTitle, activeProject.challengeDesc], activeProject.approachTitle && [activeProject.approachTitle, activeProject.approachDesc], activeProject.resultTitle && [activeProject.resultTitle, activeProject.resultDesc]]
+                    .filter((section): section is [string, string | undefined] => Boolean(section))
+                    .map(([title, description]) => (
+                      <div key={title} className="border-t border-zinc-900 pt-4">
+                        <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">{title}</h3>
+                        <p className="mt-2 text-xs leading-relaxed text-zinc-400">{description}</p>
                       </div>
-                    )}
-
-                    {simulatorMode === "mobile" && (
-                      <div className="absolute top-1 left-6 right-6 flex items-center justify-between text-[7px] font-mono text-zinc-600 select-none pointer-events-none z-30">
-                        <span>9:41</span>
-                        <div className="flex items-center gap-1">
-                          <div className="w-2.5 h-1.5 bg-zinc-550/40 rounded-3xs" />
-                          <div className="w-3.5 h-2 border border-zinc-650/40 rounded-sm p-0.5 flex items-center">
-                            <div className="w-full h-full bg-zinc-550 rounded-2xs" />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Dynamic Island for Mobile Mode */}
-                    {simulatorMode === "mobile" && (
-                      <div className="w-16 h-3 bg-black rounded-full absolute top-2 left-1/2 -translate-x-1/2 z-40 flex items-center justify-center pointer-events-none">
-                        <div className="w-1.5 h-1.5 rounded-full bg-zinc-900 ml-auto mr-1.5" />
-                      </div>
-                    )}
-
-                    {/* iOS Home Indicator Bar (Tablet and Mobile only) */}
-                    {simulatorMode !== "desktop" && (
-                      <div className="w-20 h-1 bg-white/20 rounded-full absolute bottom-1.5 left-1/2 -translate-x-1/2 pointer-events-none z-30" />
-                    )}
-
-                    {/* Browser Chrome Address Bar (Desktop only) */}
-                    {simulatorMode === "desktop" && (
-                      <div className="h-6 bg-zinc-950 border-b border-zinc-900 px-3 flex items-center justify-between select-none rounded-t-lg">
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-1.5 h-1.5 rounded-full bg-red-500/30" />
-                          <div className="w-1.5 h-1.5 rounded-full bg-yellow-500/30" />
-                          <div className="w-1.5 h-1.5 rounded-full bg-green-500/30" />
-                        </div>
-                        <div className="text-[7.5px] font-mono text-zinc-650 truncate max-w-[150px] sm:max-w-xs select-text">
-                          {activeProject.url}
-                        </div>
-                        <div className="w-6" />
-                      </div>
-                    )}
-
-                    {/* Screenshot frame (Dynamic rounding for phone vs tablet vs desktop) */}
-                    <div ref={video2ContainerRef} className={`flex-1 w-full overflow-hidden bg-zinc-950 relative ${
-                      simulatorMode === "mobile" 
-                        ? "rounded-[32px] pt-4" 
-                        : simulatorMode === "tablet" 
-                          ? "rounded-[22px] pt-3" 
-                          : "rounded-b-lg"
-                    }`}>
-                      <div className="w-full h-full relative">
-                        {activeProject.id === "kliq-store" ? (
-                          isVideo2InView ? (
-                            <video
-                              src={kliqVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              preload="metadata"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
-                          )
-                        ) : activeProject.id === "aluslim-india" ? (
-                          isVideo2InView ? (
-                            <video
-                              src={aluslimVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              preload="metadata"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
-                          )
-                        ) : activeProject.id === "istreet-network" ? (
-                          isVideo2InView ? (
-                            <video
-                              src={istreetVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              preload="metadata"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
-                          )
-                        ) : activeProject.id === "medinovation" ? (
-                          isVideo2InView ? (
-                            <video
-                              src={medinovationVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              preload="metadata"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
-                          )
-                        ) : activeProject.id === "byvtymudeti" ? (
-                          isVideo2InView ? (
-                            <video
-                              src={pathshalaVideo}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                              preload="metadata"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-zinc-950 animate-pulse" />
-                          )
-                        ) : (
-                          <LazyImage
-                            src={
-                              simulatorMode === "desktop"
-                                ? activeProject.screenshotUrl
-                                : simulatorMode === "tablet"
-                                  ? activeProject.screenshotUrl.replace("/1200/800", "/768/1024")
-                                  : activeProject.screenshotUrl.replace("/1200/800", "/375/812")
-                            }
-                            alt={activeProject.name}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* MacBook keyboard base hinge lip (Desktop only) */}
-                  {simulatorMode === "desktop" && (
-                    <div className="w-full h-3 bg-zinc-800 border-t border-zinc-700 rounded-b-xl relative flex items-center justify-center shadow-lg pointer-events-none z-30">
-                      <div className="w-16 h-1.5 bg-zinc-900 rounded-b-md absolute top-0" />
-                    </div>
-                  )}
-
+                    ))}
                 </div>
-              </div>
+              )}
             </div>
+
+            {websites.length > 1 && websitePreview}
 
           </div>
         </div>
@@ -608,7 +657,7 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       {/* GLOBAL STICKY ACTIVE PROJECT BANNER (Visible only in Core Web Vitals) */}
       {/* ================================================================ */}
 
-      <div 
+      <div
         className={`fixed left-0 z-[100] w-full bg-[#030303]/90 backdrop-blur-md border-b border-[#e9262a]/30 shadow-2xl transition-all duration-300 ${
           showStickyBanner ? "opacity-100 visible" : "opacity-0 invisible"
         } ${isScrollingUp ? "top-20" : "top-0"}`}
@@ -623,22 +672,114 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       </div>
 
       {/* ================================================================ */}
-      {/* 3. INTERACTIVE VITALS AUDIT SIMULATOR (NEW INTERACTIVE SECTION) */}
+      {/* 3. CASE SPECIFICATIONS (Challenge, Approach, Result) */}
+      {/* ================================================================ */}
+      <ParallaxZoom>
+        <section ref={caseStudyRef} className="py-24 max-w-7xl mx-auto px-6 border-t border-zinc-900 text-left">
+          <span className="mb-8 text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
+            03 // THE CASE STUDY
+          </span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            {/* Challenge Card */}
+            <TiltCard>
+              <div className="space-y-4">
+                <ScrollRevealHeading as="h3" text="THE CHALLENGE" className="text-xl font-black text-white uppercase tracking-tight" />
+
+                <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
+                  {activeProject.challengeDesc || "We set out to solve the most important challenges facing this project and its audience."}
+                </p>
+                {/* Background Watermark index */}
+                <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
+                  01
+                </div>
+              </div>
+            </TiltCard>
+
+            {/* Approach Card */}
+            <TiltCard>
+              <div className="space-y-4">
+                <ScrollRevealHeading as="h3" text="THE APPROACH" className="text-xl font-black text-white uppercase tracking-tight" />
+
+                <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
+                  {activeProject.approachDesc || "A considered digital experience was designed around the project's audience, goals, and brand."}
+                </p>
+                <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
+                  02
+                </div>
+              </div>
+            </TiltCard>
+
+            {/* Result Card */}
+            <TiltCard>
+              <div className="space-y-4">
+                <ScrollRevealHeading as="h3" text="THE RESULT" className="text-xl font-black text-white uppercase tracking-tight" />
+
+                <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
+                  {activeProject.resultDesc || "The finished experience gives the brand a clearer, more engaging way to connect with its audience."}
+                </p>
+                <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
+                  03
+                </div>
+              </div>
+            </TiltCard>
+
+          </div>
+        </section>
+      </ParallaxZoom>
+
+      {websites.length === 1 && (
+        <motion.section
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          ref={fullWidthPreviewRef}
+          className="w-full py-16 border-t border-zinc-900"
+        >
+          <div className={websites.length === 1 ? "w-full" : "max-w-7xl mx-auto px-6"}>
+            {websitePreview}
+          </div>
+        </motion.section>
+      )}
+
+      {/* ================================================================ */}
+      {/* 5. INTEGRATED TECH STACK STRIP */}
+      {/* ================================================================ */}
+      <ParallaxZoom>
+        <section className="py-16 bg-[#050505] border-y border-zinc-900 relative overflow-hidden text-center select-none">
+          <div className="max-w-7xl mx-auto px-6 space-y-6">
+            <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
+              05 // CORE TECHNOLOGIES
+            </span>
+            <div className="flex flex-wrap justify-center gap-4 text-[10px] font-mono font-bold uppercase">
+              {(activeProject?.techStack || []).map((tech) => (
+                <TiltCard key={tech} className="px-6 py-4 bg-zinc-950/40 border border-zinc-900 hover:border-[#e9262a]/30 rounded-xl text-zinc-400 min-w-[130px] flex items-center justify-center">
+                  <span style={{ transform: "translateZ(10px)" }}>{tech}</span>
+                </TiltCard>
+              ))}
+            </div>
+          </div>
+        </section>
+      </ParallaxZoom>
+
+
+
+      {/* ================================================================ */}
+      {/* 6. INTERACTIVE VITALS AUDIT SIMULATOR */}
       {/* ================================================================ */}
       <div ref={bannerTriggerRef} className="w-full h-px opacity-0" />
       <ParallaxZoom>
         <section className="py-24 max-w-7xl mx-auto px-6 border-t border-zinc-900 text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
+
             {/* Left Specs Text */}
             <div className="lg:col-span-4 space-y-6">
               <div className="space-y-3">
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-                  02 // AUDIT CALIBRATOR
+                  06 // AUDIT CALIBRATOR
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none">
-                  Core Web Vitals
-                </h2>
+                <ScrollRevealHeading as="h2" text="Core Web Vitals" className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none" />
                 <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
                   Simulate a real-world performance audit to understand how your website performs across the metrics that matter.
                 </p>
@@ -717,17 +858,15 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       <div ref={vitalsEndRef} className="w-full h-px opacity-0" />
 
 
-      {/* 4. WORK SCOPE & DELIVERABLES CHECKLIST GRID (NEW SECTION) */}
+      {/* 7. WORK SCOPE & DELIVERABLES CHECKLIST GRID */}
       {/* ================================================================ */}
       <ParallaxZoom>
         <section className="py-24 max-w-7xl mx-auto px-6 border-t border-zinc-900 text-left">
           <div className="space-y-4 mb-12">
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-              03 // DEPLOYMENT CHECKLIST
+              07 // DEPLOYMENT CHECKLIST
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none">
-              Scope of Deliverables
-            </h2>
+            <ScrollRevealHeading as="h2" text="Scope of Deliverables" className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none" />
             <p className="text-zinc-550 text-xs sm:text-sm font-mono leading-relaxed max-w-xl">
               Every system is audited across six core areas of compliance.
             </p>
@@ -753,99 +892,15 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
 
 
       {/* ================================================================ */}
-      {/* 5. CASE SPECIFICATIONS (Challenge, Approach, Result) */}
-      {/* ================================================================ */}
-      <ParallaxZoom>
-        <section className="py-24 max-w-7xl mx-auto px-6 border-t border-zinc-900 text-left">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Challenge Card */}
-            <TiltCard>
-              <div className="space-y-4">
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">
-                  THE CHALLENGE
-                </h3>
-
-                <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  Manufacturing platforms often rely on cluttered spec sheets and outdated gallery systems that overwhelm architects and buyers. Aluslim needed a digital presence that reflected the sophistication and craftsmanship of its premium aluminium systems.
-                </p>
-                {/* Background Watermark index */}
-                <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
-                  01
-                </div>
-              </div>
-            </TiltCard>
-
-            {/* Approach Card */}
-            <TiltCard>
-              <div className="space-y-4">
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">
-                  THE APPROACH
-                </h3>
-
-                <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  We designed a high-contrast structural layout with bespoke galleries and cinematic reveals. Every interaction was crafted to reflect the fluidity, elegance, and refined detailing of Aluslim's architectural systems.
-                </p>
-                <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
-                  02
-                </div>
-              </div>
-            </TiltCard>
-
-            {/* Result Card */}
-            <TiltCard>
-              <div className="space-y-4">
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">
-                  THE RESULT
-                </h3>
-
-                <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                  The new platform significantly increased time-on-site among architectural firms. Its immersive galleries and intuitive product journeys led to a 40% increase in high-ticket project inquiries within the first quarter.
-                </p>
-                <div className="absolute bottom-2 right-2 text-8xl font-black text-zinc-850 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-300 pointer-events-none select-none">
-                  03
-                </div>
-              </div>
-            </TiltCard>
-
-          </div>
-        </section>
-      </ParallaxZoom>
-
-      {/* ================================================================ */}
-      {/* 6. INTEGRATED TECH STACK STRIP */}
-      {/* ================================================================ */}
-      <ParallaxZoom>
-        <section className="py-16 bg-[#050505] border-y border-zinc-900 relative overflow-hidden text-center select-none">
-          <div className="max-w-7xl mx-auto px-6 space-y-6">
-            <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-              08 // CORE TECHNOLOGIES
-            </span>
-            <div className="flex flex-wrap justify-center gap-4 text-[10px] font-mono font-bold uppercase">
-              {(activeProject?.techStack || []).map((tech) => (
-                <TiltCard key={tech} className="px-6 py-4 bg-zinc-950/40 border border-zinc-900 hover:border-[#e9262a]/30 rounded-xl text-zinc-400 min-w-[130px] flex items-center justify-center">
-                  <span style={{ transform: "translateZ(10px)" }}>{tech}</span>
-                </TiltCard>
-              ))}
-            </div>
-          </div>
-        </section>
-      </ParallaxZoom>
-
-
-
-      {/* ================================================================ */}
-      {/* 5. ARCHITECTURAL Q&A ACCORDION (NEW SECTION) */}
+      {/* 8. ARCHITECTURAL Q&A ACCORDION */}
       {/* ================================================================ */}
       <ParallaxZoom>
         <section className="py-24 max-w-5xl mx-auto px-6 border-t border-zinc-900 text-left">
           <div className="space-y-4 mb-12 text-center flex flex-col items-center">
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
-              04 // FREQUENT INQUIRIES
+              08 // FREQUENT INQUIRIES
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none text-center">
-              Technical FAQ
-            </h2>
+            <ScrollRevealHeading as="h2" text="Technical FAQ" className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-none text-center" />
           </div>
 
           <div className="space-y-4">
@@ -869,10 +924,61 @@ export default function WebsiteCaseStudyView({ websites, onClose }: WebsiteCaseS
       </ParallaxZoom>
 
       {/* ================================================================ */}
-      {/* 7. CLOSING MANIFESTO & CTA */}
+      <section className="w-full py-24 border-t border-zinc-900">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="mb-3 block text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold">09 // EXPLORE MORE</span>
+              <ScrollRevealHeading as="h2" text="More projects" className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tight" />
+            </div>
+            <Button
+              onClick={onClose}
+              className="bg-white text-black hover:bg-[#e9262a] hover:text-white border-transparent"
+              icon={<ArrowUpRight className="w-4 h-4" />}
+            >
+              View More Projects
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {otherWebsiteProjects.map((site) => (
+              <motion.button
+                key={site.id}
+                type="button"
+                onClick={() => {
+                  const state = { tab: "projects", projectSlug: site.id };
+                  window.history.pushState(state, "", `/projects/${site.id}`);
+                  window.dispatchEvent(new PopStateEvent("popstate", { state }));
+                  window.scrollTo(0, 0);
+                }}
+                whileHover={{ y: -6 }}
+                className="group text-left"
+              >
+                <div className="mb-4 aspect-[4/3] overflow-hidden rounded-xl bg-zinc-950">
+                  <video
+                    src={websitePreviewVideos[site.id] ?? mediaVideo("website-project.mp4")}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <span className="mb-1 block text-[9px] font-mono uppercase tracking-widest text-[#e9262a]">{site.category}</span>
+                <h3 className="text-base font-bold uppercase text-white">{site.name}</h3>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. CLOSING MANIFESTO & CTA */}
       {/* ================================================================ */}
       <ParallaxZoom>
         <section className="py-24 text-center space-y-8 max-w-4xl mx-auto px-6 select-none">
+          <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
+            10 // START A PROJECT
+          </span>
           <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter leading-none text-center">
             The Next Case Study Could Be Yours.
           </h2>

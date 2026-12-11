@@ -5,6 +5,7 @@ import { PROCESS_STEPS, SERVICES_GRID_DATA } from "../../data";
 import { CYLINDER_HEADINGS } from "../../data/cylinderHeadings";
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, MotionValue, useMotionValue, animate } from "motion/react";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import GlitchHeading from "../GlitchHeading";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -492,9 +493,7 @@ export default function ServicesView({
               <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-black block">
                 WHAT WE OFFER
               </span>
-              <h2 className="text-3xl md:text-5xl font-serif font-normal text-white tracking-tight leading-none">
-                Multiple services, one studio
-              </h2>
+              <ScrollRevealHeading as="h2" text="Multiple services, one studio" className="text-3xl md:text-5xl font-serif font-normal text-white tracking-tight leading-none" />
             </div>
             {/* Full-width 9 services list */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">

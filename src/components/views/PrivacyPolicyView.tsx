@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "motion/react";
 import { ShieldCheck, Eye, Lock, FileText } from "lucide-react";
 import GlitchHeading from "../GlitchHeading";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 
 export default function PrivacyPolicyView() {
   return (
@@ -25,27 +26,30 @@ export default function PrivacyPolicyView() {
 
       <div className="border-t border-zinc-900 pt-10 space-y-8 leading-relaxed font-light text-sm sm:text-base">
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Eye className="w-4 h-4 text-[#e9262a]" /> 1. Data Collection & Intake
-          </h3>
+          <div className="flex items-center gap-2">
+            <Eye className="w-4 h-4 shrink-0 text-[#e9262a]" />
+            <ScrollRevealHeading as="h3" text="1. Data Collection & Intake" className="text-lg font-bold text-white uppercase tracking-wider" />
+          </div>
           <p>
             At Thirty9 Studio, we collect minimal personal information necessary to deliver exceptional branding, web design, and digital experiences. When you complete our onboarding forms or request a discovery call, we collect your name, company email address, phone number, and project goals.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#e9262a]" /> 2. Information Usage & Security
-          </h3>
+          <div className="flex items-center gap-2">
+            <Lock className="w-4 h-4 shrink-0 text-[#e9262a]" />
+            <ScrollRevealHeading as="h3" text="2. Information Usage & Security" className="text-lg font-bold text-white uppercase tracking-wider" />
+          </div>
           <p>
             Your information is stored on secure servers and used exclusively for communication, project onboarding, and service delivery. We do not sell, distribute, or license your contact details or project brief data to third parties. All client-agency collaboration files and specifications remain strictly confidential.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#e9262a]" /> 3. Cookies & Analytical Logs
-          </h3>
+          <div className="flex items-center gap-2">
+            <FileText className="w-4 h-4 shrink-0 text-[#e9262a]" />
+            <ScrollRevealHeading as="h3" text="3. Cookies & Analytical Logs" className="text-lg font-bold text-white uppercase tracking-wider" />
+          </div>
           <p>
             We use essential security cookies and anonymous performance metrics to optimize page loads and track user engagement. This website runs native optimization structures designed to minimize network request payloads, ensuring your IP coordinates and device specs are handled efficiently.
           </p>

@@ -1,0 +1,2 @@
+Place the seven MP4 assets listed in ../../MEDIA_UPLOAD.md in this directory for local development.
+The MP4 files are ignored by Git and should be uploaded separately to the deployed dist/media directory.

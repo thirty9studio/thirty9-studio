@@ -3,7 +3,7 @@ import { Project } from "../types";
 import { X, ArrowUpRight, Award, Compass, Activity, ChevronLeft, ChevronRight, ChevronDown, Plus, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import LazyImage from "./LazyImage";
-import logoProjectVideo from "../assets/images/projects/logo-project.mp4";
+import { mediaVideo } from "../media";
 
 // iStreet carousel images
 import istreet1 from "../assets/images/projects/Istreet/39studio_istreet case study_carousal_farme-1.jpg";
@@ -189,7 +189,7 @@ export default function ActivePanelModal({ project, onClose, brandingImg, uiuxIm
           <div className="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-zinc-900 bg-zinc-950/40">
             {isLogoProject ? (
               <video
-                src={logoProjectVideo}
+                src={mediaVideo("logo-project.mp4")}
                 autoPlay
                 muted
                 loop

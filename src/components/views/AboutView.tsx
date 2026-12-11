@@ -4,6 +4,7 @@ import { Sparkles, ArrowUpRight } from "lucide-react";
 import { motion, Variants, AnimatePresence } from "motion/react";
 import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
+import ScrollRevealHeading from "../ScrollRevealHeading";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import TeamMemberModal from "../TeamMemberModal";
 import GlitchHeading from "../GlitchHeading";
@@ -359,11 +360,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 relative z-10">
             <div className="md:col-span-5 space-y-4">
               <span className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase font-bold">01 // THE STORY OF THIRTY9</span>
-              <GlitchHeading
-                text="Every Agency Says They're Passionate"
-                as="h3"
-                className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left"
-              />
+              <ScrollRevealHeading as="h3" text="Every Agency Says They're Passionate" className="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight uppercase font-sans text-editorial-headline text-left" />
             </div>
 
             <div className="md:col-span-7 text-sm sm:text-base text-zinc-400 leading-relaxed font-light space-y-6">
@@ -403,9 +400,7 @@ export default function AboutView({ team, setCurrentTab, language = "EN" }: Abou
                 <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">
                   03 // MASTERMIND DIRECTORY
                 </span>
-                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white uppercase leading-tight font-sans text-editorial-headline">
-                  <GlitchHeading text={language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."} as="span" className="text-3xl md:text-4xl font-extrabold text-left" />
-                </h2>
+                <ScrollRevealHeading as="h2" text={language === "HI" ? "thirty9 क्रिएटिव काउंसिल से मिलें।" : "Meet the thirty9 Creative Council."} className="text-3xl md:text-4xl font-extrabold tracking-tight text-white uppercase leading-tight font-sans text-editorial-headline text-left" />
                 <p className="text-zinc-500 text-xs sm:text-sm font-light leading-relaxed max-w-sm">
                   Hover or select any name to view key profiles.
                 </p>

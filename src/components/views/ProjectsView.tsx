@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Project } from "../../types";
 import { ArrowUpRight, FolderKanban } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring, useScroll } from "motion/react";
@@ -10,8 +10,7 @@ import GlitchHeading from "../GlitchHeading";
 import WebsiteCaseStudyView from "./WebsiteCaseStudyView";
 import SocialMediaCaseStudyView from "./SocialMediaCaseStudyView";
 import { WEBSITE_PROJECTS_DATA } from "../../data";
-import logoProjectVideo from "../../assets/images/projects/logo-project.mp4";
-import websiteProjectVideo from "../../assets/images/projects/website-project.mp4";
+import { mediaVideo } from "../../media";
 import socialHeroBannerImg from "../../assets/images/projects/social-media/hero_banner.jpg";
 
 interface ProjectsViewProps {
@@ -23,7 +22,7 @@ interface ProjectsViewProps {
   initialProjectSlug?: string | null;
 }
 
-type FilterCategory = "All" | "Brands & Visuals" | "UI & UX" | "Social Media";
+type FilterCategory = "All" | "Brands & Visuals" | "Websites" | "Social Media";
 
 interface ScrollZoomImageProps {
   src: string;
@@ -85,9 +84,10 @@ interface ProjectTiltCardProps {
   isClickable?: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
+  cursorLabel?: string;
 }
 
-function ProjectTiltCard({ children, onClick, className, idx, isClickable = true, onMouseEnter, onMouseLeave }: ProjectTiltCardProps) {
+function ProjectTiltCard({ children, onClick, className, idx, isClickable = true, onMouseEnter, onMouseLeave, cursorLabel }: ProjectTiltCardProps) {
   const cardRef = React.useRef<HTMLDivElement>(null);
   
   // Motion values to track cursor's relative position
@@ -130,6 +130,7 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
   return (
     <motion.div
       ref={cardRef}
+      data-cursor-label={cursorLabel}
       onMouseMove={handleMouseMove}
       onMouseEnter={onMouseEnter}
       onMouseLeave={() => {
@@ -183,16 +184,39 @@ function ProjectTiltCard({ children, onClick, className, idx, isClickable = true
 }
 
 export default function ProjectsView({ projects, setSelectedProject, brandingImg, uiuxImg, motionImg, initialProjectSlug }: ProjectsViewProps) {
-  // Show approved listed projects
-  const allowedProjects = projects.filter(
-    (p) => p.id === "aether-carbon" || p.id === "website-project"
-  );
+  const websitePreviewVideos: Record<string, string> = {
+    "aluslim-india": mediaVideo("aluslimindia.mp4"),
+    "istreet-network": mediaVideo("Istreetnetwork.mp4"),
+    byvtymudeti: mediaVideo("Pathshala.mp4"),
+    "kliq-store": mediaVideo("Kliq.mp4"),
+    medinovation: mediaVideo("Medinovation.mp4"),
+  };
+  const websiteCards: Project[] = WEBSITE_PROJECTS_DATA.map((website) => {
+    const [tagline, ...descriptionLines] = website.description.split("\n");
+    return {
+      id: website.id,
+      title: website.name,
+      category: "Web Design",
+      tagline,
+      description: descriptionLines.join(" ") || tagline,
+      challenge: website.challengeDesc ?? "",
+      approach: website.approachDesc ?? "",
+      result: website.resultDesc ?? "",
+      visualUrl: website.screenshotUrl,
+      metrics: website.techStack,
+    };
+  });
+  const allowedProjects = [
+    ...projects.filter((project) => project.id === "aether-carbon"),
+    ...websiteCards,
+    ...projects.filter((project) => project.id === "social-media-project"),
+  ];
 
   // Determine initial filter based on URL query parameter
   const searchParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
   const filterParam = searchParams.get("filter");
   const getInitialFilter = (): FilterCategory => {
-    if (filterParam === "creative-development" || filterParam === "uiux") return "UI & UX";
+    if (filterParam === "creative-development" || filterParam === "uiux" || filterParam === "website") return "Websites";
     if (filterParam === "brand-graphics") return "Brands & Visuals";
     if (filterParam === "social-media" || filterParam === "campaigns") return "Social Media";
     return "All"; // Default for all other categories like events, motion graphics, etc.
@@ -200,15 +224,25 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
 
   const [activeFilter, setActiveFilter] = useState<FilterCategory>(getInitialFilter());
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  const [isMasonryDesktop, setIsMasonryDesktop] = useState(false);
+
+  useEffect(() => {
+    const updateLayout = () => setIsMasonryDesktop(window.innerWidth >= 768);
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    return () => window.removeEventListener("resize", updateLayout);
+  }, []);
 
   // URL slug helper — derives clean slug from project title (e.g. "LOGO" → "logo")
   const toSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
+  const initialWebsiteProject = WEBSITE_PROJECTS_DATA.find((website) => website.id === initialProjectSlug) ?? null;
 
   // Auto-open project from URL slug (e.g. /projects/logo)
-  const initialProject = initialProjectSlug && initialProjectSlug !== "website" && initialProjectSlug !== "social-media"
+  const initialProject = initialProjectSlug && !initialWebsiteProject && initialProjectSlug !== "website" && initialProjectSlug !== "social-media"
     ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "website-project" && p.id !== "social-media-project") ?? null
     : null;
   const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(initialProject);
+  const [selectedWebsiteProject, setSelectedWebsiteProject] = useState(initialWebsiteProject);
   // Track whether the website case study is open
   const [showWebsiteCaseStudy, setShowWebsiteCaseStudy] = useState(initialProjectSlug === "website");
   // Track whether the social media case study is open
@@ -218,20 +252,32 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   React.useEffect(() => {
     const onPopState = () => {
       const parts = window.location.pathname.replace(/^\//, "").split("/");
-      if (parts[0] === "projects" && parts[1] === "website") {
+      const websiteProject = parts[0] === "projects"
+        ? WEBSITE_PROJECTS_DATA.find((website) => website.id === parts[1]) ?? null
+        : null;
+      if (websiteProject) {
+        setSelectedWebsiteProject(websiteProject);
+        setShowWebsiteCaseStudy(false);
+        setShowSocialMediaCaseStudy(false);
+        setLocalSelectedProject(null);
+      } else if (parts[0] === "projects" && parts[1] === "website") {
+        setSelectedWebsiteProject(null);
         setShowWebsiteCaseStudy(true);
         setShowSocialMediaCaseStudy(false);
         setLocalSelectedProject(null);
       } else if (parts[0] === "projects" && parts[1] === "social-media") {
+        setSelectedWebsiteProject(null);
         setShowSocialMediaCaseStudy(true);
         setShowWebsiteCaseStudy(false);
         setLocalSelectedProject(null);
       } else if (parts[0] === "projects" && parts[1]) {
+        setSelectedWebsiteProject(null);
         const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "website-project" && proj.id !== "social-media-project") ?? null;
         setLocalSelectedProject(p);
         setShowWebsiteCaseStudy(false);
         setShowSocialMediaCaseStudy(false);
       } else {
+        setSelectedWebsiteProject(null);
         setLocalSelectedProject(null);
         setShowWebsiteCaseStudy(false);
         setShowSocialMediaCaseStudy(false);
@@ -242,6 +288,16 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   }, [projects]);
 
   const openProject = (p: Project) => {
+    const websiteProject = WEBSITE_PROJECTS_DATA.find((website) => website.id === p.id);
+    if (websiteProject) {
+      window.history.pushState({ tab: "projects", projectSlug: websiteProject.id }, "", `/projects/${websiteProject.id}`);
+      setSelectedWebsiteProject(websiteProject);
+      setShowWebsiteCaseStudy(false);
+      setShowSocialMediaCaseStudy(false);
+      setLocalSelectedProject(null);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (p.id === "website-project") {
       window.history.pushState({ tab: "projects", projectSlug: "website" }, "", `/projects/website`);
       setShowWebsiteCaseStudy(true);
@@ -264,12 +320,23 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const closeProject = () => {
     window.history.pushState({ tab: "projects" }, "", "/projects");
     setLocalSelectedProject(null);
+    setSelectedWebsiteProject(null);
     setShowWebsiteCaseStudy(false);
     setShowSocialMediaCaseStudy(false);
     window.scrollTo(0, 0);
   };
 
-  // Render the website case study page
+  // Render an individual website case study page
+  if (selectedWebsiteProject) {
+    return (
+      <WebsiteCaseStudyView
+        websites={[selectedWebsiteProject]}
+        onClose={closeProject}
+      />
+    );
+  }
+
+  // Keep the legacy all-websites overview route available
   if (showWebsiteCaseStudy) {
     return (
       <WebsiteCaseStudyView
@@ -304,18 +371,30 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const categories: FilterCategory[] = [
     "All",
     "Brands & Visuals",
-    "UI & UX"
+    "Websites",
+    "Social Media"
   ];
 
   const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
-    if (cat === "UI/UX" || cat === "UI & UX") return "UI & UX";
     if (cat === "Campaigns" || cat === "Social Media") return "Social Media";
+    if (cat === "Web Design") return "Websites";
     return "Brands & Visuals";
+  };
+
+  const getProjectFilter = (project: Project): FilterCategory => {
+    if (project.id === "website-project") return "Websites";
+    return mapProjectCategoryToFilter(project.category);
   };
 
   const filteredProjects = activeFilter === "All"
     ? allowedProjects
-    : allowedProjects.filter((p) => mapProjectCategoryToFilter(p.category) === activeFilter);
+    : allowedProjects.filter((p) => getProjectFilter(p) === activeFilter);
+  const masonryColumns = isMasonryDesktop
+    ? [
+        filteredProjects.filter((_, index) => index % 2 === 0),
+        filteredProjects.filter((_, index) => index % 2 === 1),
+      ]
+    : [filteredProjects];
 
   const getImgUrl = (p: Project) => {
     if (p.visualUrl === "branding") return brandingImg;
@@ -390,7 +469,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
               >
                 <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-light font-sans">
                   {activeFilter === "Brands & Visuals" && "A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint."}
-                  {activeFilter === "UI & UX" && "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception."}
+                  {activeFilter === "Websites" && "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception."}
                   {activeFilter === "Social Media" && "Every scroll is a split-second decision. We create static posts, carousels, reels, and stories engineered to break through the feed and stay in human memory."}
                 </p>
               </motion.div>
@@ -412,17 +491,20 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
           <ParallaxZoom disableY={true}>
             <section className="max-w-7xl mx-auto px-6 relative z-10 text-left pt-0">
               
-              {/* SLIGHTLY SPACIOUS PORTFOLIO CARDS GRID TO FACILITATE Premium 3D TILT PARALLAX */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {filteredProjects.map((p, idx) => {
+              {/* Independent columns let each card stack naturally without empty grid rows. */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
+                {masonryColumns.map((column, columnIndex) => (
+                  <div key={columnIndex} className={`flex flex-col gap-6 md:gap-8 ${columnIndex === 1 ? "md:pt-20" : ""}`}>
+                    {column.map((p, idx) => {
                   return (
                     <ProjectTiltCard
                       key={p.id}
-                      idx={idx}
+                      idx={isMasonryDesktop ? columnIndex + idx * 2 : idx}
                       isClickable={true}
                       onClick={() => openProject(p)}
                       onMouseEnter={() => setHoveredCardId(p.id)}
                       onMouseLeave={() => setHoveredCardId(null)}
+                      cursorLabel="View case"
                       className="bg-[#070707]/90 p-6 sm:p-8 flex flex-col justify-between min-h-[420px] hover:bg-black border border-zinc-900 rounded-2xl hover:border-[#e9262a]/40 transition-all duration-400 select-none overflow-hidden relative shadow-2xl"
                     >
                       {/* Grid crosshair corner hashtag/cross markers representing the '#' tile division */}
@@ -441,13 +523,13 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       <div className="space-y-4 z-10 pt-2 min-h-[110px]" style={{ transform: "translateZ(15px)" }}>
                         <div className="flex items-center justify-between">
                           <span className="px-2.5 py-1 bg-zinc-900/90 rounded text-zinc-400 font-mono text-[8px] tracking-widest uppercase font-bold border border-zinc-800">
-                            {mapProjectCategoryToFilter(p.category)}
+                            {getProjectFilter(p)}
                           </span>
                         </div>
 
                         {/* Title and tagline description */}
                         <div className="space-y-1">
-                          <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-[#e9262a] transition-colors duration-300 uppercase tracking-tight leading-snug">
+                          <h3 className="text-xl sm:text-2xl font-black text-white group-hover:translate-x-2 group-hover:text-rose-200 transition-all duration-700 uppercase tracking-tight leading-snug">
                             {p.title}
                           </h3>
                           <p className="text-[9px] font-mono tracking-widest text-[#e9262a] uppercase font-bold line-clamp-2">
@@ -460,7 +542,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       <div className="my-6 relative aspect-[16/10] overflow-hidden rounded-xl border border-zinc-900 group-hover:border-zinc-800/80 bg-zinc-950/40 z-10" style={{ transform: "translateZ(30px)" }}>
                         {p.id === "aether-carbon" ? (
                           <video
-                            src={logoProjectVideo}
+                            src={mediaVideo("logo-project.mp4")}
                             autoPlay
                             muted
                             loop
@@ -468,9 +550,9 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                             preload="metadata"
                             className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700 ease-out"
                           />
-                        ) : p.id === "website-project" ? (
+                        ) : websitePreviewVideos[p.id] ? (
                           <video
-                            src={websiteProjectVideo}
+                            src={websitePreviewVideos[p.id]}
                             autoPlay
                             muted
                             loop
@@ -493,7 +575,13 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                         )}
                         {/* Shimmer and dark-ambient gradient */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                        <div className="absolute inset-0 bg-[#e9262a]/5 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-500 pointer-events-none" />
+                        <div
+                          className="absolute inset-0 bg-gradient-to-t from-[#e9262a]/45 via-[#e9262a]/15 to-transparent mix-blend-color pointer-events-none"
+                          style={{
+                            clipPath: hoveredCardId === p.id ? "inset(0%)" : "inset(100% 0% 0%)",
+                            transition: "clip-path 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+                          }}
+                        />
                       </div>
 
                       {/* Bottom descriptive footer specs of the tile division */}
@@ -505,7 +593,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                         )}
                         <div className="flex items-center gap-2 text-zinc-400 group-hover:text-white transition-colors mt-2 ml-auto">
                             <span className="text-[10px] font-mono font-bold uppercase tracking-wider">View Case</span>
-                            <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 group-hover:bg-[#e9262a] group-hover:border-transparent transition-all duration-300 flex-shrink-0">
+                            <div className="p-1.5 rounded-full bg-zinc-900 border border-zinc-800 group-hover:rotate-45 group-hover:bg-[#e9262a] group-hover:border-[#e9262a] transition-all duration-700 flex-shrink-0">
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </div>
                           </div>
@@ -515,7 +603,9 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                       <div className="absolute inset-0 bg-gradient-to-tr from-[#e9262a]/[0.015] via-transparent to-[#e9262a]/[0.015] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                     </ProjectTiltCard>
                   );
-                })}
+                    })}
+                  </div>
+                ))}
               </div>
 
               {filteredProjects.length === 0 && (
