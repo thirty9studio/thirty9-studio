@@ -63,7 +63,8 @@ import { ShieldCheck, Cpu, Aperture, Sparkles, Sliders, ArrowUpRight } from "luc
 import brandingMockup from "./assets/images/thirty9_branding_mockup_1779700253461.png";
 import uxMockup from "./assets/images/thirty9_ux_mockup_1779700274556.png";
 import motionMockup from "./assets/images/thirty9_motion_mockup_1779700295426.png";
-import logoUrl from "./assets/images/logo.png";
+const logoWebmUrl = "/media/39-logo-transparent.webm";
+const logoMovUrl = "/media/39-logo.mov";
 
 export default function App() {
   const getTabFromPath = (path: string): string => {
@@ -800,15 +801,20 @@ export default function App() {
               }}
               className="flex flex-col items-center justify-center"
             >
-              <img
-                src={logoUrl}
-                alt="Thirty9 Studio"
-                width={200}
-                height={80}
-                fetchPriority="high"
-                decoding="sync"
-                className="h-16 sm:h-20 w-auto object-contain brightness-100"
-              />
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-label="Thirty9 Studio"
+                title="Thirty9 Studio"
+                width={880}
+                height={390}
+                className="h-14 sm:h-16 w-auto object-contain brightness-100"
+              >
+                <source src={logoWebmUrl} type="video/webm" />
+                <source src={logoMovUrl} type="video/quicktime" />
+              </video>
             </motion.div>
           </motion.div>
         )}
