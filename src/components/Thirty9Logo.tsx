@@ -1,5 +1,6 @@
 import React from "react";
-import logoUrl from "../assets/images/logo.png";
+const logoWebmUrl = "/media/39-logo-transparent.webm";
+const logoMovUrl = "/media/39-logo.mov";
 
 interface Thirty9LogoProps {
   iconSize?: "sm" | "md" | "lg" | "xl";
@@ -28,17 +29,20 @@ export default function Thirty9Logo({
 
   return (
     <div className="flex items-center text-left select-none no-magnetic" data-no-magnetic="true">
-      <img
-        src={logoUrl}
-        alt="Thirty9 Studio"
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        aria-label="Thirty9 Studio"
         title="Thirty9 Studio"
-        width={120}
-        height={48}
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
+        width={880}
+        height={390}
         className={`${logoHeights[iconSize]} w-auto object-contain pointer-events-none`}
-      />
+      >
+        <source src={logoWebmUrl} type="video/webm" />
+        <source src={logoMovUrl} type="video/quicktime" />
+      </video>
     </div>
   );
 }
