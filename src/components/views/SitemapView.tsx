@@ -2,49 +2,60 @@ import React from "react";
 import { 
   Network, 
   Home, 
-  Info, 
   Folder, 
-  Layers,
-  UserCheck, 
   BookOpen, 
-  Mail, 
-  ShieldAlert, 
-  FileCode2, 
   ArrowRight
 } from "lucide-react";
 import GlitchHeading from "../GlitchHeading";
+import { PUBLIC_ROUTES } from "../../seo/routes";
 
 interface SitemapViewProps {
-  setCurrentTab: (tab: string) => void;
+  setCurrentTab: (tab: string, urlParams?: string, customPath?: string) => void;
 }
 
 export default function SitemapView({ setCurrentTab }: SitemapViewProps) {
+  const sitemapRoutes = PUBLIC_ROUTES.filter((route) => route.inSitemap);
+  const projectRoutes = sitemapRoutes.filter((route) => route.path.startsWith("/projects/"));
+  const blogRoutes = sitemapRoutes.filter((route) => route.path.startsWith("/blog/"));
+  const coreRoutes = sitemapRoutes.filter(
+    (route) => !route.path.startsWith("/projects/") && !route.path.startsWith("/blog/")
+  );
+
   const categories: {
     title: string;
     description: string;
-    links: { label: string; tab?: string; url?: string; desc: string; icon: React.ReactNode }[];
+    links: { label: string; href: string; desc: string; icon: React.ReactNode }[];
   }[] = [
     {
-      title: "Core Portal Coordinates",
-      description: "Direct navigational access to primary digital brand channels.",
-      links: [
-        { label: "Home Portal", tab: "home", desc: "Main landing keynotes and reels", icon: <Home className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "About Us", tab: "about", desc: "Genesis story and creator directive", icon: <Info className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "Portfolio Works", tab: "projects", desc: "Redesigned case studies & blueprints", icon: <Folder className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "Services", tab: "services", desc: "All our creative service offerings", icon: <Layers className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "Careers Directory", tab: "careers", desc: "Join our creative alliance", icon: <UserCheck className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "Insight Blog Archives", tab: "blog", desc: "AI, branding, and motion assess", icon: <BookOpen className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "Secure Contact Intake", tab: "contact", desc: "Book direct consultations", icon: <Mail className="w-4 h-4 text-[#e9262a]" /> }
-      ]
+      title: "Main Pages",
+      description: "Primary pages, services, and site information.",
+      links: coreRoutes.map((route) => ({
+        label: route.path === "/" ? "Home" : route.h1 || route.title,
+        href: route.path,
+        desc: route.description,
+        icon: route.path === "/" ? <Home className="w-4 h-4 text-[#e9262a]" /> : <Network className="w-4 h-4 text-[#e9262a]" />,
+      })),
     },
     {
-      title: "Legal Documentations",
-      description: "Documented terms, policies, and structural boundaries.",
-      links: [
-        { label: "Privacy Policy", tab: "privacy-policy", desc: "Data collection & usage specs", icon: <ShieldAlert className="w-4 h-4 text-[#e9262a]" /> },
-        { label: "Terms of Service", tab: "terms-of-service", desc: "IP agreements and liabilities", icon: <ShieldAlert className="w-4 h-4 text-[#e9262a]" /> }
-      ]
-    }
+      title: "Project Case Studies",
+      description: "Project categories and every individual project detail page.",
+      links: projectRoutes.map((route) => ({
+        label: route.h1 || route.title,
+        href: route.path,
+        desc: route.description,
+        icon: <Folder className="w-4 h-4 text-[#e9262a]" />,
+      })),
+    },
+    {
+      title: "Blog Articles",
+      description: "Every article published in the Thirty9 Studio journal.",
+      links: blogRoutes.map((route) => ({
+        label: route.h1 || route.title,
+        href: route.path,
+        desc: route.description,
+        icon: <BookOpen className="w-4 h-4 text-[#e9262a]" />,
+      })),
+    },
   ];
 
   return (
@@ -95,19 +106,17 @@ export default function SitemapView({ setCurrentTab }: SitemapViewProps) {
 
               <ul className="space-y-4">
                 {cat.links.map((link, lIdx) => {
-                  const href = link.url ? link.url : link.tab === "home" ? "/" : `/${link.tab}`;
-                  const isExternal = !!link.url;
-
+                  const href = link.href;
+                  const isArticleOrProject = href.startsWith("/blog/") || href.startsWith("/projects/");
+                  const tab = href === "/" ? "home" : href.replace(/^\//, "");
                   return (
                     <li key={lIdx}>
                       <a
                         href={href}
-                        target={isExternal ? "_blank" : undefined}
-                        rel={isExternal ? "noopener noreferrer" : undefined}
                         onClick={(e) => {
-                          if (!isExternal && link.tab) {
+                          if (!isArticleOrProject) {
                             e.preventDefault();
-                            setCurrentTab(link.tab);
+                            setCurrentTab(tab, undefined, href);
                           }
                         }}
                         className="flex items-start gap-3.5 p-3 rounded-xl bg-zinc-900/10 hover:bg-zinc-900/60 border border-transparent hover:border-white/[0.04] transition-all duration-300 group/link"
