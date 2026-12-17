@@ -27,6 +27,8 @@ RewriteRule ^projects/website/?$ - [G,L]
 RewriteCond %{HTTP:Accept} text/markdown [NC]
 RewriteRule ^$ index.md [END,T=text/markdown]
 
+# STATIC_SEO_ROUTE_RULES
+
 # SPA fallback: serve index.html for all non-file, non-directory requests
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
