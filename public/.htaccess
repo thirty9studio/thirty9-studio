@@ -5,6 +5,11 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^thirty9studio\.com [NC]
 RewriteRule ^(.*)$ https://www.thirty9studio.com/$1 [R=301,L]
 
+# Permanent redirects for legacy URLs (must run before the SPA fallback)
+RewriteRule ^about-us/?$ https://www.thirty9studio.com/about [R=301,L,NE]
+RewriteRule ^jobs/?$ https://www.thirty9studio.com/careers [R=301,L,NE]
+RewriteRule ^accessibility-statement/?$ https://www.thirty9studio.com/ [R=301,L,NE]
+
 # SPA fallback: serve index.html for all non-file, non-directory requests
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
