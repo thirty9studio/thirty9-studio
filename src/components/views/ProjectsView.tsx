@@ -239,7 +239,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
 
   // Auto-open project from URL slug (e.g. /projects/logo)
   const initialProject = initialProjectSlug && !initialWebsiteProject && initialProjectSlug !== "website" && initialProjectSlug !== "social-media"
-    ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "website-project" && p.id !== "social-media-project") ?? null
+    ? projects.find((p) => toSlug(p.title) === initialProjectSlug && p.id !== "social-media-project") ?? null
     : null;
   const [localSelectedProject, setLocalSelectedProject] = useState<Project | null>(initialProject);
   const [selectedWebsiteProject, setSelectedWebsiteProject] = useState(initialWebsiteProject);
@@ -272,7 +272,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
         setLocalSelectedProject(null);
       } else if (parts[0] === "projects" && parts[1]) {
         setSelectedWebsiteProject(null);
-        const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "website-project" && proj.id !== "social-media-project") ?? null;
+        const p = projects.find((proj) => toSlug(proj.title) === parts[1] && proj.id !== "social-media-project") ?? null;
         setLocalSelectedProject(p);
         setShowWebsiteCaseStudy(false);
         setShowSocialMediaCaseStudy(false);
@@ -295,13 +295,6 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
       setShowWebsiteCaseStudy(false);
       setShowSocialMediaCaseStudy(false);
       setLocalSelectedProject(null);
-      window.scrollTo(0, 0);
-      return;
-    }
-    if (p.id === "website-project") {
-      window.history.pushState({ tab: "projects", projectSlug: "website" }, "", `/projects/website`);
-      setShowWebsiteCaseStudy(true);
-      setShowSocialMediaCaseStudy(false);
       window.scrollTo(0, 0);
       return;
     }
@@ -382,7 +375,6 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   };
 
   const getProjectFilter = (project: Project): FilterCategory => {
-    if (project.id === "website-project") return "Websites";
     return mapProjectCategoryToFilter(project.category);
   };
 
