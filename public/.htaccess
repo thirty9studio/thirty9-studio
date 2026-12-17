@@ -13,6 +13,14 @@ RewriteRule ^accessibility-statement/?$ https://www.thirty9studio.com/ [R=301,L,
 # This generic placeholder was removed; return 410 instead of letting the SPA fallback serve it.
 RewriteRule ^projects/website/?$ - [G,L]
 
+# Advertise the machine-readable site guide on the homepage response only.
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/$" IS_HOMEPAGE
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Link "<https://www.thirty9studio.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\"" env=IS_HOMEPAGE
+</IfModule>
+
 # SPA fallback: serve index.html for all non-file, non-directory requests
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

@@ -1965,12 +1965,16 @@ async function configureServer() {
       return html.replace('</head>', `<link rel="${rel}" href="${href}" />\n</head>`);
     }
 
-    app.get("*", (req, res) => {
+    app.get("/{*path}", (req, res) => {
       const htmlPath = path.join(distPath, "index.html");
       if (fs.existsSync(htmlPath)) {
         let html = fs.readFileSync(htmlPath, "utf-8");
         const normalizedPath = normalizePath(req.path);
         const meta = getRouteMeta(normalizedPath);
+
+        if (normalizedPath === "/") {
+          res.setHeader("Link", `<${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`);
+        }
 
         if (meta) {
           const canonicalUrl = getCanonicalUrl(normalizedPath);
