@@ -13,6 +13,7 @@ import ClientTicker from "./components/ClientTicker";
 import ScrollToTop from "./components/ScrollToTop";
 import AmbientLightBleed from "./components/AmbientLightBleed";
 import { useSeoMeta } from "./seo/useSeoMeta";
+import { getRouteMeta } from "./seo/routes";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,6 +72,7 @@ export default function App() {
     const parts = path.replace(/^\//, "").split("/");
     const segment = parts[0];
     if (segment === "") return "home";
+    if (segment === "projects" && parts[1] && !getRouteMeta(`/projects/${parts[1]}`)) return "not-found";
     if (segment === "blog" && parts[1]) return "blog-post";
     const valid = ["home", "services", "about", "projects", "careers", "blog", "contact", "privacy-policy", "terms-of-service", "sitemap", "blog-post", "cms", "admin"];
     return valid.includes(segment) ? segment : "not-found";

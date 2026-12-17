@@ -25,18 +25,6 @@ export const PROJECTS_DATA: Project[] = [
     metrics: ["Impeccable Visual Integrity", "Harmonious Styling", "Curated Archival Quality"]
   },
   {
-    id: "website-project",
-    title: "WEBSITE",
-    category: "UI/UX",
-    tagline: "A clean custom–coded responsive experience.",
-    description: "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception.",
-    challenge: "Most websites fail because they treat design and development as separate disciplines. Clients come to us after experiencing template fatigue — cookie-cutter layouts that look like everything else, slow load times that frustrate users, and interfaces that don't translate the brand's true identity into a digital experience worth remembering.",
-    approach: "We build every website from the ground up — no templates, no page builders, no shortcuts. Our process starts with deep brand immersion, mapping user journeys, and architecting information hierarchies. Then we hand-code every interaction, every animation, every responsive breakpoint. The result is a website that feels like a natural extension of the brand itself.",
-    result: "Websites that consistently achieve sub-second load times, 90+ Lighthouse scores, and average session durations that far exceed industry benchmarks. More importantly, sites that make visitors feel something — and convert that feeling into action.",
-    visualUrl: "uiux",
-    metrics: ["Fluid 60fps Scrolling", "Optimized Core Web Vitals", "Editorial Styling"]
-  },
-  {
     id: "social-media-project",
     title: "SOCIAL MEDIA",
     category: "Campaigns",

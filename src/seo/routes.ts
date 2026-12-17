@@ -98,21 +98,6 @@ const STATIC_PUBLIC_ROUTES: RouteMeta[] = [
       "Brand identity and logo design case studies by Thirty9 Studio, showcasing visual mark creation and brand systems.",
   },
   {
-    path: "/projects/website",
-    title: "Website UI/UX Design & Development Case Study | Thirty9 Studio",
-    description:
-      "A clean custom-coded responsive experience. Stripping away template fatigue to build high-performance web applications.",
-    robots: "index, follow",
-    ogType: "article",
-    lastmod: "2026-08-17",
-    changefreq: "monthly",
-    priority: "0.8",
-    inSitemap: true,
-    h1: "Website UI/UX Design & Development Case Study",
-    summary:
-      "Custom-coded responsive website and UI/UX case studies engineered by Thirty9 Studio.",
-  },
-  {
     path: "/projects/social-media",
     title: "Social Media Creative Case Study | Thirty9 Studio",
     description:
