@@ -17,6 +17,8 @@ export const SITE_URL = "https://www.thirty9studio.com";
 export const LEGACY_REDIRECTS: Record<string, string> = {
   "/about-us": "/about",
   "/work": "/projects",
+  "/jobs": "/careers",
+  "/accessibility-statement": "/",
 };
 
 const STATIC_PUBLIC_ROUTES: RouteMeta[] = [
