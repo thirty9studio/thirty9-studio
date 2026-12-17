@@ -328,41 +328,6 @@ const PROJECT_DETAIL_ROUTES: RouteMeta[] = [
     h1: "Medinovation Website Design & Development",
     summary: "A clear, accessible website that helps healthcare partners understand complex diagnostic solutions.",
   },
-  {
-    path: "/projects/krypton-webos",
-    title: "Krypton WebOS UI/UX Case Study | Thirty9 Studio",
-    description: "Conceptualization, interface styling, and user experience mapping for Krypton’s new creative interface layouts.",
-    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
-    h1: "Krypton WebOS",
-  },
-  {
-    path: "/projects/synapse-cinematic",
-    title: "Synapse Cinematic Motion Design Case Study | Thirty9 Studio",
-    description: "Custom ambient liquid silk opening titles and transitions representing data flows through neural nodes.",
-    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
-    h1: "Synapse Cinematic",
-  },
-  {
-    path: "/projects/veloce-launch",
-    title: "Veloce Launch Campaign Case Study | Thirty9 Studio",
-    description: "A multi-channel, high-concept campaign bridging physical events in Mumbai and digital experiences across global markets.",
-    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
-    h1: "Veloce Launch",
-  },
-  {
-    path: "/projects/genesis-event",
-    title: "Genesis Event Experience Case Study | Thirty9 Studio",
-    description: "Interactive workspace experience setup, hybrid set design, and real-time volumetric projection displays.",
-    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
-    h1: "Genesis Event",
-  },
-  {
-    path: "/projects/zenith-design",
-    title: "Zenith Design Website Case Study | Thirty9 Studio",
-    description: "Interactive 3D real estate mapping, cinematic transitions, and fluid editorial scrolling typography.",
-    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
-    h1: "Zenith Design",
-  },
 ];
 
 export const PUBLIC_ROUTES: RouteMeta[] = [...STATIC_PUBLIC_ROUTES, ...PROJECT_DETAIL_ROUTES];

@@ -25,66 +25,6 @@ export const PROJECTS_DATA: Project[] = [
     metrics: ["Impeccable Visual Integrity", "Harmonious Styling", "Curated Archival Quality"]
   },
   {
-    id: "krypton-webos",
-    title: "KRYPTON WEBOS",
-    category: "UI/UX",
-    tagline: "A dark cyberpunk digital workspace layout for premium creative setups.",
-    description: "Conceptualization, interface styling, and user experience mapping for Krypton’s new creative interface layouts.",
-    challenge: "Busy layouts and dense panels often clutter workspace screens. Krypton wanted a glassmorphism dashboard layout that balances sleek data presentation with clean visual harmony.",
-    approach: "Utilizing deep charcoal tones and a neon-crimson micro-theme system, we custom-designed a floating modular workspace layout. Interactive elements provide immediate tactile visual responses with subtle sound-reactive styles.",
-    result: "Collaboration flow became incredibly seamless, establishing Krypton's position as a design-forward model for digital workspace software.",
-    visualUrl: "uiux", // we will map this to the generated UI/UX mockup
-    metrics: ["9.2s Average session engagement", "Seamless interactive flow", "120k Active workspaces"]
-  },
-  {
-    id: "synapse-cinematic",
-    title: "SYNAPSE CINEMATIC",
-    category: "Motion",
-    tagline: "Dynamic fluid–silk cinematic animations for an award–winning tech brand keynote.",
-    description: "Designing the opening titles and custom ambient liquid silk transitions representing data flows through neural nodes.",
-    challenge: "Normal particle animations lack weight and luxury feel. Synapse demanded a cinematic sequence that feels physically heavy, elite, and organically beautiful to launch their annual hardware showcase.",
-    approach: "We simulated rich obsidian and glowing crimson liquid silk ribbons flowing through empty space, combining physical-material characteristics with cybernetic wireframe underlays.",
-    result: "The sequence set a high-end luxury tone, generating global awe and becoming a shared design-inspiration reference across major digital design catalogs.",
-    visualUrl: "motion", // we will map this to the generated motion mockup
-    metrics: ["42M+ Youtube impressions", "99% Audience visual awe ranking", "3 Design-of-the-Year features"]
-  },
-  {
-    id: "veloce-motors",
-    title: "VELOCE LAUNCH",
-    category: "Campaigns",
-    tagline: "Futuristic high–end launch production for the premium electric hypercar category.",
-    description: "Multi–channel high–concept campaign bridging physical events in Mumbai and digital experiences across global markets.",
-    challenge: "Introduce India's first boutique electric hypercar into a market dominated by traditional heritage luxury auto–makers, using zero conventional marketing templates.",
-    approach: "We formulated a high-intensity teaser campaign under the theme: 'Power Is Silent.' We launched with physical invitations containing obsidian-coated key–fobs and custom digital portals.",
-    result: "The entire premium allocation sold out in hours, and the campaign earned critical praise for its strategic minimalism and cinema–level storytelling.",
-    visualUrl: "https://picsum.photos/seed/veloce/1200/800",
-    metrics: ["25k+ Priority pre-orders", "100% Limited edition sold out", "12M+ High-net-worth reach"]
-  },
-  {
-    id: "genesis-keynote",
-    title: "GENESIS EVENT",
-    category: "Events",
-    tagline: "Curating a cyber–minimalist VR activation for decentral–computing tech leaders.",
-    description: "Interactive workspace experience setup, hybrid set design, and real–time volumetric projection displays.",
-    challenge: "Create a technical gathering that doesn't feel like a standard technology trade show. The environment needed to act as an immersive, museum-grade art exhibition.",
-    approach: "Built on high-contrast black backdrops, we used physical laser light sculptures, real-time spatial sensors, and glassmorphic viewing structures to form a fully immersive, tactile tech installation.",
-    result: "Over 12,000 global participants attended virtually and physically, setting a new paradigm for premium technology event aesthetics.",
-    visualUrl: "https://picsum.photos/seed/genesis/1200/800",
-    metrics: ["12k+ Dedicated attendances", "4.9/5 Spatial experience rating", "+120% Partner conversions secured"]
-  },
-  {
-    id: "zenith-experience",
-    title: "ZENITH DESIGN",
-    category: "Web Design",
-    tagline: "An editorial–grade responsive portal for ultra–luxury residential properties in Mumbai.",
-    description: "Interactive 3D real estate mapping, cinematic transitions, and fluid editorial scrolling typography.",
-    challenge: "Classic real estate platforms overwhelm buyers with technical spreadsheets and repetitive templates. Zenith needed an artistic, digital tour experience that treats homes as priceless artworks.",
-    approach: "We used large fluid typography, dynamic asymmetrical layouts, and slide-to-reveal imagery that responds smoothly to scroll-state movements, making exploration extremely pleasant.",
-    result: "The average time spent on the page jumped to 6.4 minutes, driving direct investment consultations by ultra-high-net-worth real estate buyers.",
-    visualUrl: "https://picsum.photos/seed/zenith/1200/800",
-    metrics: ["6.4m Average site scroll-time", "+310% Online luxury inquiry growth", "99.9% Desktop fluid loading speed"]
-  },
-  {
     id: "website-project",
     title: "WEBSITE",
     category: "UI/UX",
