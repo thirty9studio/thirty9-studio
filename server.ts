@@ -1973,7 +1973,19 @@ async function configureServer() {
         const meta = getRouteMeta(normalizedPath);
 
         if (normalizedPath === "/") {
-          res.setHeader("Link", `<${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`);
+          res.setHeader("Link", [
+            `<${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
+            `<${SITE_URL}/index.md>; rel="alternate"; type="text/markdown"`,
+          ]);
+          res.vary("Accept");
+
+          if (req.accepts("text/markdown") === "text/markdown") {
+            const markdownPath = path.join(distPath, "index.md");
+            if (fs.existsSync(markdownPath)) {
+              res.type("text/markdown; charset=utf-8");
+              return res.sendFile(markdownPath);
+            }
+          }
         }
 
         if (meta) {

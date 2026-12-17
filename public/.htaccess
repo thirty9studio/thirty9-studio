@@ -19,7 +19,13 @@ RewriteRule ^projects/website/?$ - [G,L]
 </IfModule>
 <IfModule mod_headers.c>
   Header set Link "<https://www.thirty9studio.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\"" env=IS_HOMEPAGE
+  Header add Link "<https://www.thirty9studio.com/index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=IS_HOMEPAGE
+  Header merge Vary Accept env=IS_HOMEPAGE
 </IfModule>
+
+# Return a Markdown representation to clients that explicitly request it.
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^$ index.md [END,T=text/markdown]
 
 # SPA fallback: serve index.html for all non-file, non-directory requests
 RewriteCond %{REQUEST_FILENAME} !-f
