@@ -19,7 +19,7 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/work": "/projects",
 };
 
-export const PUBLIC_ROUTES: RouteMeta[] = [
+const STATIC_PUBLIC_ROUTES: RouteMeta[] = [
   {
     path: "/",
     title: "Creative & Branding Agency in Mumbai | Thirty9 Studio",
@@ -284,6 +284,51 @@ export const PUBLIC_ROUTES: RouteMeta[] = [
     inSitemap: false,
   },
 ];
+
+const WEBSITE_PROJECT_ROUTES: RouteMeta[] = [
+  {
+    path: "/projects/aluslim-india",
+    title: "Aluslim India Website Case Study | Thirty9 Studio",
+    description: "Premium aluminium systems, built for modern architecture. The website mirrors that craftsmanship with structured product journeys and a clean, specification-first experience.",
+    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
+    h1: "Aluslim India Website Design & Development",
+    summary: "Industrial complexity, architectural interface, and high-end engagement in a refined website experience.",
+  },
+  {
+    path: "/projects/istreet-network",
+    title: "iStreet Network Website Case Study | Thirty9 Studio",
+    description: "A technology ecosystem enabling intelligent, AI-native enterprises. Designed to simplify complexity with intuitive navigation and a purposeful information flow.",
+    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
+    h1: "iStreet Network Website Design & Development",
+    summary: "A purposeful digital experience designed to simplify complexity for an intelligent, AI-native enterprise.",
+  },
+  {
+    path: "/projects/byvtymudeti",
+    title: "Byvty Mudeti Website Case Study | Thirty9 Studio",
+    description: "A centuries-old Sanskrit institution preserving knowledge for generations to come. The website blends heritage with modern design, making every journey feel timeless yet intuitive.",
+    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
+    h1: "Byvty Mudeti Website Design & Development",
+    summary: "A modern, intuitive website experience for a centuries-old Sanskrit institution.",
+  },
+  {
+    path: "/projects/kliq-store",
+    title: "Kliq International Website Case Study | Thirty9 Studio",
+    description: "Premium architectural hardware curated for contemporary spaces. We built an e-commerce experience where every collection is effortless to discover and explore.",
+    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
+    h1: "Kliq International Website Design & Development",
+    summary: "A premium e-commerce experience for architectural hardware, designed around effortless product discovery.",
+  },
+  {
+    path: "/projects/medinovation",
+    title: "Medinovation Website Case Study | Thirty9 Studio",
+    description: "Healthcare solutions backed by innovation and expertise. The website builds confidence through clear hierarchy, refined layouts, and meaningful content flow.",
+    robots: "index, follow", ogType: "article", lastmod: "2026-12-17", changefreq: "monthly", priority: "0.7", inSitemap: true,
+    h1: "Medinovation Website Design & Development",
+    summary: "A clear, accessible website that helps healthcare partners understand complex diagnostic solutions.",
+  },
+];
+
+export const PUBLIC_ROUTES: RouteMeta[] = [...STATIC_PUBLIC_ROUTES, ...WEBSITE_PROJECT_ROUTES];
 
 const ROUTE_MAP = new Map<string, RouteMeta>(
   PUBLIC_ROUTES.map((route) => [route.path, route])
