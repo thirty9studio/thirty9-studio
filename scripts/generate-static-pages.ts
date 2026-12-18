@@ -97,7 +97,7 @@ for (const route of routePages) {
   const pageUrl = route.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${route.path}`;
   let html = baseHtml
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`)
-    .replace(/<!--SSR_ROOT_START-->[\s\S]*?<!--SSR_ROOT_END-->/, semanticContent(route));
+    .replace(/<!--SSR_ROOT_END-->/, `<!--SSR_ROOT_END-->\n${semanticContent(route)}`);
 
   html = upsertMeta(html, "name", "description", route.description);
   html = upsertMeta(html, "name", "robots", route.robots || "index, follow");
