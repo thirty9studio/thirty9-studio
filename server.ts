@@ -2004,7 +2004,7 @@ async function configureServer() {
 
           if (normalizedPath !== "/admin" && normalizedPath !== "/cms") {
             const seoHtml = getStaticSEOContent(normalizedPath);
-            html = html.replace(/<!--SSR_ROOT_START-->[\s\S]*?<!--SSR_ROOT_END-->/, seoHtml);
+            html = html.replace(/<!--SSR_ROOT_END-->/, `<!--SSR_ROOT_END-->\n${seoHtml}`);
 
             // Inject route-specific JSON-LD structured data using shared schema builder
             const jsonLdTag = `<script id="route-jsonld" type="application/ld+json">${JSON.stringify(buildRouteJsonLd(normalizedPath, meta))}</script>`;
