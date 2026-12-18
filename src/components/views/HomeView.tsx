@@ -11,6 +11,7 @@ import Parallax from "../Parallax";
 import ParallaxZoom from "../ParallaxZoom";
 import ScrollRevealHeading from "../ScrollRevealHeading";
 import HeroVideoBackground from "../HeroVideoBackground";
+import SnowfallBackground from "../SnowfallBackground";
 import { useTextReveal } from "../../hooks/useTextReveal";
 import { SERVICES_GRID_DATA } from "../../data";
 import GlitchHeading from "../GlitchHeading";
@@ -2124,6 +2125,7 @@ export default function HomeView({
 
   return (
     <div ref={containerRef} className="w-full relative z-10 bg-black text-zinc-300 overflow-x-hidden">
+      <SnowfallBackground />
       
       {/* 1. HERO BANNER — EDITORIAL DESIGN COMPOSITION */}
         <section 
