@@ -203,7 +203,11 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
             className="group cursor-pointer no-magnetic"
             data-no-magnetic="true"
           >
-            <Thirty9Logo iconSize="md" textSize="sm" interactive={false} textColor="text-white" subtextColor="text-zinc-500" />
+            <img
+              src="/39_Chritmas_Logo.svg"
+              alt="Thirty9 Studio"
+              className="h-14 sm:h-16 w-auto object-contain"
+            />
           </button>
 
           {/* Desktop Navigation Tabs */}
