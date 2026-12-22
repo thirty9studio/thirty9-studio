@@ -22,7 +22,7 @@ interface ProjectsViewProps {
   initialProjectSlug?: string | null;
 }
 
-type FilterCategory = "All" | "Brands & Visuals" | "Websites";
+type FilterCategory = "All" | "Brands & Visuals" | "Websites" | "Social Media";
 
 interface ScrollZoomImageProps {
   src: string;
@@ -209,6 +209,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const allowedProjects = [
     ...projects.filter((project) => project.id === "aether-carbon"),
     ...websiteCards,
+    ...projects.filter((project) => project.id === "social-media-project"),
   ];
 
   // Determine initial filter based on URL query parameter
@@ -217,6 +218,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const getInitialFilter = (): FilterCategory => {
     if (filterParam === "creative-development" || filterParam === "uiux" || filterParam === "website") return "Websites";
     if (filterParam === "brand-graphics") return "Brands & Visuals";
+    if (filterParam === "social-media" || filterParam === "campaigns") return "Social Media";
     return "All"; // Default for all other categories like events, motion graphics, etc.
   };
 
@@ -362,10 +364,12 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
   const categories: FilterCategory[] = [
     "All",
     "Brands & Visuals",
-    "Websites"
+    "Websites",
+    "Social Media"
   ];
 
   const mapProjectCategoryToFilter = (cat: string): FilterCategory => {
+    if (cat === "Campaigns" || cat === "Social Media") return "Social Media";
     if (cat === "Web Design") return "Websites";
     return "Brands & Visuals";
   };
@@ -458,6 +462,7 @@ export default function ProjectsView({ projects, setSelectedProject, brandingImg
                 <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-light font-sans">
                   {activeFilter === "Brands & Visuals" && "A brand is a collection of impressions. We shape those impressions through thoughtful branding, striking visuals, and design that carries a clear point of view across every format and touchpoint."}
                   {activeFilter === "Websites" && "The best digital experiences feel effortless. We design and develop websites that balance clarity, functionality, and aesthetics to create journeys where every click shapes perception."}
+                  {activeFilter === "Social Media" && "Every scroll is a split-second decision. We create static posts, carousels, reels, and stories engineered to break through the feed and stay in human memory."}
                 </p>
               </motion.div>
             )}
