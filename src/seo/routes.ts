@@ -33,7 +33,7 @@ const STATIC_PUBLIC_ROUTES: RouteMeta[] = [
     changefreq: "daily",
     priority: "1.0",
     inSitemap: true,
-    h1: "Creative & Branding Agency in Mumbai | Thirty9 Studio",
+    h1: "Where Bold Ideas Find Their Identity",
     summary:
       "Thirty9 Studio Private Limited is a creative, branding, and digital design agency in Goregaon East, Mumbai, India. Designing Tomorrow's Identity through branding, graphic design, UI/UX, website development, motion graphics, social media, and AI creative solutions.",
   },
