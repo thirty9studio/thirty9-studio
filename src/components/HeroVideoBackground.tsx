@@ -57,7 +57,7 @@ export default function HeroVideoBackground() {
         if (!imagesCache.has(frameIdx) && !loadingFrames.has(frameIdx)) {
           loadingFrames.add(frameIdx);
           const img = new Image();
-          img.src = `/images/home-banner-bg/${String(frameIdx).padStart(5, '0')}.png`;
+          img.src = `/images/home-banner-bg/${String(frameIdx).padStart(5, '0')}.webp`;
           img.onload = () => {
             imagesCache.set(frameIdx, img);
             loadingFrames.delete(frameIdx);
@@ -114,7 +114,7 @@ export default function HeroVideoBackground() {
     const initImage = new Image();
     initImage.fetchPriority = 'high';
     initImage.decoding = 'sync';
-    initImage.src = `/images/home-banner-bg/00001.png`;
+    initImage.src = `/images/home-banner-bg/00001.webp`;
     initImage.onload = () => {
       imagesCache.set(1, initImage);
       drawCurrentFrame();
@@ -229,7 +229,7 @@ export default function HeroVideoBackground() {
     >
       {/* Instantaneous Hero Poster background - guarantees zero blank frames, sub-500ms FCP/LCP */}
       <picture className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none">
-        <source media="(min-width: 1024px)" srcSet="/images/home-banner-bg/00001.png" />
+        <source media="(min-width: 1024px)" srcSet="/images/home-banner-bg/00001.webp" />
         <img
           src="/images/home-banner-bg-mobile.jpg"
           alt="Thirty9 Studio Environment"
