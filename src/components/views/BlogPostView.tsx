@@ -4,6 +4,7 @@ import { Clock, Calendar, ArrowLeft } from "lucide-react";
 import { motion } from "motion/react";
 import LazyImage from "../LazyImage";
 import { Button } from "../Button";
+import { createTrustedBlogHtml } from "../../security/trustedBlogHtml";
 
 interface BlogPostViewProps {
   posts: BlogPost[];
@@ -128,7 +129,7 @@ export default function BlogPostView({ posts, brandingImg, uiuxImg, motionImg, s
             <p
               key={pIdx}
               className="font-light text-zinc-300 tracking-wide"
-              dangerouslySetInnerHTML={{ __html: para }}
+              dangerouslySetInnerHTML={{ __html: createTrustedBlogHtml(para) }}
             />
           ))}
         </div>

@@ -560,27 +560,6 @@ export default function App() {
     }
   }, [transitionState]);
 
-  // Prefetch other view chunks during browser idle time for instant, zero-blank tab transitions
-  useEffect(() => {
-    const prefetchRoutes = () => {
-      import("./components/views/AboutView");
-      import("./components/views/ServicesView");
-      import("./components/views/ProjectsView");
-      import("./components/views/CareersView");
-      import("./components/views/BlogView");
-      import("./components/views/ContactView");
-      import("./components/ActivePanelModal");
-    };
-
-    if (typeof window !== "undefined") {
-      if ("requestIdleCallback" in window) {
-        (window as any).requestIdleCallback(prefetchRoutes, { timeout: 4000 });
-      } else {
-        setTimeout(prefetchRoutes, 3500);
-      }
-    }
-  }, []);
-
   // Scroll to top of page on tab switch and maintain high-fidelity synchrony with Lenis momentum
   useEffect(() => {
     window.scrollTo(0, 0);

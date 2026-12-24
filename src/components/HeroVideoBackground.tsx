@@ -240,7 +240,7 @@ export default function HeroVideoBackground() {
       </picture>
 
       {/* Mobile/Tablet: Auto-playing cinematic video background */}
-      {!isBot && (
+      {!isBot && isMobile && (
         <video
           className="absolute inset-0 w-full h-full object-cover block lg:hidden z-0"
           autoPlay

@@ -204,7 +204,7 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
             data-no-magnetic="true"
           >
             <img
-              src="/39_Chritmas_Logo.svg"
+              src="/39-logo-optimized.webp"
               alt="Thirty9 Studio"
               width={160}
               height={64}

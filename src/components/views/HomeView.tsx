@@ -687,11 +687,11 @@ function InnerCardContent({ item, idx, isHovered, isActive = false, getIcon }: I
           </div>
  
           <div className="space-y-1.5 text-left bg-black/30 backdrop-blur-sm p-3 rounded-xl border border-white/[0.01]">
-            <h4 className={`text-base font-bold transition-colors leading-tight uppercase font-sans tracking-wide [text-shadow:0_2px_8px_rgba(0,0,0,0.9)] ${
+            <h3 className={`text-base font-bold transition-colors leading-tight uppercase font-sans tracking-wide [text-shadow:0_2px_8px_rgba(0,0,0,0.9)] ${
               isActive ? "text-[#e9262a]" : "text-white group-hover:text-[#e9262a]"
             }`}>
               {item.name}
-            </h4>
+            </h3>
             <p className="text-zinc-350 text-xs leading-relaxed font-light line-clamp-3 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
               {item.description}
             </p>
@@ -2011,10 +2011,7 @@ export default function HomeView({
       };
     });
 
-    // Synchronously refresh ScrollTrigger
-    ScrollTrigger.refresh();
-
-    // Schedule a layout-settled refresh in requestAnimationFrame
+    // Refresh once after the browser has settled the initial layout.
     const rafId = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });
@@ -2314,7 +2311,7 @@ export default function HomeView({
           <section className="pt-16 pb-8 md:pt-20 md:pb-10 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center border-t border-white/[0.05] relative z-10">
             <Parallax speed={-1.5} className="md:col-span-8">
               <div className="text-left">
-                <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block mb-2">// STATEMENT OF CRITERION</span>
+                <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] text-contrast-red uppercase font-bold block mb-2">// STATEMENT OF CRITERION</span>
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -2362,7 +2359,7 @@ export default function HomeView({
 
         {/* Dynamic section header and metadata */}
         <div className="max-w-7xl mx-auto text-left mb-12 relative z-20">
-          <span className="text-[9px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block mb-2">
+          <span className="text-[9px] font-mono tracking-[0.25em] text-[#e9262a] text-contrast-red uppercase font-bold block mb-2">
             // THIRTY9 CAPABILITY BLUEPRINTS // EST.2026
           </span>
           <motion.div 
@@ -2544,7 +2541,7 @@ export default function HomeView({
       <ParallaxZoom disableY={true}>
         <section className="py-24 bg-[#070707] border-t border-white/[0.05] px-6 relative z-10 leading-none overflow-hidden">
           <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
-            <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] uppercase font-bold block">EDITORIAL ACCREDITATION</span>
+            <span className="text-[10px] font-mono tracking-[0.25em] text-[#e9262a] text-contrast-red uppercase font-bold block">EDITORIAL ACCREDITATION</span>
           
           <AnimatePresence mode="wait">
             <motion.div 
@@ -2587,7 +2584,7 @@ export default function HomeView({
         </div>
         
         <div className="space-y-8 max-w-3xl mx-auto relative z-10 text-center flex flex-col items-center">
-          <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] uppercase font-bold block">// ESTABLISH CHANNELS</span>
+          <span className="text-[10px] font-mono tracking-[0.3em] text-[#e9262a] text-contrast-red uppercase font-bold block">// ESTABLISH CHANNELS</span>
           
           <motion.div 
             style={{ rotateX: ctaRotateX, rotateY: ctaRotateY, transformStyle: "preserve-3d" }}

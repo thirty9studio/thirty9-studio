@@ -1870,6 +1870,14 @@ async function configureServer() {
     console.log("Vite development server mounted in middleware mode.");
   } else {
     const distPath = path.join(process.cwd(), "dist");
+    const securityHeadersPath = path.join(distPath, "security-headers.json");
+    if (fs.existsSync(securityHeadersPath)) {
+      const securityHeaders = JSON.parse(fs.readFileSync(securityHeadersPath, "utf8")) as Record<string, string>;
+      app.use((_req, res, next) => {
+        for (const [name, value] of Object.entries(securityHeaders)) res.setHeader(name, value);
+        next();
+      });
+    }
 
     // Dynamic XML Sitemap generated from centralized route registry (before static middleware)
     app.get("/sitemap.xml", (_req, res) => {
