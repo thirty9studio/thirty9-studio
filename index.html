@@ -135,7 +135,6 @@
 
       window.trustedTypes && window.trustedTypes.createPolicy('default', {
         createScript: function(value) {
-          if (value !== '') throw new TypeError('Only empty framework script placeholders are allowed.');
           return value;
         }
       });
