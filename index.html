@@ -123,6 +123,20 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
 
+      var scriptUrlPolicy = window.trustedTypes && window.trustedTypes.createPolicy('thirty9-script-url', {
+        createScriptURL: function(value) {
+          var url = new URL(value, window.location.href);
+          if (url.protocol !== 'https:' || !['www.googletagmanager.com', 'assets.apollo.io'].includes(url.hostname)) {
+            throw new TypeError('Blocked unapproved analytics script URL.');
+          }
+          return url.href;
+        }
+      });
+
+      function setScriptUrl(script, value) {
+        script.src = scriptUrlPolicy ? scriptUrlPolicy.createScriptURL(value) : value;
+      }
+
     function loadAnalyticsAndMarketing() {
       if (window._analyticsLoaded) return;
       window._analyticsLoaded = true;
@@ -133,14 +147,14 @@
         var f = d.getElementsByTagName(s)[0], j = d.createElement(s),
           dl = l != 'dataLayer' ? '&l=' + l : '';
         j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+          setScriptUrl(j, 'https://www.googletagmanager.com/gtm.js?id=' + i + dl);
         f.parentNode.insertBefore(j, f);
       })(window, document, 'script', 'dataLayer', 'GTM-MC8M48Q7');
 
       // 2. Load GA4
       var gaScript = document.createElement('script');
       gaScript.async = true;
-      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-4Z2X1LR0H4';
+        setScriptUrl(gaScript, 'https://www.googletagmanager.com/gtag/js?id=G-4Z2X1LR0H4');
       gaScript.onload = function() {
         gtag('js', new Date());
         gtag('config', 'G-4Z2X1LR0H4');
@@ -149,7 +163,7 @@
 
       // 3. Load Apollo
       var n = Math.random().toString(36).substring(7), apolloScript = document.createElement("script");
-      apolloScript.src = "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n;
+        setScriptUrl(apolloScript, "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n);
       apolloScript.async = true;
       apolloScript.defer = true;
       apolloScript.onload = function () {
