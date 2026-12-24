@@ -135,6 +135,8 @@ export default function Footer({ setCurrentTab }: FooterProps) {
             <img
               src="/39_Chritmas_Logo.svg"
               alt="Thirty9 Studio"
+              width={160}
+              height={64}
               className="h-14 sm:h-16 w-auto object-contain"
             />
             <div className="text-[10px] font-mono tracking-[0.2em] text-[#e9262a] uppercase flex items-center gap-1.5 pt-2 font-bold select-none">

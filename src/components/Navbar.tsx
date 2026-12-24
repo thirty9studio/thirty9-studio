@@ -206,6 +206,8 @@ export default function Navbar({ currentTab, setCurrentTab, language = "EN", set
             <img
               src="/39_Chritmas_Logo.svg"
               alt="Thirty9 Studio"
+              width={160}
+              height={64}
               className="h-14 sm:h-16 w-auto object-contain"
             />
           </button>
