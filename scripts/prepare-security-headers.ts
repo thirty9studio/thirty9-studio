@@ -37,7 +37,7 @@ headers = headers
   .replace("__CSP_ENTRY_HASH__", moduleHash);
 fs.writeFileSync(headersPath, headers);
 
-const contentSecurityPolicy = `script-src 'self' https: 'sha256-${inlineHash}' 'sha256-${moduleHash}'; object-src 'none'; base-uri 'self'; trusted-types thirty9-blog-parser thirty9-blog-html thirty9-script-url goog#html; require-trusted-types-for 'script'`;
+const contentSecurityPolicy = `script-src 'self' https: 'sha256-${inlineHash}' 'sha256-${moduleHash}'; object-src 'none'; base-uri 'self'; trusted-types thirty9-blog-parser thirty9-blog-html thirty9-script-url goog#html default; require-trusted-types-for 'script'`;
 fs.writeFileSync(securityHeadersPath, JSON.stringify({
   "Strict-Transport-Security": "max-age=31536000",
   "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
