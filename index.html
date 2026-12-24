@@ -133,12 +133,6 @@
         }
       });
 
-      window.trustedTypes && window.trustedTypes.createPolicy('default', {
-        createScript: function(value) {
-          return value;
-        }
-      });
-
       function setScriptUrl(script, value) {
         script.src = scriptUrlPolicy ? scriptUrlPolicy.createScriptURL(value) : value;
       }

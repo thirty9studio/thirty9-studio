@@ -3,6 +3,17 @@ import { getCanonicalUrl, getRouteMeta, normalizePath, type RouteMeta } from "./
 import { buildRouteJsonLd } from "./schema";
 import { WEBSITE_PROJECTS_DATA } from "../data";
 
+const trustedTypesApi = typeof window !== "undefined"
+  ? (window as Window & { trustedTypes?: any }).trustedTypes
+  : undefined;
+
+const jsonLdPolicy = trustedTypesApi?.createPolicy("thirty9-jsonld", {
+  createScript: (value: string) => {
+    JSON.parse(value);
+    return value;
+  },
+});
+
 function getWebsiteProjectMeta(path: string): RouteMeta | null {
   const match = path.match(/^\/projects\/([^/]+)$/);
   if (!match) return null;
@@ -49,7 +60,8 @@ function upsertJsonLd(id: string, data: Record<string, unknown>) {
     el.type = "application/ld+json";
     document.head.appendChild(el);
   }
-  el.textContent = JSON.stringify(data);
+  const jsonLd = JSON.stringify(data);
+  el.textContent = jsonLdPolicy ? jsonLdPolicy.createScript(jsonLd) as string : jsonLd;
 }
 
 function removeJsonLd(id: string) {

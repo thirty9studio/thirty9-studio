@@ -142,7 +142,7 @@ RewriteRule ^ index.html [QSA,L]
   Header always set X-XSS-Protection "1; mode=block"
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
-  Header always set Content-Security-Policy "script-src 'self' https: 'sha256-__CSP_INLINE_HASH__' 'sha256-__CSP_ENTRY_HASH__'; object-src 'none'; base-uri 'self'; trusted-types thirty9-blog-parser thirty9-blog-html thirty9-script-url goog#html default; require-trusted-types-for 'script'"
+  Header always set Content-Security-Policy "script-src 'self' https: 'sha256-__CSP_INLINE_HASH__' 'sha256-__CSP_ENTRY_HASH__'; object-src 'none'; base-uri 'self'; trusted-types thirty9-blog-parser thirty9-blog-html thirty9-script-url thirty9-jsonld goog#html; require-trusted-types-for 'script'"
 
   # Enable Keep-Alive for better connection reuse
   Header set Connection keep-alive
