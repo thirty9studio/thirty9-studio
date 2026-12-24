@@ -162,6 +162,8 @@ export default function ClientTicker({ setCurrentTab }: ClientTickerProps) {
                 loading="lazy"
                 decoding="async"
                 src={client.image}
+                width={210}
+                height={client.opticalHeight}
                 style={{ height: `${client.opticalHeight}px` }}
                 className="w-auto max-w-[210px] md:max-w-[240px] object-contain transition-transform duration-300 group-hover:scale-105"
                 alt={`${client.name} Logo`}
