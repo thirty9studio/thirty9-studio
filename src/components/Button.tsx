@@ -168,11 +168,9 @@ export function Button({
 
         @keyframes gen-letter-anim {
           0%, 100% {
-            text-shadow: none;
             opacity: 0.7;
           }
           50% {
-            text-shadow: 0 0 4px currentColor;
             opacity: 1;
           }
         }
@@ -223,10 +221,9 @@ export function Button({
         }
         
         @keyframes gen-focused-letter-anim {
-          0%, 100% { filter: blur(0px); }
+          0%, 100% { transform: scale(1); }
           50% {
             transform: scale(1.1);
-            filter: blur(4px) brightness(150%) drop-shadow(0 0 8px hsl(var(--highlight-color-hue), 100%, 75%));
           }
         }
 

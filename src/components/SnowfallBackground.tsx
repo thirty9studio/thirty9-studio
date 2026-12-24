@@ -87,8 +87,8 @@ export default function SnowfallBackground() {
     <>
       <style>{`
         @keyframes snowflakes-fall {
-          0% { top: -10%; }
-          100% { top: 100%; }
+          0% { translate: 0 -10vh; }
+          100% { translate: 0 100vh; }
         }
         @keyframes snowflakes-shake {
           0% { transform: translateX(0px); }

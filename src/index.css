@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Presicav';
-  src: url('./assets/fonts/fonnts.com-presicav_rg.otf') format('opentype');
+  src: url('/fonts/presicav_rg.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -18,7 +18,7 @@
 
 @font-face {
   font-family: 'Presicav';
-  src: url('./assets/fonts/fonnts.com-presicav_lt.otf') format('opentype');
+  src: url('/fonts/presicav_lt.otf') format('opentype');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -36,7 +36,7 @@
 
 @font-face {
   font-family: 'Presicav';
-  src: url('./assets/fonts/fonnts.com-presicav_bd.otf') format('opentype');
+  src: url('/fonts/presicav_bd.otf') format('opentype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -54,7 +54,7 @@
 
 @font-face {
   font-family: 'Presicav';
-  src: url('./assets/fonts/fonnts.com-presicav_hv.otf') format('opentype');
+  src: url('/fonts/presicav_hv.otf') format('opentype');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -107,6 +107,10 @@
 }
 
 @import "tailwindcss";
+
+.text-contrast-red {
+  color: #ff5b60;
+}
 
 @theme {
   --color-brand-red: #e9262a;
@@ -452,13 +456,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   100% {
     opacity: 0.35;
     transform: scale(0.92);
-    filter: blur(10px);
   }
 
   50% {
     opacity: 0.85;
     transform: scale(1.15);
-    filter: blur(6px);
   }
 }
 

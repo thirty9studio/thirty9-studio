@@ -60,12 +60,12 @@ export default function Footer({ setCurrentTab }: FooterProps) {
         {/* Minimalist 'Tomorrow's Identity' Newsletter Subscription Block */}
         <div className="border-b border-zinc-900 pb-12 mb-12 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
           <div className="space-y-2 max-w-lg">
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-900/60 border border-zinc-850 rounded-full select-none text-[8px] font-mono tracking-widest text-[#e9262a] uppercase font-bold">
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-zinc-900/60 border border-zinc-850 rounded-full select-none text-[8px] font-mono tracking-widest text-[#e9262a] text-contrast-red uppercase font-bold">
               INTELLIGENCE SERVICE // NEWSLETTER
             </div>
-            <h4 className="text-xl font-black text-white uppercase tracking-wider font-sans">
+            <h2 className="text-xl font-black text-white uppercase tracking-wider font-sans">
               Tomorrow&apos;s Identity Insights
-            </h4>
+            </h2>
             <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
               Subscribe to thirty9 studio&apos;s strategic foresight, visual curation, and digital design breakthroughs.
             </p>
@@ -133,7 +133,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           {/* Brand Philosophy */}
           <div className="col-span-12 md:col-span-6 lg:col-span-3 space-y-4">
             <img
-              src="/39_Chritmas_Logo.svg"
+              src="/39-logo-optimized.webp"
               alt="Thirty9 Studio"
               width={160}
               height={64}
@@ -158,7 +158,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                     <button
                       id={`footer-nav-${id}`}
                       onClick={() => setCurrentTab(id)}
-                      className="text-zinc-405 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 text-xs"
+                      className="text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 text-xs"
                     >
                       {label}
                     </button>
@@ -181,7 +181,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                   <button
                     id={`footer-nav-${link.id}`}
                     onClick={() => setCurrentTab(link.id)}
-                    className="text-zinc-405 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 text-xs text-left"
+                    className="text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 text-xs text-left"
                   >
                     {link.label}
                   </button>
@@ -202,7 +202,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
                   <span className="text-zinc-300 font-sans font-medium block">{BUSINESS_INFO.legalName}</span>
                   {BUSINESS_INFO.address.streetAddress},<br />
                   {BUSINESS_INFO.address.addressLocality}, {BUSINESS_INFO.address.addressRegion} {BUSINESS_INFO.address.postalCode}, India<br />
-                  <span className="text-zinc-500 block mt-1">{BUSINESS_INFO.openingHoursDisplay}</span>
+                  <span className="text-zinc-400 block mt-1">{BUSINESS_INFO.openingHoursDisplay}</span>
                 </p>
               </div>
             </div>
@@ -218,7 +218,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#e9262a] shrink-0" />
-                <a href={`tel:${BUSINESS_INFO.telephone}`} className="hover:text-white transition-all text-zinc-405">{BUSINESS_INFO.telephoneDisplay}</a>
+                <a href={`tel:${BUSINESS_INFO.telephone}`} className="hover:text-white transition-all text-zinc-400">{BUSINESS_INFO.telephoneDisplay}</a>
               </li>
               <li className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#e9262a] shrink-0" />
@@ -236,7 +236,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
 
         {/* Big visual statement brand text in background */}
         <div className="mt-16 pt-12 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-6">
-          <span className="text-[10px] font-mono text-zinc-500 text-center md:text-left tracking-wide leading-relaxed">
+          <span className="text-[10px] font-mono text-zinc-400 text-center md:text-left tracking-wide leading-relaxed">
             © {currentYear} Thirty9 Studio Private Limited. Crafted ahead of time. All Rights Reserved.
           </span>
 
@@ -263,7 +263,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
 
             <button
               onClick={() => setCurrentTab("projects")}
-              className="flex items-center gap-1.5 px-5 py-2 hover:bg-[#e9262a] bg-[#e9262a] text-white text-[10px] font-mono tracking-widest uppercase rounded-full transition-all duration-300 cursor-pointer shadow hover:shadow-md"
+              className="flex items-center gap-1.5 px-5 py-2 hover:bg-[#d01f24] bg-[#d01f24] text-white text-[10px] font-mono tracking-widest uppercase rounded-full transition-all duration-300 cursor-pointer shadow hover:shadow-md"
             >
               Portfolio Experience
               <ArrowUpRight className="w-3 h-3 text-white" />

@@ -2,20 +2,20 @@ import React from "react";
 import { motion } from "motion/react";
 
 // Import client logos
-import compositeLogo from "../assets/images/clients/Compositelogo.png";
-import pgrLogo from "../assets/images/clients/PGR_Logo.png";
-import onLogo from "../assets/images/clients/On_Logo.png";
-import darshanLogo from "../assets/images/clients/Darshan_logo.png";
-import friendsLogo from "../assets/images/clients/Friends_Logo.png";
-import arbudaLogo from "../assets/images/clients/Arbuda_Logo.png";
-import simpoloLogo from "../assets/images/clients/Simpolo_Logo.png";
-import istreetLogo from "../assets/images/clients/iStreet_Logo-05-01.png";
-import fhlLogo from "../assets/images/clients/FHL_Logo.png";
-import hayatiLogo from "../assets/images/clients/Hayati_logo.png";
-import dcLogo from "../assets/images/clients/DC_logo.png";
-import amsLogo from "../assets/images/clients/AMS_Logo.png";
-import somaLogo from "../assets/images/clients/Soma_Logo.png";
-import pawlishLogo from "../assets/images/clients/Pawlish_Logo.png";
+import compositeLogo from "../assets/images/clients/optimized/Compositelogo.webp";
+import pgrLogo from "../assets/images/clients/optimized/PGR_Logo.webp";
+import onLogo from "../assets/images/clients/optimized/On_Logo.webp";
+import darshanLogo from "../assets/images/clients/optimized/Darshan_logo.webp";
+import friendsLogo from "../assets/images/clients/optimized/Friends_Logo.webp";
+import arbudaLogo from "../assets/images/clients/optimized/Arbuda_Logo.webp";
+import simpoloLogo from "../assets/images/clients/optimized/Simpolo_Logo.webp";
+import istreetLogo from "../assets/images/clients/optimized/iStreet_Logo-05-01.webp";
+import fhlLogo from "../assets/images/clients/optimized/FHL_Logo.webp";
+import hayatiLogo from "../assets/images/clients/optimized/Hayati_logo.webp";
+import dcLogo from "../assets/images/clients/optimized/DC_logo.webp";
+import amsLogo from "../assets/images/clients/optimized/AMS_Logo.webp";
+import somaLogo from "../assets/images/clients/optimized/Soma_Logo.webp";
+import pawlishLogo from "../assets/images/clients/optimized/Pawlish_Logo.webp";
 
 export interface ClientBrand {
   name: string;
