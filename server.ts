@@ -923,7 +923,7 @@ app.post("/api/articulate-brief", async (req, res) => {
 });
 
 // API: Handle other website forms submission (Careers, Booking, Newsletter)
-app.post("/api/submit-form", async (req, res) => {
+app.post(["/api/submit-form", "/api/submit-form.php"], async (req, res) => {
   try {
     const { formType, data } = req.body;
     
@@ -1987,7 +1987,7 @@ async function configureServer() {
           ]);
           res.vary("Accept");
 
-          if (req.accepts("text/markdown") === "text/markdown") {
+          if (req.get("Accept")?.toLowerCase().includes("text/markdown") && req.accepts("text/markdown") === "text/markdown") {
             const markdownPath = path.join(distPath, "index.md");
             if (fs.existsSync(markdownPath)) {
               res.type("text/markdown; charset=utf-8");

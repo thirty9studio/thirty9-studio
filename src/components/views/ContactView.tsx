@@ -75,7 +75,6 @@ export default function ContactView() {
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setInquirySubmitted(true);
 
     try {
       const response = await fetch("/api/submit-form.php", {
@@ -97,6 +96,7 @@ export default function ContactView() {
       if (!response.ok) {
         throw new Error("Inquiry request failed");
       }
+      setInquirySubmitted(true);
     } catch (err) {
       console.error("Failed to submit inquiry:", err);
     }
