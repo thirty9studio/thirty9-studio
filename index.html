@@ -161,9 +161,10 @@
       };
       document.head.appendChild(gaScript);
 
-      // 3. Load Apollo
+      /* Apollo website visitor tracking is disabled for now. Keep this block
+         commented so it can be restored if the Apollo integration is needed.
       var n = Math.random().toString(36).substring(7), apolloScript = document.createElement("script");
-        setScriptUrl(apolloScript, "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n);
+      setScriptUrl(apolloScript, "https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=" + n);
       apolloScript.async = true;
       apolloScript.defer = true;
       apolloScript.onload = function () {
@@ -172,6 +173,7 @@
         }
       };
       document.head.appendChild(apolloScript);
+      */
 
       // Clean up interaction triggers
       ['scroll', 'touchstart', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
