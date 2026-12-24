@@ -459,8 +459,24 @@ export default function CmsView() {
 
   const pdfHref = (url: string) => {
     if (!url) return "";
-    const file = url.split("/").pop() || "";
-    return `/api/admin/upload.php?file=${encodeURIComponent(file)}&token=${encodeURIComponent(token)}`;
+    // Newer submissions already store the authenticated Node upload route. Keep
+    // its filename intact; older PHP records store a URL with ?file=... instead.
+    try {
+      const parsed = new URL(url, window.location.origin);
+      const storedFile = parsed.searchParams.get("file");
+      const file = storedFile || decodeURIComponent(parsed.pathname.split("/").pop() || "");
+      if (!file || file.toLowerCase() === "upload.php") return "";
+
+      const href = storedFile
+        ? "/api/admin/upload.php"
+        : "/api/admin/uploads/" + encodeURIComponent(file);
+      const result = new URL(href, window.location.origin);
+      if (storedFile) result.searchParams.set("file", file);
+      result.searchParams.set("token", token);
+      return `${result.pathname}${result.search}`;
+    } catch {
+      return "";
+    }
   };
 
   // Loading auth screen
